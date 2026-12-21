@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CsvSweep — clean messy CSV files in seconds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c7b'/%3E%3Cpath d='M42 14a18 18 0 1 0 8 15' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M38 44l10 8M34 48l6 8M44 40l12 4' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://csvsweep.com/">
 <meta property="og:title" content="CsvSweep — clean messy CSV files in seconds">
 <meta property="og:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
@@ -276,26 +277,38 @@ function toCSV(rows){
   return rows.map(function(r){return r.map(escapeCSVCell).join(",");}).join("\r\n")+"\r\n";
 }
 function pad2(n){return (n<10?"0":"")+n;}
+function isRealDate(y,mo,d){
+  y=+y;mo=+mo;d=+d;
+  if(mo<1||mo>12||d<1)return false;
+  var leap=(y%4===0&&y%100!==0)||y%400===0;
+  var days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return d<=days[mo-1];
+}
 function standardizeDate(value){
   var v=String(value).trim(),m;
   if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
   m=v.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/);
-  if(m)return m[1]+"-"+pad2(+m[2])+"-"+pad2(+m[3]);
+  if(m){
+    if(!isRealDate(m[1],m[2],m[3]))return value;
+    return m[1]+"-"+pad2(+m[2])+"-"+pad2(+m[3]);
+  }
   m=v.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
   if(m){
     var a=+m[1],b=+m[2],y=m[3],d,mo;
     if(a>12&&b<=12){d=a;mo=b;}
     else if(b>12&&a<=12){mo=a;d=b;}
     else{d=a;mo=b;} /* default day/month/year */
-    if(mo<1||mo>12||d<1||d>31)return value;
+    if(!isRealDate(y,mo,d))return value;
     return y+"-"+pad2(mo)+"-"+pad2(d);
   }
   m=v.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
   if(m){
-    var a2=+m[1],b2=+m[2];
-    if(a2>12)return m[3]+"-"+pad2(b2)+"-"+pad2(a2);
-    if(b2>12)return m[3]+"-"+pad2(a2)+"-"+pad2(b2);
-    return m[3]+"-"+pad2(b2)+"-"+pad2(a2);
+    var a2=+m[1],b2=+m[2],d2,mo2;
+    if(a2>12){d2=a2;mo2=b2;}
+    else if(b2>12){mo2=a2;d2=b2;}
+    else{d2=a2;mo2=b2;}
+    if(!isRealDate(m[3],mo2,d2))return value;
+    return m[3]+"-"+pad2(mo2)+"-"+pad2(d2);
   }
   return value;
 }
@@ -320,7 +333,7 @@ function similarity(a,b){
   return 1-levenshtein(a,b)/max;
 }
 function cleanData(rows,opts){
-  var stats={rowsBefore:0,rowsAfter:0,duplicatesRemoved:0,nearDuplicatesRemoved:0,cellsTrimmed:0,datesStandardized:0,emptyRowsRemoved:0};
+  var stats={rowsBefore:0,rowsAfter:0,duplicatesRemoved:0,nearDuplicatesRemoved:0,nearDuplicatesSkipped:false,cellsTrimmed:0,datesStandardized:0,emptyRowsRemoved:0};
   if(!rows.length)return{rows:[],stats:stats};
   var header=rows[0].slice();
   var body=rows.slice(1);
@@ -357,7 +370,11 @@ function cleanData(rows,opts){
     });
     out=deduped;
   }
-  if(opts.nearDuplicates){
+  if(opts.nearDuplicates&&out.length>3000){
+    /* Comparing every row with every other row gets very slow on big files,
+       so skip this step rather than freezing the page. */
+    stats.nearDuplicatesSkipped=true;
+  }else if(opts.nearDuplicates){
     var kept=[],keys=[];
     out.forEach(function(r){
       var key=r.join(" ").toLowerCase();
@@ -494,7 +511,7 @@ function getOptions(){
   };
 }
 function summaryLines(s){
-  return[
+  var lines=[
     "Rows before: "+s.rowsBefore.toLocaleString(),
     "Rows after: "+s.rowsAfter.toLocaleString(),
     "Duplicate rows removed: "+s.duplicatesRemoved.toLocaleString(),
@@ -503,6 +520,8 @@ function summaryLines(s){
     "Dates standardized: "+s.datesStandardized.toLocaleString(),
     "Empty rows removed: "+s.emptyRowsRemoved.toLocaleString()
   ];
+  if(s.nearDuplicatesSkipped)lines.push("Near-duplicate check skipped: file has more than 3,000 rows, so it was left out to keep things fast. Everything else was cleaned as normal.");
+  return lines;
 }
 function download(name,content,type){
   var blob=new Blob([content],{type:type});
@@ -556,6 +575,9 @@ function init(){
     }
     var result=cleanData(rows,getOptions());
     state.cleaned=result.rows;state.stats=result.stats;
+    if(result.stats.nearDuplicatesSkipped){
+      showNotice("limitNotice","<strong>Near-duplicate check skipped.</strong> Your file has more than 3,000 rows, and comparing every row would take too long — so that one step was left out. Everything else was cleaned as normal.");
+    }
     renderTable($("cleanTable"),result.rows);
     $("summaryList").innerHTML=summaryLines(result.stats).map(function(l){return "<li>"+escHtml(l)+"</li>";}).join("");
     $("resultArea").classList.remove("hidden");
@@ -609,7 +631,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
   document.addEventListener("DOMContentLoaded",init);
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toExcelXML:toExcelXML,detectDelimiter:detectDelimiter};
+  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toExcelXML:toExcelXML,detectDelimiter:detectDelimiter};
 }
 </script>
 </body>
