@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://csvsweep.com/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://csvsweep.com/</loc></url>
+<url><loc>https://csvsweep.com/remove-duplicates</loc></url>
+<url><loc>https://csvsweep.com/merge-csv-files</loc></url>
+<url><loc>https://csvsweep.com/fix-csv-dates</loc></url>
+<url><loc>https://csvsweep.com/clean-csv-online</loc></url>
+</urlset>
