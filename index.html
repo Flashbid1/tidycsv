@@ -4,105 +4,106 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CsvSweep — clean messy CSV files in seconds</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c7b'/%3E%3Cpath d='M42 14a18 18 0 1 0 8 15' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M38 44l10 8M34 48l6 8M44 40l12 4' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' rx='12' fill='%233B1470'/%3E%3Crect x='17' y='20' width='29' height='5' rx='2.5' fill='white'/%3E%3Crect x='17' y='28' width='23' height='5' rx='2.5' fill='white'/%3E%3Cpath d='M17 43 L47 37' stroke='%23A3E635' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://csvsweep.com/">
 <link rel="preconnect" href="https://csvsweep-license.reinis-kuzmanis.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://csvsweep-license.reinis-kuzmanis.workers.dev">
 <meta property="og:title" content="CsvSweep — clean messy CSV files in seconds">
 <meta property="og:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
+<meta property="og:image" content="https://csvsweep.com/logo.svg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/">
 <meta name="robots" content="index,follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#0e7c7b">
+<meta name="theme-color" content="#3B1470">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="CsvSweep — clean messy CSV files in seconds">
 <meta name="twitter:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser.">
 <meta name="description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
 <style>
-:root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#f7f9fc;--card:#fff;--teal:#0e7c7b;--teal-dark:#0a5f5e;--navy:#16324f;--amber:#fff7e6;--amber-line:#f0d48a;--green:#e9f6f0}
+:root{--ink:#1E1433;--muted:#5F5670;--line:#E2DCF0;--bg:#F8F7FC;--card:#fff;--brand:#3B1470;--brand-dark:#2A0E52;--deep:#24103F;--amber:#fff7e6;--amber-line:#f0d48a;--green:#F0F9E0;--lime:#A3E635}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
-a{color:var(--teal-dark)}
+a{color:var(--brand-dark)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:20px;color:var(--navy)}
-.logo span{color:var(--teal)}
+.logo{font-weight:800;font-size:20px;color:var(--deep)}
+.logo span{color:#6D28D9}
 nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
 nav a:hover{color:var(--ink)}
 .hero{padding:44px 0 26px;text-align:center}
-.hero h1{font-size:42px;line-height:1.12;margin:0 0 14px;color:var(--navy)}
+.hero h1{font-size:42px;line-height:1.12;margin:0 0 14px;color:var(--deep)}
 .hero p{font-size:19px;color:var(--muted);max-width:680px;margin:0 auto}
 .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--navy)}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
 section{padding:26px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(22,50,79,.05)}
-h2{color:var(--navy);margin:0 0 14px;font-size:28px}
-h3{color:var(--navy);margin:0 0 8px}
-.drop{border:2px dashed #b8c7d8;border-radius:14px;padding:36px 20px;text-align:center;background:#fbfdff;transition:.15s}
-.drop.over{border-color:var(--teal);background:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(36,16,63,.05)}
+h2{color:var(--deep);margin:0 0 14px;font-size:28px}
+h3{color:var(--deep);margin:0 0 8px}
+.drop{border:2px dashed #B9AAD6;border-radius:14px;padding:36px 20px;text-align:center;background:#FCFBFF;transition:.15s}
+.drop.over{border-color:var(--brand);background:var(--green)}
 .drop p{margin:6px 0;color:var(--muted)}
-.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700;text-decoration:none;background:var(--teal);color:#fff}
-.btn:hover{background:var(--teal-dark)}
-.btn.secondary{background:#eef3f8;color:var(--navy)}
-.btn.secondary:hover{background:#e1ebf4}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700;text-decoration:none;background:var(--brand);color:#fff}
+.btn:hover{background:var(--brand-dark)}
+.btn.secondary{background:#EEE9F8;color:var(--deep)}
+.btn.secondary:hover{background:#E9E2F7}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
-.opts label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;background:#fbfdff}
-.opts input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal)}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;background:#FCFBFF}
+.opts input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand)}
 .opts small{display:block;color:var(--muted)}
-.lock{font-size:12px;font-weight:800;color:#9a6b00;background:var(--amber);border:1px solid var(--amber-line);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.lock{font-size:12px;font-weight:800;color:#3F6212;background:#F7FEE7;border:1px solid #BEF264;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .notice{display:none;border-radius:12px;padding:14px 16px;margin:16px 0;font-size:15px}
 .notice.show{display:block}
 .notice.warn{background:var(--amber);border:1px solid var(--amber-line)}
-.notice.ok{background:var(--green);border:1px solid #bfe3d2}
+.notice.ok{background:var(--green);border:1px solid #D9F99D}
 .notice.err{background:#fdeeee;border:1px solid #f3c2c2}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
-.stat{background:#f2f6fa;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px}
-.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat{background:#F1EDFA;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px}
+.stat b{display:block;font-size:22px;color:var(--deep)}
 .stat span{font-size:13px;color:var(--muted)}
 .tablebox{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:340px;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid #edf1f6;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-th{background:#f2f6fa;color:var(--navy);position:sticky;top:0}
+th,td{padding:8px 10px;border-bottom:1px solid #EFEAF7;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{background:#F1EDFA;color:var(--deep);position:sticky;top:0}
 .summary li{margin:5px 0}
 .pricing{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:760px){.pricing{grid-template-columns:1fr}}
-.price{font-size:40px;font-weight:800;color:var(--navy)}
+.price{font-size:40px;font-weight:800;color:var(--deep)}
 .price small{font-size:16px;color:var(--muted);font-weight:600}
 .plan ul{padding-left:20px}
-.plan.featured{border:2px solid var(--teal)}
+.plan.featured{border:2px solid var(--brand)}
 input[type=text]{padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;min-width:240px;text-transform:uppercase}
 select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
 details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff}
-summary{font-weight:700;cursor:pointer;color:var(--navy)}
+summary{font-weight:700;cursor:pointer;color:var(--deep)}
 footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 .hidden{display:none!important}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .muted{color:var(--muted)}
-.formcard label{display:block;font-weight:600;color:var(--navy);margin:14px 0 6px}
+.formcard label{display:block;font-weight:600;color:var(--deep);margin:14px 0 6px}
 .formcard input[type=text],.formcard input[type=email]{text-transform:none;width:100%;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px}
 .formcard textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;resize:vertical}
 .stars{display:flex;gap:4px}
-.stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:#c9d4e2;padding:2px}
-.stars button.on{color:#f2a900}
+.stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:#CFC4E6;padding:2px}
+.stars button.on{color:#65A30D}
 .hp{position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden}
 .formmsg{display:none;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:15px}
 .formmsg.show{display:block}
-.formmsg.ok{background:var(--green);border:1px solid #bfe3d2}
+.formmsg.ok{background:var(--green);border:1px solid #D9F99D}
 .formmsg.warn{background:var(--amber);border:1px solid var(--amber-line)}
 .formmsg.err{background:#fdeeee;border:1px solid #f3c2c2}
-.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:#fbfdff}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:#FCFBFF}
 .review-list{display:grid;gap:14px}
-.review-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(22,50,79,.05)}
-.review-stars{color:#f2a900;font-size:20px;letter-spacing:2px;line-height:1}
-.review-stars .off{color:#c9d4e2}
+.review-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(36,16,63,.05)}
+.review-stars{color:#65A30D;font-size:20px;letter-spacing:2px;line-height:1}
+.review-stars .off{color:#CFC4E6}
 .review-card p{margin:10px 0 8px;overflow-wrap:anywhere}
-.review-name{font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.review-name{font-weight:700;color:var(--deep);overflow-wrap:anywhere}
 
 
 /* Responsive polish */
@@ -110,20 +111,20 @@ html{scroll-behavior:smooth}
 body{-webkit-text-size-adjust:100%;overflow-x:hidden}
 img,svg{max-width:100%}
 .wrap{width:100%;max-width:1120px;padding-left:24px;padding-right:24px}
-header{position:sticky;top:0;z-index:20;background:rgba(247,249,252,.92);backdrop-filter:blur(10px);padding-top:14px;padding-bottom:12px}
+header{position:sticky;top:0;z-index:20;background:rgba(248,247,252,.92);backdrop-filter:blur(10px);padding-top:14px;padding-bottom:12px}
 .logo{font-size:22px;letter-spacing:-.02em}
 nav{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
 nav a{margin-left:0;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
-nav a:hover{background:#eef3f8}
+nav a:hover{background:#EEE9F8}
 .hero{padding:56px 0 30px}
 .hero h1{font-size:clamp(34px,5.2vw,56px);letter-spacing:-.03em;text-wrap:balance}
 .hero p{font-size:clamp(17px,2vw,20px);text-wrap:pretty}
-.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(22,50,79,.06)}
+.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(36,16,63,.06)}
 section{padding:30px 0}
-.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(22,50,79,.07)}
+.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(36,16,63,.07)}
 h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 h3{font-size:19px}
-.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 24px;text-align:center;box-shadow:0 4px 14px rgba(14,124,123,.18)}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 24px;text-align:center;box-shadow:0 4px 14px rgba(59,20,112,.18)}
 .btn.secondary{box-shadow:none}
 .drop{border-radius:16px;padding:42px 24px}
 .opts label{min-height:52px;border-radius:12px}
@@ -177,14 +178,14 @@ summary{min-height:44px;display:flex;align-items:center}
 .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .toolgrid .field label{display:block;font-weight:600;margin-bottom:6px}
 .toolgrid input,.toolgrid select{width:100%;box-sizing:border-box;min-height:44px}
-.progress{height:10px;background:var(--border,#e5e7eb);border-radius:99px;overflow:hidden;display:none;margin-top:14px}
+.progress{height:10px;background:var(--border,#E7E2F2);border-radius:99px;overflow:hidden;display:none;margin-top:14px}
 .progress.show{display:block}
-.progress i{display:block;height:100%;width:0;background:var(--accent,#0f766e);transition:width .2s}
+.progress i{display:block;height:100%;width:0;background:var(--accent,#3B1470);transition:width .2s}
 @media(max-width:760px){.toolgrid{grid-template-columns:1fr}}
 
 /* Before/after demo + trust row */
 .trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.trust span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--navy)}
+.trust span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--deep)}
 .trust svg{flex:0 0 auto}
 .demo{padding-top:8px}
 .demo-card{padding:26px}
@@ -192,16 +193,16 @@ summary{min-height:44px;display:flex;align-items:center}
 .demo-head p{color:var(--muted);margin:0}
 .demo-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .demo-label{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
-.demo-label.bad{color:#b3541e}.demo-label.good{color:var(--teal-dark)}
+.demo-label.bad{color:#b3541e}.demo-label.good{color:var(--brand-dark)}
 .demo-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
 .demo-table table{font-size:13.5px;min-width:340px}
 .demo-table th{position:static}
 .demo-table td{white-space:nowrap}
 .demo-table .dup td{background:#fdeeee;color:#8a4a4a;text-decoration:line-through}
 .demo-table .fixed{background:var(--green);font-weight:600}
-.demo-arrow{font-size:30px;color:var(--teal);font-weight:800;line-height:1}
+.demo-arrow{font-size:30px;color:var(--brand);font-weight:800;line-height:1}
 .demo-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.demo-chips span{background:#f2f6fa;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--navy)}
+.demo-chips span{background:#F1EDFA;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--deep)}
 .demo-cta{text-align:center;margin-top:20px}
 #deadlines,#pricing,#privacy,#faq,#reviews,#updates{content-visibility:auto;contain-intrinsic-size:auto 600px}
 @media(max-width:860px){.demo-grid{grid-template-columns:1fr}.demo-arrow{transform:rotate(90deg);justify-self:center}}
@@ -216,18 +217,18 @@ body{margin:0 auto}
 .grid>*,.pricing>*,.demo-grid>*,.toolgrid>*{min-width:0}
 .demo-table table{min-width:0}
 section>h2,section>.muted{text-align:center}
-.freebadge{font-size:12px;font-weight:800;color:#0a5f5e;background:var(--green);border:1px solid #bfe3d2;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.freebadge{font-size:12px;font-weight:800;color:#2A0E52;background:var(--green);border:1px solid #D9F99D;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .field small{display:block;color:var(--muted);margin-top:6px;line-height:1.45}
 .checkline{display:flex;gap:9px;align-items:flex-start;margin-top:10px;cursor:pointer}
-.checkline input{width:20px;height:20px;accent-color:var(--teal);flex:0 0 auto;margin-top:2px}
+.checkline input{width:20px;height:20px;accent-color:var(--brand);flex:0 0 auto;margin-top:2px}
 .checkline small{margin-top:2px}
 .colchecks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.colchecks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfdff;cursor:pointer;overflow-wrap:anywhere}
-.colchecks input{width:19px;height:19px;accent-color:var(--teal);flex:0 0 auto}
+.colchecks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#FCFBFF;cursor:pointer;overflow-wrap:anywhere}
+.colchecks input{width:19px;height:19px;accent-color:var(--brand);flex:0 0 auto}
 .compare{width:100%;border-collapse:collapse;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .compare th,.compare td{white-space:normal;max-width:none;padding:12px 14px}
-.compare td:first-child{font-weight:600;color:var(--navy)}
-.compare .yes{color:var(--teal-dark);font-weight:700}
+.compare td:first-child{font-weight:600;color:var(--deep)}
+.compare .yes{color:var(--brand-dark);font-weight:700}
 @media(max-width:520px){.colchecks{grid-template-columns:1fr}.compare th,.compare td{padding:10px 8px;font-size:13px}}
 .hero,.demo-head,footer{text-align:center}
 @media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}header{justify-content:center}}
@@ -242,10 +243,11 @@ section>h2,section>.muted{text-align:center}
 .deadline-card>p{color:var(--muted);margin:0 0 14px}
 .deadline-card ul{margin:0 0 18px;padding-left:20px;color:var(--ink)}
 .deadline-card li{margin:7px 0}
-.deadline-card li::marker{color:var(--teal)}
-.deadline-note{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--navy);font-weight:700}
+.deadline-card li::marker{color:var(--brand)}
+.deadline-note{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--deep);font-weight:700}
 .deadlines-cta{text-align:center;margin-top:24px}
 @media(max-width:900px){.deadline-grid{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}}
+.logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
 </style>
 <script type="application/ld+json">
 {
@@ -307,7 +309,7 @@ section>h2,section>.muted{text-align:center}
 <body>
 <div class="wrap">
 <header>
-  <div class="logo">Csv<span>Sweep</span></div>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#3B1470"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#A3E635" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
   <nav><a href="#tool">Tool</a><a href="#pricing">Pricing</a><a href="#reviews">Reviews</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
 </header>
 
@@ -320,10 +322,10 @@ section>h2,section>.muted{text-align:center}
     <span class="badge">Works with Excel &amp; Google Sheets exports</span>
   </div>
   <div class="trust" aria-label="Why people use CsvSweep">
-    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#0e7c7b"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Runs in your browser</span>
-    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#0e7c7b"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No uploads, ever</span>
-    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#0e7c7b"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</span>
-    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#0e7c7b"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#3B1470"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Runs in your browser</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#3B1470"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No uploads, ever</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#3B1470"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#3B1470"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</span>
   </div>
 </div>
 
@@ -512,7 +514,7 @@ section>h2,section>.muted{text-align:center}
   </div>
   <div class="deadline-grid">
     <article class="card deadline-card">
-      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"/><path d="M21.5 8.5V15"/></svg></div>
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A0E52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"/><path d="M21.5 8.5V15"/></svg></div>
       <h3>Students, the night before</h3>
       <p>Thesis, finals, or a group project due in the morning — and the survey export is a mess. Clean the data first, then spend your time on the actual work.</p>
       <ul>
@@ -523,7 +525,7 @@ section>h2,section>.muted{text-align:center}
       <div class="deadline-note">Clean it in minutes, keep the change summary for your notes.</div>
     </article>
     <article class="card deadline-card">
-      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M12 12v3"/></svg></div>
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A0E52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M12 12v3"/></svg></div>
       <h3>Office workers, every week</h3>
       <p>The weekly report, the CRM export, the list your manager needs by lunch. Same cleanup, every time — fast, reliable, and nothing to install on a work computer.</p>
       <ul>
@@ -534,7 +536,7 @@ section>h2,section>.muted{text-align:center}
       <div class="deadline-note">Drop it in, clean it, send it. Your data never leaves your browser.</div>
     </article>
     <article class="card deadline-card">
-      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6.3 1 3.4 3.4 0 0 1-5.4 0 3.2 3.2 0 0 1-6.3-1Z"/><path d="M9.5 20v-5h5v5"/></svg></div>
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A0E52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6.3 1 3.4 3.4 0 0 1-5.4 0 3.2 3.2 0 0 1-6.3-1Z"/><path d="M9.5 20v-5h5v5"/></svg></div>
       <h3>Small business, before import</h3>
       <p>Product lists, orders, and customer files have to be clean before they go into your shop or accounting tool — one duplicate or broken date can fail the whole import.</p>
       <ul>
