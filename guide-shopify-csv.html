@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Clean a Shopify CSV Before Importing — Guide | CsvSweep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c7b'/%3E%3Cpath d='M42 14a18 18 0 1 0 8 15' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M38 44l10 8M34 48l6 8M44 40l12 4' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://csvsweep.com/guide-shopify-csv">
+<meta name="description" content="Shopify import failing or creating duplicate products? Clean the CSV first: remove duplicates, trim spaces, fix decimal commas and empty rows. Free, in your browser.">
+<meta property="og:title" content="How to Clean a Shopify CSV Before Importing — Guide | CsvSweep">
+<meta property="og:description" content="Shopify import failing or creating duplicate products? Clean the CSV first: remove duplicates, trim spaces, fix decimal commas and empty rows. Free, in your browser.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://csvsweep.com/guide-shopify-csv">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e7c7b">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How to Clean a Shopify CSV Before Importing — Guide | CsvSweep">
+<meta name="twitter:description" content="Shopify import failing or creating duplicate products? Clean the CSV first: remove duplicates, trim spaces, fix decimal commas and empty rows. Free, in your browser.">
+<style>:root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#f7f9fc;--card:#fff;--teal:#0e7c7b;--teal-dark:#0a5f5e;--navy:#16324f}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--teal-dark)}.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:var(--navy);text-decoration:none}.logo span{color:var(--teal)}
+nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}nav a:hover{color:var(--ink)}
+.hero{padding:40px 0 10px;text-align:center}.hero h1{font-size:40px;line-height:1.15;margin:0 0 14px;color:var(--navy)}
+.hero p{font-size:19px;color:var(--muted);max-width:680px;margin:0 auto 22px}
+.btn{display:inline-block;border-radius:10px;padding:13px 26px;font-size:17px;font-weight:700;text-decoration:none;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--navy)}
+section{padding:24px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(22,50,79,.05)}
+h2{color:var(--navy);margin:0 0 14px;font-size:27px}h3{color:var(--navy);margin:20px 0 6px}
+ol li,ul li{margin-bottom:8px}.muted{color:var(--muted)}
+.cta{text-align:center;padding:34px 20px}
+footer{padding:30px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+footer a{margin:0 8px}
+@media(max-width:760px){.hero h1{font-size:31px}.card{padding:20px}}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="logo" href="/">Csv<span>Sweep</span></a>
+<nav><a href="/#tool">Tool</a><a href="/#pricing">Pricing</a><a href="/#reviews">Reviews</a><a href="/#faq">FAQ</a></nav>
+</header>
+<div class="hero">
+<h1>How to clean a Shopify CSV before importing</h1>
+<p>Most Shopify import errors aren't Shopify's fault — they're duplicate rows, stray spaces and decimal commas hiding in the file. Here's the five-minute cleanup that prevents them.</p>
+<a class="btn" href="/#tool">Clean my file — it's free</a>
+<div class="badges"><span class="badge">Runs in your browser</span><span class="badge">No uploads</span><span class="badge">Free up to 1,000 rows</span></div>
+</div>
+
+<section><div class="card">
+<h2>Why Shopify imports fail (and it's usually the file)</h2>
+<p>You export products from a supplier, tweak a few prices in Excel, hit import — and Shopify either rejects the file or, worse, accepts it and creates a mess: duplicate products, prices like 12,50 that turn into text, dates it can't read, blank rows in the middle.</p>
+<p>Shopify is picky about its CSV format. Column headers have to match what it expects, handles and SKUs need to be consistent, and stray spaces or duplicate rows cause exactly the kind of quiet damage you only notice when a customer orders something twice. The good news: almost all of it is fixable before you import, in about a minute.</p>
+</div></section>
+<section><div class="card">
+<h2>Step by step: clean the file before importing</h2>
+<ol>
+<li><strong>Start from a Shopify export if you can.</strong> In your Shopify admin, export your current products (Products → Export) and use that file as your template. Its headers are already exactly right — paste your new data under them.</li>
+<li><strong>Check for duplicate rows.</strong> The same product or variant twice means double listings or overwritten prices. Drop the file into the <a href="/#tool">CsvSweep tool</a> with <strong>Remove duplicate rows</strong> ticked and see how many repeats it finds.</li>
+<li><strong>Trim stray spaces.</strong> A SKU saved as <em>"ABC-123 "</em> with a trailing space is a different SKU as far as Shopify is concerned. CsvSweep trims every cell while it cleans.</li>
+<li><strong>Watch decimal commas.</strong> European Excel often writes prices as 12,50. Shopify expects 12.50. If your file uses semicolons as separators, that's the tell — CsvSweep detects semicolon files automatically, and its Excel download writes prices as proper numbers.</li>
+<li><strong>Remove empty rows and columns.</strong> Blank lines in the middle of the file can stop an import or create empty products. Tick <strong>Remove empty rows</strong> (and empty columns) before downloading.</li>
+<li><strong>Read the summary, then import.</strong> CsvSweep tells you exactly what it changed — how many duplicates, how many cells trimmed. If the numbers look sane, download the cleaned CSV and import it in Shopify (Products → Import). Keep your original file as a backup until you've eyeballed the result in the store.</li>
+</ol>
+<p class="muted">Working with customer or order exports instead? Same routine applies — duplicates and stray spaces are the usual culprits, and since CsvSweep runs in your browser, customer data never gets uploaded anywhere.</p>
+</div></section>
+<section><div class="card">
+<h2>Common Shopify CSV problems, quickly</h2>
+<h3>"Line 2: Title can't be blank"</h3>
+<p>Usually an empty row near the top, or a product whose title cell has only spaces in it. Trimming and removing empty rows fixes most of these.</p>
+<h3>Prices import as zero or text</h3>
+<p>Decimal commas (12,50) or currency symbols stuck to the number. Prices should be plain numbers with a dot: 12.50.</p>
+<h3>The same product appears twice after import</h3>
+<p>Duplicate rows, or the same handle written two ways — <em>blue-shirt</em> and <em>blue-shirt </em> with a trailing space. Dedupe and trim before importing.</p>
+<h3>Excel mangles SKUs like 00123</h3>
+<p>Excel loves turning 00123 into 123. CsvSweep's Excel download keeps leading-zero codes as text, so your SKUs survive the round trip.</p>
+</div></section>
+<section><div class="card">
+<h2>Questions people ask</h2>
+<h3>Does CsvSweep change my column headers?</h3>
+<p>No. Your headers stay as they are — it cleans the rows underneath: duplicates, spaces, dates, empty lines. That's why starting from a Shopify export template works so well.</p>
+<h3>Is my store data uploaded anywhere?</h3>
+<p>No. Everything runs in your browser tab. Product, customer and order files never leave your computer.</p>
+<h3>How big a file can I clean for free?</h3>
+<p>Up to 1,000 rows free, no account. Premium removes the limit, merges several supplier files into one, and adds near-duplicate detection for rows that differ by a small typo.</p>
+<h3>My supplier sends several files. Can I combine them first?</h3>
+<p>Yes — Premium merges multiple CSVs and lines the columns up by header name, even if each supplier orders them differently. There's a full walkthrough in our <a href="/guide-merge-csv-files.html">merge CSV files guide</a>.</p>
+</div></section>
+
+<section><div class="card cta">
+<h2>Ready when you are</h2>
+<p class="muted">Drop the file in, click once, download the clean version. Most files take under ten seconds.</p>
+<a class="btn" href="/#tool">Open the free tool</a>
+</div></section>
+<footer>
+<p>Guides: <a href="/guide-shopify-csv.html">Clean a Shopify CSV</a> · <a href="/guide-remove-duplicates-excel.html">Remove duplicates in Excel</a> · <a href="/guide-merge-csv-files.html">Merge CSV files</a></p>
+<p>More ways CsvSweep helps: <a href="/remove-duplicates.html">Remove duplicates</a> · <a href="/merge-csv-files.html">Merge CSV files</a> · <a href="/fix-csv-dates.html">Fix CSV dates</a> · <a href="/clean-csv-online.html">Clean a CSV online</a></p>
+<p><a href="/">CsvSweep home</a> · <a href="/#pricing">Premium</a> · <a href="/#faq">FAQ</a></p>
+<p>© CsvSweep — clean data, kept private.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Remove Duplicates in Excel — 3 Methods | CsvSweep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c7b'/%3E%3Cpath d='M42 14a18 18 0 1 0 8 15' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M38 44l10 8M34 48l6 8M44 40l12 4' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://csvsweep.com/guide-remove-duplicates-excel">
+<meta name="description" content="Remove duplicate rows in Excel three ways: the built-in tool, a COUNTIF formula to review first, or cleaning the CSV beforehand. Step by step, with the traps to avoid.">
+<meta property="og:title" content="How to Remove Duplicates in Excel — 3 Methods | CsvSweep">
+<meta property="og:description" content="Remove duplicate rows in Excel three ways: the built-in tool, a COUNTIF formula to review first, or cleaning the CSV beforehand. Step by step, with the traps to avoid.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://csvsweep.com/guide-remove-duplicates-excel">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e7c7b">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How to Remove Duplicates in Excel — 3 Methods | CsvSweep">
+<meta name="twitter:description" content="Remove duplicate rows in Excel three ways: the built-in tool, a COUNTIF formula to review first, or cleaning the CSV beforehand. Step by step, with the traps to avoid.">
+<style>:root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#f7f9fc;--card:#fff;--teal:#0e7c7b;--teal-dark:#0a5f5e;--navy:#16324f}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--teal-dark)}.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:var(--navy);text-decoration:none}.logo span{color:var(--teal)}
+nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}nav a:hover{color:var(--ink)}
+.hero{padding:40px 0 10px;text-align:center}.hero h1{font-size:40px;line-height:1.15;margin:0 0 14px;color:var(--navy)}
+.hero p{font-size:19px;color:var(--muted);max-width:680px;margin:0 auto 22px}
+.btn{display:inline-block;border-radius:10px;padding:13px 26px;font-size:17px;font-weight:700;text-decoration:none;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--navy)}
+section{padding:24px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(22,50,79,.05)}
+h2{color:var(--navy);margin:0 0 14px;font-size:27px}h3{color:var(--navy);margin:20px 0 6px}
+ol li,ul li{margin-bottom:8px}.muted{color:var(--muted)}
+.cta{text-align:center;padding:34px 20px}
+footer{padding:30px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+footer a{margin:0 8px}
+@media(max-width:760px){.hero h1{font-size:31px}.card{padding:20px}}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="logo" href="/">Csv<span>Sweep</span></a>
+<nav><a href="/#tool">Tool</a><a href="/#pricing">Pricing</a><a href="/#reviews">Reviews</a><a href="/#faq">FAQ</a></nav>
+</header>
+<div class="hero">
+<h1>How to remove duplicates in Excel</h1>
+<p>Excel can delete duplicate rows, but it misses the ones hiding behind trailing spaces and mixed date formats. Three methods, from built-in to bulletproof.</p>
+<a class="btn" href="/#tool">Clean my file — it's free</a>
+<div class="badges"><span class="badge">Runs in your browser</span><span class="badge">No uploads</span><span class="badge">Free up to 1,000 rows</span></div>
+</div>
+
+<section><div class="card">
+<h2>Three ways to do it — pick by file size</h2>
+<p>Duplicate rows creep into every spreadsheet eventually: the same customer signed up twice, an export got pasted in twice, two lists got combined. Excel gives you a built-in tool, formulas give you control, and for big files there's a faster route. Here's each one honestly, including where it falls short.</p>
+</div></section>
+<section><div class="card">
+<h2>Method 1: Excel's built-in Remove Duplicates</h2>
+<ol>
+<li>Click anywhere in your data, then go to <strong>Data → Remove Duplicates</strong>.</li>
+<li>Tick <strong>My data has headers</strong> if the first row is titles.</li>
+<li>Choose which columns to compare. All columns ticked means only fully identical rows go. Ticking just Email means one row per email address — powerful, but it keeps the first match and silently deletes the rest.</li>
+<li>Click OK. Excel tells you how many duplicates it removed and how many unique values remain.</li>
+</ol>
+<p class="muted">Watch out: Excel compares values exactly as they are. <em>"Anna Smith "</em> with a trailing space and <em>"Anna Smith"</em> look different to it, and so do 03/04/2026 and 2026-04-03. A lot of "duplicates" survive because of invisible differences like that. And there's no undo summary — make a copy of the sheet first.</p>
+</div></section>
+<section><div class="card">
+<h2>Method 2: Flag duplicates with a formula</h2>
+<p>If you'd rather see the duplicates before deleting anything, add a helper column. With emails in column B, put this in row 2 and fill down:</p>
+<p><code>=COUNTIF($B$2:B2,B2)&gt;1</code></p>
+<p>Rows marked TRUE are repeats of an earlier row. Filter on TRUE to inspect them, then delete the filtered rows. This is the careful approach — good when duplicates might actually be legit repeat orders and you want to eyeball them first.</p>
+</div></section>
+<section><div class="card">
+<h2>Method 3: Clean the CSV before it reaches Excel</h2>
+<p>For files with thousands of rows — or when the duplicates hide behind stray spaces and mixed date formats — it's faster to clean the file first and open the result in Excel:</p>
+<ol>
+<li>Save or export your data as CSV (in Excel: File → Save As → CSV UTF-8).</li>
+<li>Drop it into the <a href="/#tool">CsvSweep tool</a>. Leave <strong>Remove duplicate rows</strong>, <strong>Trim spaces</strong> and <strong>Standardise dates</strong> ticked — trimming and date-fixing first is what catches the near-identical rows Excel misses.</li>
+<li>Click <strong>Clean my file</strong> and read the summary: exactly how many duplicates were removed, how many cells trimmed.</li>
+<li>Download the cleaned CSV and open it in Excel. Your original file is untouched, so there's nothing to undo.</li>
+</ol>
+<p class="muted">Everything runs in your browser — the file is never uploaded, which matters when it's a customer list. Free up to 1,000 rows; Premium handles unlimited rows and near-duplicates with small typos.</p>
+</div></section>
+<section><div class="card">
+<h2>Questions people ask</h2>
+<h3>Why didn't Excel remove all my duplicates?</h3>
+<p>Almost always invisible differences: trailing spaces, different date formats, or numbers stored as text in one row and as numbers in another. Trim spaces and standardise dates first, then dedupe — that's the order CsvSweep uses.</p>
+<h3>Can I remove duplicates based on one column only?</h3>
+<p>In Excel, yes — tick only that column in the Remove Duplicates dialog. Just remember it keeps the first occurrence and deletes the rest without showing you what went. The COUNTIF method above lets you review first.</p>
+<h3>Will cleaning change my numbers or codes?</h3>
+<p>CsvSweep keeps leading-zero codes like 00123 intact in its Excel download and writes prices as real numbers, so totals still add up when you open the file.</p>
+<h3>What about Google Sheets?</h3>
+<p>Sheets has Data → Data cleanup → Remove duplicates, with the same exact-match limitation. Or export as CSV, clean it here, and re-import — the <a href="/remove-duplicates.html">remove duplicates page</a> walks through it.</p>
+</div></section>
+
+<section><div class="card cta">
+<h2>Ready when you are</h2>
+<p class="muted">Drop the file in, click once, download the clean version. Most files take under ten seconds.</p>
+<a class="btn" href="/#tool">Open the free tool</a>
+</div></section>
+<footer>
+<p>Guides: <a href="/guide-shopify-csv.html">Clean a Shopify CSV</a> · <a href="/guide-remove-duplicates-excel.html">Remove duplicates in Excel</a> · <a href="/guide-merge-csv-files.html">Merge CSV files</a></p>
+<p>More ways CsvSweep helps: <a href="/remove-duplicates.html">Remove duplicates</a> · <a href="/merge-csv-files.html">Merge CSV files</a> · <a href="/fix-csv-dates.html">Fix CSV dates</a> · <a href="/clean-csv-online.html">Clean a CSV online</a></p>
+<p><a href="/">CsvSweep home</a> · <a href="/#pricing">Premium</a> · <a href="/#faq">FAQ</a></p>
+<p>© CsvSweep — clean data, kept private.</p>
+</footer>
+</div>
+</body>
+</html>
