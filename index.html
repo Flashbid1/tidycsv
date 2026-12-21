@@ -73,6 +73,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin
 summary{font-weight:700;cursor:pointer;color:var(--navy)}
 footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 .hidden{display:none!important}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .muted{color:var(--muted)}
 </style>
 </head>
@@ -101,15 +103,15 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
     <p>or</p>
     <div class="row" style="justify-content:center">
       <label class="btn" for="fileInput">Choose a file</label>
-      <input class="hidden" type="file" id="fileInput" accept=".csv,.txt,text/csv" multiple>
+      <input class="hidden" type="file" id="fileInput" aria-label="Choose CSV files" accept=".csv,.txt,text/csv" multiple>
       <button class="btn secondary" id="sampleBtn" type="button">Load sample messy data</button>
     </div>
     <p class="muted" id="fileInfo">Comma, semicolon and tab separated files all work. Premium can merge several files at once.</p>
   </div>
 
-  <div class="notice warn" id="limitNotice"></div>
-  <div class="notice err" id="errorNotice"></div>
-  <div class="notice ok" id="okNotice"></div>
+  <div class="notice warn" id="limitNotice" role="status" aria-live="polite"></div>
+  <div class="notice err" id="errorNotice" role="alert" aria-live="assertive"></div>
+  <div class="notice ok" id="okNotice" role="status" aria-live="polite"></div>
 
   <div id="workArea" class="hidden">
     <div class="stats" id="rawStats"></div>
@@ -129,18 +131,18 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
         <h3>Presets <span class="lock">PREMIUM</span></h3>
         <p class="muted">Save your usual settings and reuse them next time.</p>
         <div class="row">
-          <input type="text" id="presetName" placeholder="Preset name" style="text-transform:none;min-width:160px">
+          <input type="text" id="presetName" aria-label="Preset name" placeholder="Preset name" style="text-transform:none;min-width:160px">
           <button class="btn secondary" id="savePreset" type="button">Save preset</button>
         </div>
         <div class="row" style="margin-top:10px">
-          <select id="presetList"><option value="">Choose a preset…</option></select>
+          <select id="presetList" aria-label="Saved presets"><option value="">Choose a preset…</option></select>
           <button class="btn secondary" id="loadPreset" type="button">Load</button>
           <button class="btn secondary" id="deletePreset" type="button">Delete</button>
         </div>
         <h3 style="margin-top:22px">License key</h3>
         <p class="muted" id="licenseStatus">Free plan. Enter your Premium key to unlock everything.</p>
         <div class="row">
-          <input type="text" id="licenseInput" placeholder="MCC-XXXX-XXXX" autocomplete="off">
+          <input type="text" id="licenseInput" aria-label="Premium license key" placeholder="MCC-XXXX-XXXX" autocomplete="off" spellcheck="false">
           <button class="btn secondary" id="activateBtn" type="button">Activate</button>
         </div>
       </div>
@@ -402,24 +404,75 @@ function mergeDatasets(datasets){
   });
   return out;
 }
-function toExcelXML(rows){
-  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-  var xml='<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n';
-  xml+='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
-  xml+='<Worksheet ss:Name="Cleaned data"><Table>';
-  rows.forEach(function(r){
-    xml+="<Row>";
-    r.forEach(function(c){
-      var num=/^-?\d+(\.\d+)?$/.test(String(c).trim());
-      xml+='<Cell><Data ss:Type="'+(num?"Number":"String")+'">'+esc(c)+"</Data></Cell>";
-    });
-    xml+="</Row>";
+/* Real .xlsx writer: an xlsx file is a ZIP of XML parts. Entries are stored
+   uncompressed (method 0), which Excel, LibreOffice and Google Sheets all
+   accept, so no compression library is needed. */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_TABLE[n]=c>>>0;}
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  /* files: [{name, data:Uint8Array}] -> Uint8Array (ZIP, stored entries) */
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  function u16(v){return new Uint8Array([v&255,(v>>8)&255]);}
+  function u32(v){return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);}
+  function push(b){chunks.push(b);offset+=b.length;}
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data),start=offset;
+    push(u32(0x04034b50));push(u16(20));push(u16(0x0800));push(u16(0));
+    push(u16(0));push(u16(0x21));push(u32(crc));push(u32(f.data.length));push(u32(f.data.length));
+    push(u16(name.length));push(u16(0));push(name);push(f.data);
+    central.push({name:name,crc:crc,size:f.data.length,start:start});
   });
-  xml+="</Table></Worksheet></Workbook>";
-  return xml;
+  var centralStart=offset;
+  central.forEach(function(c){
+    push(u32(0x02014b50));push(u16(20));push(u16(20));push(u16(0x0800));push(u16(0));
+    push(u16(0));push(u16(0x21));push(u32(c.crc));push(u32(c.size));push(u32(c.size));
+    push(u16(c.name.length));push(u16(0));push(u16(0));push(u16(0));push(u16(0));
+    push(u32(0));push(u32(c.start));push(c.name);
+  });
+  var centralSize=offset-centralStart;
+  push(u32(0x06054b50));push(u16(0));push(u16(0));push(u16(central.length));push(u16(central.length));
+  push(u32(centralSize));push(u32(centralStart));push(u16(0));
+  var out=new Uint8Array(offset),pos=0;
+  chunks.forEach(function(c){out.set(c,pos);pos+=c.length;});
+  return out;
+}
+function colName(i){var s="";i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function toXLSX(rows){
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach(function(r,ri){
+    sheet+='<row r="'+(ri+1)+'">';
+    r.forEach(function(c,ci){
+      var ref=colName(ci)+(ri+1),v=String(c==null?"":c);
+      if(/^-?\d+(\.\d+)?$/.test(v.trim())&&v.trim()!=="")sheet+='<c r="'+ref+'"><v>'+esc(v.trim())+'</v></c>';
+      else if(v!=="")sheet+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+    });
+    sheet+='</row>';
+  });
+  sheet+='</sheetData></worksheet>';
+  var enc=new TextEncoder();
+  return zipStore([
+    {name:"[Content_Types].xml",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')},
+    {name:"_rels/.rels",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:"xl/workbook.xml",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Cleaned data" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+    {name:"xl/_rels/workbook.xml.rels",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')},
+    {name:"xl/worksheets/sheet1.xml",data:enc.encode(sheet)}
+  ]);
 }
 /* ---------- app ---------- */
 var FREE_LIMIT=1000;
+/* License verification endpoint (Cloudflare Worker, see worker/README.md).
+   Set this to the deployed Worker URL, e.g. "https://csvsweep-license.<account>.workers.dev".
+   While empty, activation falls back to checking the key format only. */
+var WORKER_URL="";
 var state={datasets:[],fileNames:[],cleaned:null,stats:null,premium:false};
 var SAMPLE=[
 "Order ID,Customer,Email,Order date,Product,Qty,Price",
@@ -449,6 +502,19 @@ function renderTable(el,rows){
 function currentRows(){
   if(state.datasets.length===1)return state.datasets[0];
   return mergeDatasets(state.datasets);
+}
+
+function verifyLicense(key){
+  /* Resolves true/false. With WORKER_URL set, the Worker checks the key's
+     signature server-side; without it, only the format is checked. */
+  if(!validLicenseKey(key))return Promise.resolve(false);
+  if(!WORKER_URL)return Promise.resolve(true);
+  return fetch(WORKER_URL.replace(/\/$/,"")+"/verify",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({key:key})
+  }).then(function(r){return r.json();})
+    .then(function(d){return !!(d&&d.valid);})
+    .catch(function(){return false;});
 }
 function refreshPremiumUI(){
   $("licenseStatus").textContent=state.premium
@@ -481,22 +547,29 @@ function readFiles(fileList){
     showNotice("limitNotice","<strong>Merging several files is a Premium feature.</strong> Loading the first file only — <a href='#pricing'>go Premium</a> to merge them all.");
     files=files.slice(0,1);
   }
-  var datasets=[],names=[],pending=files.length;
-  files.forEach(function(f){
+  var MAX_BYTES=50*1024*1024;
+  var tooBig=files.filter(function(f){return f.size>MAX_BYTES;});
+  if(tooBig.length){
+    showNotice("errorNotice","<strong>"+escHtml(tooBig[0].name)+"</strong> is larger than 50 MB, which is too much for cleaning in the browser. Split it into smaller files and try again.");
+    files=files.filter(function(f){return f.size<=MAX_BYTES;});
+    if(!files.length)return;
+  }
+  var datasets=new Array(files.length),names=new Array(files.length),pending=files.length;
+  files.forEach(function(f,idx){
     var reader=new FileReader();
     reader.onload=function(){
       try{
         var rows=parseCSV(String(reader.result||""));
-        if(rows.length<1)throw new Error("empty");
-        datasets.push(rows);names.push(f.name);
+        if(rows.length<2)throw new Error("empty");
+        datasets[idx]=rows;names[idx]=f.name;
       }catch(e){
-        showNotice("errorNotice","Sorry, we could not read <strong>"+escHtml(f.name)+"</strong>. Please check it is a CSV file and try again.");
+        showNotice("errorNotice","Sorry, we could not read <strong>"+escHtml(f.name)+"</strong>. It looks empty or has no data rows — please check it is a CSV file and try again.");
       }
-      if(--pending===0&&datasets.length)loadDatasets(datasets,names);
+      if(--pending===0){var ds=datasets.filter(Boolean);if(ds.length)loadDatasets(ds,names.filter(Boolean));}
     };
     reader.onerror=function(){
       showNotice("errorNotice","Sorry, we could not read <strong>"+escHtml(f.name)+"</strong>.");
-      if(--pending===0&&datasets.length)loadDatasets(datasets,names);
+      if(--pending===0){var ds=datasets.filter(Boolean);if(ds.length)loadDatasets(ds,names.filter(Boolean));}
     };
     reader.readAsText(f);
   });
@@ -542,6 +615,11 @@ function refreshPresetList(){
 function init(){
   state.premium=validLicenseKey(localStorage.getItem("mcc_license")||"");
   refreshPremiumUI();refreshPresetList();
+  if(WORKER_URL&&state.premium){
+    verifyLicense(localStorage.getItem("mcc_license")||"").then(function(ok){
+      if(!ok){state.premium=false;localStorage.removeItem("mcc_license");refreshPremiumUI();}
+    });
+  }
   var drop=$("drop");
   ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
@@ -558,7 +636,10 @@ function init(){
   });
   $("activateBtn").addEventListener("click",function(){
     var key=$("licenseInput").value.trim().toUpperCase();
-    if(validLicenseKey(key)){
+    var btn=$("activateBtn");btn.disabled=true;btn.textContent="Checking…";
+    verifyLicense(key).then(function(ok){
+    btn.disabled=false;btn.textContent="Activate";
+    if(ok){
       localStorage.setItem("mcc_license",key);
       state.premium=true;refreshPremiumUI();hideNotice("limitNotice");
       showNotice("okNotice","<strong>Premium unlocked.</strong> Thanks for supporting the tool — everything is now available.");
@@ -566,6 +647,7 @@ function init(){
     }else{
       showNotice("errorNotice","That key does not look right. It should look like <strong>MCC-XXXX-XXXX</strong> — please check the email you received after payment.");
     }
+    });
   });
   $("cleanBtn").addEventListener("click",function(){
     var rows=currentRows();
@@ -590,7 +672,7 @@ function init(){
       showNotice("limitNotice","<strong>Excel download is a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock it.");
       return;
     }
-    if(state.cleaned)download("cleaned-data.xls",toExcelXML(state.cleaned),"application/vnd.ms-excel");
+    if(state.cleaned)download("cleaned-data.xlsx",toXLSX(state.cleaned),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   });
   $("downloadSummary").addEventListener("click",function(){
     if(state.stats)download("change-summary.txt","CsvSweep — change summary\n\n"+summaryLines(state.stats).join("\n")+"\n","text/plain");
@@ -631,7 +713,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
   document.addEventListener("DOMContentLoaded",init);
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toExcelXML:toExcelXML,detectDelimiter:detectDelimiter};
+  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toXLSX:toXLSX,crc32:crc32,zipStore:zipStore,detectDelimiter:detectDelimiter};
 }
 </script>
 </body>
