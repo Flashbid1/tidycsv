@@ -90,6 +90,73 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 .formmsg.err{background:#fdeeee;border:1px solid #f3c2c2}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:#fbfdff}
 
+
+/* Responsive polish */
+html{scroll-behavior:smooth}
+body{-webkit-text-size-adjust:100%;overflow-x:hidden}
+img,svg{max-width:100%}
+.wrap{width:100%;max-width:1120px;padding-left:24px;padding-right:24px}
+header{position:sticky;top:0;z-index:20;background:rgba(247,249,252,.92);backdrop-filter:blur(10px);padding-top:14px;padding-bottom:12px}
+.logo{font-size:22px;letter-spacing:-.02em}
+nav{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
+nav a{margin-left:0;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+nav a:hover{background:#eef3f8}
+.hero{padding:56px 0 30px}
+.hero h1{font-size:clamp(34px,5.2vw,56px);letter-spacing:-.03em;text-wrap:balance}
+.hero p{font-size:clamp(17px,2vw,20px);text-wrap:pretty}
+.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(22,50,79,.06)}
+section{padding:30px 0}
+.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(22,50,79,.07)}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
+h3{font-size:19px}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 24px;text-align:center;box-shadow:0 4px 14px rgba(14,124,123,.18)}
+.btn.secondary{box-shadow:none}
+.drop{border-radius:16px;padding:42px 24px}
+.opts label{min-height:52px;border-radius:12px}
+.opts input{width:20px;height:20px;flex:0 0 auto}
+input[type=text],input[type=email],select,textarea{min-height:48px;max-width:100%}
+.row>*{min-width:0}
+.row input[type=text]{flex:1 1 180px;min-width:0}
+.row select{flex:1 1 160px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stat{min-width:0}
+.tablebox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.plan{display:flex;flex-direction:column}
+.plan ul{flex:1;line-height:1.9}
+.plan .row .btn{flex:1 1 200px}
+details{border-radius:14px}
+summary{min-height:44px;display:flex;align-items:center}
+.stars button{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
+.stars button:hover{background:#fff7e6}
+.formcard .btn{margin-top:18px}
+@media(max-width:760px){
+  .wrap{padding-left:16px;padding-right:16px}
+  header{justify-content:center;text-align:center;padding-top:12px}
+  nav{justify-content:center;width:100%}
+  nav a{padding:9px 10px;font-size:14px}
+  .hero{padding:34px 0 18px}
+  section{padding:20px 0}
+  .card{padding:22px 18px;border-radius:16px}
+  .drop{padding:30px 16px}
+  .drop .row .btn{flex:1 1 100%}
+  .badges{gap:8px}
+  .badge{font-size:13px;padding:8px 12px}
+  .stats{grid-template-columns:1fr 1fr}
+  .price{font-size:36px}
+  #resultArea .row .btn,#cleanBtn{flex:1 1 100%}
+  .formcard .btn{width:100%}
+}
+@media(max-width:420px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .hero h1{font-size:32px}
+  .card{padding:20px 14px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:9px 12px}
+  .stat b{font-size:19px}
+  nav a{padding:8px 7px}
+  .lock{margin-left:0}
+}
+@media(min-width:1100px){.hero{padding-top:72px}.card{padding:34px}}
 </style>
 </head>
 <body>
