@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CsvSweep logo concept D, broom sweeping rows into a checkmark">
+  <rect x="56" y="56" width="400" height="400" rx="96" fill="#0B3D2E"/>
+  <rect x="124" y="138" width="168" height="30" rx="15" fill="#FFFFFF"/>
+  <rect x="124" y="192" width="128" height="30" rx="15" fill="#FFFFFF"/>
+  <rect x="124" y="246" width="64" height="30" rx="15" fill="#FFFFFF"/>
+  <path d="M392 116 L300 238" stroke="#F5A623" stroke-width="34" stroke-linecap="round" fill="none"/>
+  <polygon points="282,225 318,251 296,335 208,269" fill="#F5A623"/>
+  <path d="M292 238 L262 316 M306 248 L288 328" stroke="#0B3D2E" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="180" cy="336" r="10" fill="#F5A623"/>
+  <circle cx="146" cy="372" r="8" fill="#F5A623"/>
+  <circle cx="356" cy="356" r="62" fill="#FFFFFF"/>
+  <path d="M324 358 L348 382 L392 330" stroke="#0B3D2E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
