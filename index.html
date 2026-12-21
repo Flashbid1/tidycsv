@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://www.paypal.com https://www.sandbox.paypal.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev https://www.paypal.com https://www.sandbox.paypal.com; frame-src https://www.paypal.com https://www.sandbox.paypal.com; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1E293B">
 <meta name="twitter:card" content="summary">
@@ -76,6 +76,12 @@ th{background:#EEF2F7;color:var(--deep);position:sticky;top:0}
 .price small{font-size:16px;color:var(--muted);font-weight:600}
 .plan ul{padding-left:20px}
 .plan.featured{border:2px solid var(--brand)}
+.paymethods{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.paymethod{border:1px solid var(--line);background:#F8FAFC;border-radius:8px;padding:5px 11px;font-size:13px;font-weight:700;color:var(--deep)}
+.paymethod.soon{color:var(--muted);border-style:dashed}
+#paypalArea{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#paypalArea h4{margin:0 0 4px;color:var(--deep)}
+.paypal-btn{min-height:48px;margin:10px 0}
 input[type=text]{padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;min-width:240px;text-transform:uppercase}
 select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
 details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff}
@@ -615,7 +621,17 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
       <a class="btn" data-checkout="monthly" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
       <a class="btn secondary" data-checkout="yearly" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener">$49/year</a>
     </div>
-    <p class="muted" style="font-size:14px">Secure checkout by Stripe. Your license key is emailed after payment — paste it into the tool above to unlock Premium.</p>
+    <div class="paymethods" aria-label="Payment methods">
+      <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod soon" id="paypalBadge">PayPal — coming soon</span>
+    </div>
+    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Your license key is emailed after payment — paste it into the tool above to unlock Premium. Cancel anytime.</p>
+    <div id="paypalArea" class="hidden">
+      <h4>Or pay with PayPal</h4>
+      <p class="muted" style="font-size:14px;margin:0">Same Premium, paid through your PayPal account. Your license key is emailed after payment — if it has not arrived within a day, reply to your PayPal receipt and we will sort it out.</p>
+      <div class="paypal-btn" id="paypalMonthly" aria-label="PayPal monthly subscription"></div>
+      <div class="paypal-btn" id="paypalYearly" aria-label="PayPal yearly subscription"></div>
+      <p class="muted" id="paypalStatus" style="font-size:14px" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 <details class="acc"><summary>Compare Free and Premium in detail</summary><table class="compare" aria-label="Free and Premium compared">
@@ -1163,6 +1179,14 @@ var WORKER_URL="https://csvsweep-license.reinis-kuzmanis.workers.dev";
    "opening soon" message and store/send nothing. */
 var REVIEWS_ENDPOINT="https://csvsweep-license.reinis-kuzmanis.workers.dev/reviews";
 var EMAIL_ENDPOINT="https://csvsweep-license.reinis-kuzmanis.workers.dev/subscribe";
+/* PayPal subscriptions. Fill these in from the PayPal Developer dashboard
+   (Apps & Credentials + Subscriptions plans for $6/month and $49/year).
+   While PAYPAL_CLIENT_ID is empty the PayPal area stays hidden and the
+   badge says "coming soon". License keys for PayPal buyers are emailed
+   manually until a PayPal webhook is wired into the worker. */
+var PAYPAL_CLIENT_ID="";
+var PAYPAL_PLAN_MONTHLY="";
+var PAYPAL_PLAN_YEARLY="";
 var state={datasets:[],fileNames:[],cleaned:null,stats:null,premium:false};
 var SAMPLE=[
 "Order ID,Customer,Email,Order date,Product,Qty,Price",
@@ -1216,6 +1240,37 @@ function verifyLicense(key){
   }).then(function(r){return r.json();})
     .then(function(d){return !!(d&&d.valid);})
     .catch(function(){return null;}); /* null = could not check (offline) */
+}
+function initPayPal(){
+  if(!PAYPAL_CLIENT_ID||(!PAYPAL_PLAN_MONTHLY&&!PAYPAL_PLAN_YEARLY))return;
+  var area=$("paypalArea"),badge=$("paypalBadge"),status=$("paypalStatus");
+  if(!area)return;
+  area.classList.remove("hidden");
+  if(badge){badge.textContent="PayPal";badge.classList.remove("soon");}
+  var script=document.createElement("script");
+  script.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&vault=true&intent=subscription";
+  script.onload=function(){
+    if(!window.paypal){status.textContent="PayPal could not load — please use the card checkout above.";return;}
+    [["paypalMonthly",PAYPAL_PLAN_MONTHLY,"monthly"],["paypalYearly",PAYPAL_PLAN_YEARLY,"yearly"]].forEach(function(cfg){
+      var el=$(cfg[0]);
+      if(!el||!cfg[1]){if(el)el.style.display="none";return;}
+      window.paypal.Buttons({
+        style:{shape:"rect",color:"gold",layout:"vertical",label:"subscribe"},
+        createSubscription:function(data,actions){
+          return actions.subscription.create({plan_id:cfg[1]});
+        },
+        onApprove:function(data){
+          status.textContent="Thanks — your PayPal subscription ("+cfg[2]+") is active. Your license key will be emailed to your PayPal address; paste it into the tool above to unlock Premium. Keep your subscription ID safe: "+(data.subscriptionID||"");
+          try{localStorage.setItem("mcc_paypal_subscription",data.subscriptionID||"");}catch(e){}
+        },
+        onError:function(){
+          status.textContent="Something went wrong with PayPal — no payment was taken. Please try again or use the card checkout above.";
+        }
+      }).render(el);
+    });
+  };
+  script.onerror=function(){status.textContent="PayPal could not load — please use the card checkout above.";};
+  document.head.appendChild(script);
 }
 function refreshPremiumUI(){
   $("licenseStatus").textContent=state.premium
@@ -1356,7 +1411,7 @@ function refreshPresetList(){
 }
 function init(){
   state.premium=validLicenseKey(storeGet("mcc_license")||"");
-  refreshPremiumUI();refreshPresetList();
+  refreshPremiumUI();refreshPresetList();initPayPal();
   if(WORKER_URL&&state.premium){
     verifyLicense(storeGet("mcc_license")||"").then(function(ok){
       /* Only clear a stored key when the server actually says it is
