@@ -297,8 +297,11 @@ export default {
       if (url.pathname === "/subscribe" && request.method === "POST") return handleSubscribe(request, env, ctx);
       return json(request, { error: "Method not allowed" }, 405);
     }
-    if (!env.LICENSE_SECRET || !env.STRIPE_SECRET_KEY) {
+    if (!env.LICENSE_SECRET) {
       return json(request, { error: "Worker secrets are not configured" }, 500);
+    }
+    if (url.pathname === "/success" && !env.STRIPE_SECRET_KEY) {
+      return json(request, { error: "Payment verification is not configured yet" }, 500);
     }
     if (url.pathname === "/success" && request.method === "GET") {
       return handleSuccess(request, env, url);
