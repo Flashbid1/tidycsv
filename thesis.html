@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thesis Survey Data Cleaner — Google Forms to Analysis-Ready | CsvSweep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' rx='12' fill='%231E293B'/%3E%3Crect x='17' y='20' width='29' height='5' rx='2.5' fill='white'/%3E%3Crect x='17' y='28' width='23' height='5' rx='2.5' fill='white'/%3E%3Cpath d='M17 43 L47 37' stroke='%23FF6B4A' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://csvsweep.com/thesis">
+<meta name="description" content="Clean your thesis survey data in the browser: duplicate answers removed, Likert scales recoded 1–5, per-question tables and charts, methodology text ready to paste. No uploads. Free up to 100 answers.">
+<meta property="og:title" content="Thesis Survey Data Cleaner | CsvSweep">
+<meta property="og:description" content="Google Forms export in, analysis-ready data out. Duplicates removed, Likert recoded, tables, charts and methodology text. No uploads.">
+<meta property="og:image" content="https://csvsweep.com/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://csvsweep.com/thesis">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1E293B">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Thesis Survey Data Cleaner | CsvSweep">
+<meta name="twitter:description" content="Google Forms export in, analysis-ready data out. No uploads, free up to 100 answers.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+:root{--ink:#1E293B;--muted:#475569;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden}
+a{color:var(--coral-dark)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:20px;color:var(--deep);text-decoration:none}
+.logo span{color:var(--coral-dark)}
+nav{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
+nav a{padding:10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav a:hover{background:#E8EEF4;color:var(--ink)}
+.hero{padding:38px 0 8px;text-align:center}
+.hero h1{font-size:clamp(30px,5.4vw,46px);line-height:1.14;margin:0 0 12px;color:var(--deep)}
+.hero h1 em{font-style:normal;color:var(--coral-dark)}
+.hero p{font-size:18px;color:var(--muted);max-width:640px;margin:0 auto 18px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
+.counters{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:24px auto 0}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:140px;text-align:center}
+.counter b{display:block;font-size:28px;color:var(--deep);line-height:1.1}
+.counter span{font-size:13px;color:var(--muted);font-weight:600}
+section{padding:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(15,23,42,.05);min-width:0}
+h2{color:var(--deep);margin:0 0 12px;font-size:26px;text-align:center}
+h3{color:var(--deep);margin:0 0 8px}
+.muted{color:var(--muted)}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:13px 24px;font-size:16px;font-weight:700;text-decoration:none;background:var(--brand);color:#fff;font-family:inherit;min-height:48px}
+.btn:hover{background:var(--brand-dark)}
+.btn.coral{background:var(--coral-dark)}
+.btn.coral:hover{background:#9A3412}
+.btn.secondary{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.btn.secondary:hover{background:#F1F5F9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed #CBD5E1;border-radius:14px;padding:30px 18px;text-align:center;background:#FBFCFE;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop.over{border-color:var(--coral);background:#FFF7F3;transform:translateY(-2px)}
+.drop b{color:var(--deep);font-size:17px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:2px solid var(--coral);outline-offset:1px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.notice{border-radius:12px;padding:13px 16px;margin:16px 0 0;font-size:15px;display:none}
+.notice.show{display:block;animation:pop .35s ease}
+.notice.warn{background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12}
+.notice.err{background:#FEF2F2;border:1px solid #FCA5A5;color:#7F1D1D}
+.notice.ok{background:#F0FDF4;border:1px solid #86EFAC;color:#14532D}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 4px}
+.stat{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+.stat span{font-size:13px;color:var(--muted);font-weight:600}
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;background:#fff}
+.q h3{font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+.tag.likert{background:#FFF1E8;color:#9A3412}
+.tag.choice{background:#E8EEF4;color:#334155}
+.tag.open{background:#ECFDF5;color:#065F46}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bar{height:12px;background:#EEF2F7;border-radius:999px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--coral));border-radius:999px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px;background:#fff;text-align:left}
+details.acc summary{cursor:pointer;font-weight:700;color:var(--deep);padding:12px 0;list-style:none;min-height:44px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";float:right;color:var(--coral-dark);font-weight:800;transition:transform .25s ease}
+details.acc[open] summary::after{transform:rotate(45deg)}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--coral);box-shadow:0 12px 30px rgba(255,107,74,.16)}
+.plan .price{font-size:34px;font-weight:800;color:var(--deep);line-height:1.1}
+.plan ul{margin:12px 0 18px;padding-left:20px}
+.plan li{margin-bottom:7px}
+.plan .spacer{flex:1}
+footer{padding:28px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+footer a{margin:0 8px}
+.card,.btn,.badge,.counter,.plan{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}.btn:hover{transform:translateY(-2px)}.badge:hover,.counter:hover{transform:translateY(-2px)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.tablewrap{overflow-x:auto}
+@media(max-width:760px){
+  .pricing{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .card{padding:20px}
+  nav{justify-content:center;width:100%}
+  header{justify-content:center}
+  .btn{width:100%;text-align:center}
+  .row .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></a>
+<nav><a href="/">CSV tool</a><a href="#tool">Thesis tool</a><a href="#pricing">Pricing</a><a href="/#faq">FAQ</a></nav>
+</header>
+
+<div class="hero">
+<h1>Thesis survey data, <em>clean before the deadline</em></h1>
+<p>Google Forms export in. Duplicates out, Likert scales recoded 1–5, tables and charts ready — plus methodology text you can paste straight in.</p>
+<div class="badges"><span class="badge">Runs in your browser</span><span class="badge">No uploads, ever</span><span class="badge">Free up to 100 answers</span><span class="badge">English + Latvian scales</span></div>
+<div class="counters">
+<div class="counter"><b data-count="100">100</b><span>free answers</span></div>
+<div class="counter"><b data-count="5">5</b><span>Likert points recoded</span></div>
+<div class="counter"><b data-count="0">0</b><span>uploads</span></div>
+<div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
+</div>
+</div>
+
+<section id="tool"><div class="card">
+<h2>Clean my survey</h2>
+<div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload survey CSV file">
+<b>Drop your Google Forms CSV here</b>
+<p class="muted" style="margin:6px 0 0">or click to pick the file · .csv, .tsv or .txt · nothing leaves this tab</p>
+</div>
+<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+<details class="acc">
+<summary>Or paste the answers instead</summary>
+<p class="muted">In Google Sheets: select all, copy, paste here. First row should be the question names.</p>
+<textarea id="paste" rows="6" placeholder="Paste your survey rows here…" maxlength="10485760"></textarea>
+</details>
+<div class="row center" style="margin-top:18px">
+<button class="btn coral" id="cleanBtn" type="button">Clean my survey</button>
+<button class="btn secondary" id="sampleBtn" type="button">Try sample data</button>
+</div>
+<div class="notice warn" id="limitNotice" role="status"></div>
+<div class="notice err" id="errorNotice" role="alert"></div>
+<div class="notice ok" id="okNotice" role="status"></div>
+
+<div id="results" hidden>
+<div class="stats">
+<div class="stat"><b id="stIn">0</b><span>answers in</span></div>
+<div class="stat"><b id="stOut">0</b><span>answers kept</span></div>
+<div class="stat"><b id="stDup">0</b><span>duplicates removed</span></div>
+<div class="stat"><b id="stQ">0</b><span>questions</span></div>
+</div>
+<div class="row center" style="margin-top:16px">
+<button class="btn" id="dlCsv" type="button">Download cleaned CSV</button>
+<button class="btn secondary" id="dlSummary" type="button">Download summary</button>
+</div>
+
+<h2 style="margin-top:30px">Per-question summary</h2>
+<p class="muted" style="text-align:center;margin-top:-6px">Counts, percentages and bars — ready to read, screenshot or rebuild in your thesis.</p>
+<div id="questions"></div>
+
+<h2 style="margin-top:30px">Methodology text</h2>
+<p class="muted" style="text-align:center;margin-top:-6px">What was done to the data, in words your supervisor will accept. Edit the numbers if you cleaned further by hand.</p>
+<textarea id="methodEn" rows="5" readonly></textarea>
+<div class="row center" style="margin-top:12px"><button class="btn secondary" id="copyEn" type="button">Copy methodology text</button></div>
+<details class="acc">
+<summary>Latviski — metodoloģijas teksts</summary>
+<textarea id="methodLv" rows="5" readonly style="margin-top:10px"></textarea>
+<div class="row center" style="margin:12px 0"><button class="btn secondary" id="copyLv" type="button">Kopēt tekstu</button></div>
+</details>
+</div>
+</div></section>
+
+<section><div class="card">
+<h2>What it does</h2>
+<details class="acc"><summary>Duplicate answers</summary><p class="muted">The same person submitting twice is the classic survey mess. Rows that match on every answer are removed — the timestamp is ignored, so a resubmission five minutes later still counts as a duplicate. Your original file is never changed.</p></details>
+<details class="acc"><summary>Likert scales → numbers 1–5</summary><p class="muted">“Strongly agree” to “Strongly disagree” and “Pilnībā piekrītu” to “Pilnībā nepiekrītu” become 5 to 1 in a new column next to the original answers, so averages and correlations work in Excel, SPSS or wherever you analyse. The original words stay untouched.</p></details>
+<details class="acc"><summary>Open answers, grouped</summary><p class="muted">Free-text answers are grouped ignoring capital letters and stray spaces, with counts — so “Too expensive”, “too expensive ” and “TOO EXPENSIVE” land in one group instead of three.</p></details>
+<details class="acc"><summary>Is my respondents' data private?</summary><p class="muted">Yes. Everything runs in this browser tab. No upload, no account, no tracking of your file. That matters when your ethics section promises respondents their answers stay with you.</p></details>
+</div></section>
+
+<section id="pricing">
+<h2>Simple pricing</h2>
+<div class="pricing">
+<div class="plan">
+<h3>Free</h3>
+<div class="price">€0</div>
+<ul>
+<li>Up to <strong>100 answers</strong> per file</li>
+<li>Duplicate answers removed</li>
+<li>Likert recoding 1–5 (EN + LV)</li>
+<li>Per-question tables and charts</li>
+<li>Methodology text, both languages</li>
+</ul>
+<div class="spacer"></div>
+<a class="btn secondary" href="#tool">Clean my survey</a>
+</div>
+<div class="plan hot">
+<h3>Thesis pack <span class="tag likert">Coming soon</span></h3>
+<div class="price">€9.99 <span class="muted" style="font-size:16px;font-weight:600">one-time</span></div>
+<ul>
+<li><strong>Unlimited answers</strong> — the whole survey, not the first 100</li>
+<li>Everything in Free</li>
+<li>One payment for the thesis, no subscription to forget to cancel</li>
+</ul>
+<p class="muted" style="margin:0 0 14px">The one-time thesis pack is on its way. Need unlimited answers tonight? CsvSweep Premium already unlocks the full toolset:</p>
+<div class="spacer"></div>
+<a class="btn coral" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
+<a class="btn secondary" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener" style="margin-top:10px">Premium — $49/year</a>
+</div>
+</div>
+<p class="muted" style="text-align:center;font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout. Cancel anytime.</p>
+</section>
+
+<footer>
+<p>More from CsvSweep: <a href="/">Clean a CSV</a> · <a href="/remove-duplicates">Remove duplicates</a> · <a href="/merge-csv-files">Merge CSV files</a> · <a href="/guide-remove-duplicates-excel">Duplicates in Excel guide</a></p>
+<p>© CsvSweep — clean data, kept private. Good luck with the defence.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- pure logic (also exercised by node tests) ---------- */
+var FREE_LIMIT = 100;
+
+function normKey(s){
+  return String(s==null?"":s).trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\s+/g," ");
+}
+var LIKERT = {};
+[
+  ["strongly agree",5],["agree",4],["somewhat agree",4],["neutral",3],
+  ["neither agree nor disagree",3],["disagree",2],["somewhat disagree",2],
+  ["strongly disagree",1],
+  ["pilniba piekritu",5],["piekritu",4],["drizak piekritu",4],
+  ["ne piekritu, ne nepiekritu",3],["ne piekritu ne nepiekritu",3],
+  ["neitrali",3],["neitrals",3],["drizak nepiekritu",2],
+  ["nepiekritu",2],["pilniba nepiekritu",1]
+].forEach(function(p){ LIKERT[p[0]] = p[1]; });
+
+function likertValue(v){
+  var k = normKey(v).replace(/[.!]+$/,"");
+  return Object.prototype.hasOwnProperty.call(LIKERT,k) ? LIKERT[k] : null;
+}
+function isTimestampHeader(h){
+  var k = normKey(h);
+  return k==="timestamp" || k==="laikspiedols" || k==="submitted at" || k==="iesniegts";
+}
+function detectDelimiter(firstLine){
+  var counts = {",":0,";":0,"\t":0}, inQ=false;
+  for(var i=0;i<firstLine.length;i++){
+    var c=firstLine[i];
+    if(c==='"') inQ=!inQ;
+    else if(!inQ && counts.hasOwnProperty(c)) counts[c]++;
+  }
+  var best=",", bestN=-1;
+  [",",";","\t"].forEach(function(d){ if(counts[d]>bestN){bestN=counts[d];best=d;} });
+  return best;
+}
+function parseCSV(text){
+  text = String(text||"").replace(/^\uFEFF/,"");
+  if(!text.trim()) return [];
+  var firstLine = text.split(/\r\n|\r|\n/)[0];
+  var delim = detectDelimiter(firstLine);
+  var rows=[], row=[], cell="", inQ=false, i, c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text[i+1]==='"'){ cell+='"'; i++; }
+        else inQ=false;
+      } else cell+=c;
+    } else if(c==='"' && cell===""){
+      inQ=true;
+    } else if(c===delim){
+      row.push(cell); cell="";
+    } else if(c==="\n" || c==="\r"){
+      if(c==="\r" && text[i+1]==="\n") i++;
+      row.push(cell); cell=""; rows.push(row); row=[];
+    } else cell+=c;
+  }
+  if(cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+function cleanSurvey(rows, limit){
+  limit = limit==null ? FREE_LIMIT : limit;
+  if(!rows || rows.length<2) return {error:"empty"};
+  var headers = rows[0].map(function(h,i){
+    var t=String(h==null?"":h).trim();
+    return t || ("Question "+(i+1));
+  });
+  var width = headers.length;
+  var data = rows.slice(1).map(function(r){
+    var out=[];
+    for(var i=0;i<width;i++) out.push(String(r[i]==null?"":r[i]).trim());
+    return out;
+  }).filter(function(r){ return r.some(function(v){return v!=="";}); });
+  var totalIn = data.length;
+  var truncated = totalIn > limit;
+  if(truncated) data = data.slice(0, limit);
+  var tsCols = headers.map(isTimestampHeader);
+  var seen = Object.create(null), kept=[], duplicates=0;
+  data.forEach(function(r){
+    var key = r.filter(function(_,i){return !tsCols[i];}).join("\u0001");
+    if(seen[key]){ duplicates++; }
+    else { seen[key]=true; kept.push(r); }
+  });
+  /* Likert detection: a column where at least half of non-empty answers
+     (and at least 2) are recognised scale labels. */
+  var likertCols = headers.map(function(_,ci){
+    if(tsCols[ci]) return false;
+    var filled=0, matched=0;
+    kept.forEach(function(r){
+      if(r[ci]!==""){ filled++; if(likertValue(r[ci])!==null) matched++; }
+    });
+    return filled>=2 && matched>=2 && matched/filled>=0.5;
+  });
+  var recodedCells=0;
+  var outHeaders = headers.slice();
+  likertCols.forEach(function(isL,ci){ if(isL) outHeaders.push(headers[ci]+" (1-5)"); });
+  var outRows = kept.map(function(r){
+    var out=r.slice();
+    likertCols.forEach(function(isL,ci){
+      if(!isL) return;
+      var v=likertValue(r[ci]);
+      if(v!==null) recodedCells++;
+      out.push(v===null?"":String(v));
+    });
+    return out;
+  });
+  var questions = headers.map(function(h,ci){
+    if(tsCols[ci]) return null;
+    var counts=Object.create(null), order=[], filled=0, totalLen=0;
+    kept.forEach(function(r){
+      var v=r[ci];
+      if(v==="") return;
+      filled++; totalLen+=v.length;
+      var gk = normKey(v);
+      if(!counts[gk]){ counts[gk]={label:v,count:0}; order.push(gk); }
+      counts[gk].count++;
+    });
+    var groups = order.map(function(k){return counts[k];})
+      .sort(function(a,b){return b.count-a.count;});
+    var avgLen = filled ? totalLen/filled : 0;
+    var type = likertCols[ci] ? "likert"
+      : (groups.length>12 || avgLen>40 ||
+         (filled>=4 && groups.length/filled>0.5 && avgLen>15)) ? "open" : "choice";
+    var q = {question:h, type:type, answered:filled, blank:kept.length-filled,
+             unique:groups.length, groups:groups};
+    if(type==="likert"){
+      var sum=0,n=0, dist={1:0,2:0,3:0,4:0,5:0};
+      kept.forEach(function(r){
+        var v=likertValue(r[ci]);
+        if(v!==null){ sum+=v; n++; dist[v]++; }
+      });
+      q.mean = n ? sum/n : null;
+      q.scored = n;
+      q.dist = dist;
+    }
+    return q;
+  }).filter(Boolean);
+  return {
+    headers:headers, outHeaders:outHeaders, rows:outRows, keptRows:kept,
+    totalIn:totalIn, kept:kept.length, duplicates:duplicates,
+    truncated:truncated, limit:limit,
+    likertQuestions:likertCols.filter(Boolean).length,
+    recodedCells:recodedCells, questions:questions
+  };
+}
+function csvEscape(v){
+  var s=String(v==null?"":v);
+  if(/^[=+\-@\t\r|%]/.test(s) && !/^-\d/.test(s)) s="'"+s;
+  if(/[",\n\r;]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function toCSV(headers, rows){
+  return [headers].concat(rows).map(function(r){
+    return r.map(csvEscape).join(",");
+  }).join("\r\n")+"\r\n";
+}
+function pct(n, d){ return d ? Math.round(n/d*1000)/10 : 0; }
+function summaryText(res){
+  var lines=[];
+  lines.push("CsvSweep thesis survey summary");
+  lines.push("Answers in: "+res.totalIn+" | kept: "+res.kept+
+             " | duplicates removed: "+res.duplicates+
+             (res.truncated?" | free plan: first "+res.limit+" answers":""));
+  lines.push("");
+  res.questions.forEach(function(q,i){
+    lines.push((i+1)+". "+q.question+"  ["+q.type+"]  answered "+q.answered+
+               (q.blank?", blank "+q.blank:""));
+    if(q.type==="likert" && q.mean!==null)
+      lines.push("   Mean (1-5): "+q.mean.toFixed(2)+"  (n="+q.scored+")");
+    q.groups.slice(0, q.type==="open"?15:undefined).forEach(function(g){
+      lines.push("   "+g.label+" — "+g.count+" ("+pct(g.count,q.answered)+"%)");
+    });
+    if(q.type==="open" && q.groups.length>15)
+      lines.push("   … and "+(q.groups.length-15)+" more distinct answers");
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+function methodologyText(res, lang){
+  var lik = res.likertQuestions;
+  if(lang==="lv"){
+    return "Aptaujas dati tika eksportēti no Google Forms un apstrādāti pirms analīzes. "+
+      "Kopā tika saņemtas "+res.totalIn+" atbildes; pēc "+res.duplicates+
+      " dublētu atbilžu (identiskas atbildes uz visiem jautājumiem) izslēgšanas analīzē izmantotas "+
+      res.kept+" atbildes. "+
+      (lik ? "Likerta skalas jautājumi ("+lik+") tika pārkodēti skaitliskā skalā no 1 (pilnībā nepiekrītu) līdz 5 (pilnībā piekrītu). " : "")+
+      "Atvērtās atbildes tika grupētas pēc satura, neņemot vērā burtu reģistru un liekās atstarpes. "+
+      "Apstrāde veikta lokāli pārlūkprogrammā; respondentu dati netika augšupielādēti trešajām pusēm.";
+  }
+  return "Survey data were exported from Google Forms and cleaned before analysis. "+
+    "In total, "+res.totalIn+" responses were received; after removing "+res.duplicates+
+    " duplicate responses (identical answers to all questions), "+res.kept+
+    " responses were retained for analysis. "+
+    (lik ? "Likert-scale items ("+lik+") were recoded to numeric values from 1 (strongly disagree) to 5 (strongly agree). " : "")+
+    "Open-ended answers were grouped by content, ignoring letter case and extra whitespace. "+
+    "Cleaning was performed locally in the browser; respondent data were not uploaded to any third party.";
+}
+var SAMPLE = [
+"Timestamp,How satisfied are you with the library?,The lectures help me learn,What should we improve?,Your study year",
+"2026-12-01 09:12,Agree,Strongly agree,More group rooms,2",
+"2026-12-01 09:15,Strongly agree,Agree,too expensive coffee,2",
+"2026-12-01 09:20,Neutral,Agree,More group rooms ,3",
+"2026-12-01 09:31,Disagree,Neutral,Longer opening hours,1",
+"2026-12-01 09:44,Agree,Strongly agree,More group rooms,2",
+"2026-12-01 10:02,Pilnībā piekrītu,Piekrītu,TOO EXPENSIVE COFFEE,4",
+"2026-12-01 10:15,Agree,Agree,more group rooms,3",
+"2026-12-01 10:15,Agree,Agree,more group rooms,3",
+"2026-12-01 10:40,Strongly disagree,Disagree,Wi-Fi drops in the hall,1",
+"2026-12-01 11:03,Agree,Pilnībā piekrītu,,2"
+].join("\n");
+
+if(typeof module!=="undefined" && module.exports){
+  module.exports={parseCSV:parseCSV,cleanSurvey:cleanSurvey,toCSV:toCSV,
+    summaryText:summaryText,methodologyText:methodologyText,
+    likertValue:likertValue,SAMPLE:SAMPLE,FREE_LIMIT:FREE_LIMIT};
+}
+
+/* ---------- browser UI ---------- */
+if(typeof document!=="undefined"){
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  var current=null, fileText="";
+
+  function notice(id,msg){
+    var el=$(id);
+    if(msg){ el.innerHTML=msg; el.classList.add("show"); }
+    else { el.innerHTML=""; el.classList.remove("show"); }
+  }
+  function download(name,text){
+    var blob=new Blob(["\uFEFF"+text],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  }
+  function render(res){
+    current=res;
+    $("results").hidden=false;
+    $("stIn").textContent=res.totalIn;
+    $("stOut").textContent=res.kept;
+    $("stDup").textContent=res.duplicates;
+    $("stQ").textContent=res.questions.length;
+    notice("limitNotice", res.truncated
+      ? "<strong>Free plan:</strong> cleaned the first "+res.limit+" of "+res.totalIn+
+        " answers. <a href=\"#pricing\">Thesis pack / Premium</a> covers the whole survey."
+      : "");
+    notice("okNotice","Done — "+res.kept+" answers kept, "+res.duplicates+
+      " duplicate"+(res.duplicates===1?"":"s")+" removed"+
+      (res.likertQuestions?", "+res.likertQuestions+" Likert question"+
+        (res.likertQuestions===1?"":"s")+" recoded 1–5":"")+".");
+    var html="";
+    res.questions.forEach(function(q){
+      var tag = q.type==="likert" ? '<span class="tag likert">Likert 1–5</span>'
+        : q.type==="open" ? '<span class="tag open">Open answers</span>'
+        : '<span class="tag choice">Choice</span>';
+      html+='<div class="q"><h3>'+esc(q.question)+tag+'</h3>';
+      html+='<p class="muted" style="margin:0">Answered '+q.answered+
+        (q.blank?" · blank "+q.blank:"")+
+        (q.type==="open"?" · "+q.unique+" distinct answers":"")+
+        (q.type==="likert"&&q.mean!==null?" · mean <strong>"+q.mean.toFixed(2)+"</strong> / 5":"")+
+        "</p>";
+      var shown = q.type==="open" ? q.groups.slice(0,10) : q.groups;
+      if(shown.length){
+        html+='<div class="tablewrap"><table><thead><tr><th>Answer</th><th class="num">Count</th><th class="num">%</th><th style="width:34%"></th></tr></thead><tbody>';
+        shown.forEach(function(g){
+          var p=pct(g.count,q.answered);
+          html+="<tr><td>"+esc(g.label)+'</td><td class="num">'+g.count+
+            '</td><td class="num">'+p+'%</td><td><div class="bar"><i data-w="'+p+'"></i></div></td></tr>';
+        });
+        html+="</tbody></table></div>";
+        if(q.type==="open" && q.groups.length>10)
+          html+='<p class="muted" style="margin:8px 0 0">… and '+(q.groups.length-10)+
+            " more distinct answers in the summary download.</p>";
+      } else {
+        html+='<p class="muted">No answers to this question.</p>';
+      }
+      html+="</div>";
+    });
+    $("questions").innerHTML=html;
+    $("methodEn").value=methodologyText(res,"en");
+    $("methodLv").value=methodologyText(res,"lv");
+    requestAnimationFrame(function(){
+      document.querySelectorAll(".bar i").forEach(function(b){
+        b.style.width=b.getAttribute("data-w")+"%";
+      });
+    });
+    $("results").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function run(text){
+    notice("errorNotice",""); notice("okNotice",""); notice("limitNotice","");
+    if(!text || !text.trim()){
+      notice("errorNotice","Add your survey first — drop the CSV file, paste the rows, or try the sample data.");
+      return;
+    }
+    if(text.length>10*1024*1024){
+      notice("errorNotice","That file is over 10 MB — export just the responses sheet and try again.");
+      return;
+    }
+    var rows=parseCSV(text);
+    if(rows.length<2){
+      notice("errorNotice","I could not find answers in that. The first row should be question names, then one row per respondent.");
+      return;
+    }
+    var res=cleanSurvey(rows);
+    if(res.error || !res.kept){
+      notice("errorNotice","No answers found under the question row. Check the export and try again.");
+      return;
+    }
+    render(res);
+  }
+  var drop=$("drop"), file=$("file");
+  drop.addEventListener("click",function(){file.click();});
+  drop.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click();}
+  });
+  ["dragover","dragenter"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});
+  });
+  function readFile(f){
+    if(!f) return;
+    if(f.size>50*1024*1024){notice("errorNotice","That file is over 50 MB — too big for a survey export.");return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      fileText=String(reader.result||"");
+      drop.querySelector("b").textContent=f.name;
+      run(fileText);
+    };
+    reader.onerror=function(){notice("errorNotice","Could not read that file. Try the .csv export from Google Sheets.");};
+    reader.readAsText(f);
+  }
+  drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0]);});
+  file.addEventListener("change",function(){readFile(file.files[0]);file.value="";});
+  $("cleanBtn").addEventListener("click",function(){
+    var pasted=$("paste").value;
+    run(pasted.trim()?pasted:fileText);
+  });
+  $("sampleBtn").addEventListener("click",function(){
+    $("paste").value=SAMPLE; fileText="";
+    drop.querySelector("b").textContent="Drop your Google Forms CSV here";
+    run(SAMPLE);
+  });
+  $("dlCsv").addEventListener("click",function(){
+    if(current) download("thesis-survey-cleaned.csv",toCSV(current.outHeaders,current.rows));
+  });
+  $("dlSummary").addEventListener("click",function(){
+    if(current) download("thesis-survey-summary.txt",summaryText(current));
+  });
+  function copyText(id,btn){
+    var t=$(id).value;
+    function done(){var old=btn.textContent;btn.textContent="Copied ✓";
+      setTimeout(function(){btn.textContent=old;},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(done,function(){$(id).select();});
+    else { $(id).select(); try{document.execCommand("copy");done();}catch(e){} }
+  }
+  $("copyEn").addEventListener("click",function(){copyText("methodEn",this);});
+  $("copyLv").addEventListener("click",function(){copyText("methodLv",this);});
+
+  /* motion: reveal + counters */
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets=document.querySelectorAll("section,.hero,footer");
+  if(!reduced&&"IntersectionObserver" in window){
+    targets.forEach(function(el){el.classList.add("reveal");});
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+      });
+    },{threshold:.1});
+    targets.forEach(function(el){io.observe(el);});
+  } else {
+    targets.forEach(function(el){el.classList.add("in");});
+  }
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    var end=parseFloat(el.getAttribute("data-count")),
+        suffix=el.getAttribute("data-suffix")||"";
+    if(reduced||!end){el.textContent=end+suffix;return;}
+    var start=null;
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min((ts-start)/900,1);
+      el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suffix;
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+})();
+}
+</script>
+</body>
+</html>
