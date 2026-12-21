@@ -16,11 +16,14 @@
 //        in KV (binding DATA); approve by renaming the KV key prefix from
 //        review:pending: to review:approved: in the dashboard.
 //   GET  /reviews -> { "reviews": [...] } approved only, newest first.
-//   POST /subscribe { "email" } -> stored in KV as subscriber:<email>.
+//   POST /subscribe { "email" } -> stored in KV as subscriber:<email>;
+//        new subscribers also get a welcome email via Resend when
+//        RESEND_API_KEY is set (skipped gracefully when it is not).
 //
 // Secrets (set with `wrangler secret put`, never commit them):
 //   STRIPE_SECRET_KEY   Stripe secret key (sk_live_... or sk_test_...)
 //   LICENSE_SECRET      long random string used to sign keys
+//   RESEND_API_KEY      optional; enables the welcome email
 //
 // Note: verification is stateless, so a key stays valid even if the
 // subscription is later cancelled. To support revocation, store issued
@@ -192,7 +195,74 @@ async function handleGetReviews(request, env) {
   return json(request, { reviews });
 }
 
-async function handleSubscribe(request, env) {
+const WELCOME_TEXT = `Hi there,
+
+Thanks for signing up — glad to have you here.
+
+CsvSweep cleans messy CSV files in seconds: duplicate rows gone, stray
+spaces trimmed, dates put into one consistent format. Everything runs
+right in your browser, so your file never gets uploaded anywhere.
+
+Give it a try whenever you have a file that needs tidying:
+https://csvsweep.com
+
+The free plan covers files up to 1,000 rows. If you ever need bigger
+files, merging, or Excel download, Premium is there when you want it —
+no pressure.
+
+We'll only write when there's something worth sharing. If you'd rather
+not hear from us, just reply to this email and we'll take you off the
+list.
+
+— The CsvSweep team
+`;
+
+const WELCOME_HTML = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to CsvSweep</title></head>
+<body style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#17202b;line-height:1.55">
+<p>Hi there,</p>
+<p>Thanks for signing up — glad to have you here.</p>
+<p>CsvSweep cleans messy CSV files in seconds: duplicate rows gone, stray
+spaces trimmed, dates put into one consistent format. Everything runs
+right in your browser, so your file never gets uploaded anywhere.</p>
+<p><a href="https://csvsweep.com" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Clean a file at csvsweep.com</a></p>
+<p>The free plan covers files up to 1,000 rows. If you ever need bigger
+files, merging, or Excel download, Premium is there when you want it —
+no pressure.</p>
+<p>We'll only write when there's something worth sharing. If you'd rather
+not hear from us, just reply to this email and we'll take you off the
+list.</p>
+<p>— The CsvSweep team</p>
+</body></html>`;
+
+// Best-effort welcome email via Resend. Never throws: subscribing must
+// succeed even if email is unconfigured or Resend is down.
+async function sendWelcomeEmail(env, email) {
+  if (!env.RESEND_API_KEY) return { sent: false, reason: "no-key" };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.RESEND_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "CsvSweep <hello@csvsweep.com>",
+        to: [email],
+        subject: "Welcome to CsvSweep",
+        text: WELCOME_TEXT,
+        html: WELCOME_HTML,
+      }),
+    });
+    return { sent: res.ok, status: res.status };
+  } catch {
+    return { sent: false, reason: "fetch-failed" };
+  }
+}
+
+async function handleSubscribe(request, env, ctx) {
   const body = await readJson(request);
   if (!body) return json(request, { error: "Invalid request" }, 400);
   if (isHoneypot(body)) return json(request, { ok: true });
@@ -202,14 +272,20 @@ async function handleSubscribe(request, env) {
   if (await rateLimited(env, request, "subscribe", 10))
     return json(request, { error: "Too many attempts — try again later" }, 429);
   const existing = await env.DATA.get("subscriber:" + email);
-  if (!existing)
+  if (!existing) {
     await env.DATA.put("subscriber:" + email, JSON.stringify({ email, ts: Date.now() }));
+    // Welcome email for genuinely new subscribers only. Fire-and-forget
+    // via waitUntil when available so the response is not delayed.
+    const sending = sendWelcomeEmail(env, email);
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(sending);
+    else await sending;
+  }
   return json(request, { ok: true }, existing ? 200 : 201);
 }
 
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders(request) });
@@ -218,7 +294,7 @@ export default {
       if (!env.DATA) return json(request, { error: "Storage is not configured" }, 500);
       if (url.pathname === "/reviews" && request.method === "POST") return handlePostReview(request, env);
       if (url.pathname === "/reviews" && request.method === "GET") return handleGetReviews(request, env);
-      if (url.pathname === "/subscribe" && request.method === "POST") return handleSubscribe(request, env);
+      if (url.pathname === "/subscribe" && request.method === "POST") return handleSubscribe(request, env, ctx);
       return json(request, { error: "Method not allowed" }, 405);
     }
     if (!env.LICENSE_SECRET || !env.STRIPE_SECRET_KEY) {
@@ -241,4 +317,4 @@ export default {
 };
 
 // Exported for tests.
-export { issueKey, keyIsValid };
+export { issueKey, keyIsValid, sendWelcomeEmail };
