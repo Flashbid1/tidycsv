@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CsvSweep logo">
-  <rect x="56" y="56" width="400" height="400" rx="96" fill="#3B1470"/>
+  <rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/>
   <rect x="140" y="160" width="232" height="36" rx="18" fill="#FFFFFF"/>
   <rect x="140" y="228" width="184" height="36" rx="18" fill="#FFFFFF"/>
-  <path d="M140 348 L372 300" stroke="#A3E635" stroke-width="36" stroke-linecap="round" fill="none"/>
+  <path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/>
 </svg>
