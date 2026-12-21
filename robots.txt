@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://flashbid1.github.io/tidycsv/sitemap.xml
