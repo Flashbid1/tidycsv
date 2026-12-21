@@ -1,0 +1,15 @@
+name = "csvsweep-license"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+workers_dev = true
+
+# KV storage for reviews + email subscribers.
+# Create the namespace once, then paste its id below:
+#   wrangler kv namespace create DATA
+[[kv_namespaces]]
+binding = "DATA"
+id = "79fbf46c930e49348443798107477bbf"
+
+# Secrets are NOT stored here. Set them with:
+#   wrangler secret put STRIPE_SECRET_KEY
+#   wrangler secret put LICENSE_SECRET
