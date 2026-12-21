@@ -11,6 +11,10 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e7c7b">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CsvSweep — clean messy CSV files in seconds">
+<meta name="twitter:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser.">
 <meta name="description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
 <style>
 :root{--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--bg:#f7f9fc;--card:#fff;--teal:#0e7c7b;--teal-dark:#0a5f5e;--navy:#16324f;--amber:#fff7e6;--amber-line:#f0d48a;--green:#e9f6f0}
@@ -374,7 +378,13 @@ summary{min-height:44px;display:flex;align-items:center}
 "use strict";
 /* ---------- core logic (pure functions) ---------- */
 function detectDelimiter(text){
-  var firstLine=text.split(/\r?\n/)[0]||"";
+  var lines=text.split(/\r\n|\r|\n/);
+  var firstLine=lines[0]||"";
+  if(!/[,;\t]/.test(firstLine)){
+    for(var li=1;li<Math.min(lines.length,10);li++){
+      if(/[,;\t]/.test(lines[li])){firstLine=lines[li];break;}
+    }
+  }
   var counts={",":0,";":0,"\t":0},inQ=false;
   for(var i=0;i<firstLine.length;i++){
     var c=firstLine[i];
@@ -399,7 +409,10 @@ function parseCSV(text){
     }else if(c==='"'&&cell===""){inQ=true;}
     else if(c===delim){row.push(cell);cell="";}
     else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
-    else if(c==="\r"){/* handled by \n */}
+    else if(c==="\r"){
+      if(text[i+1]==="\n")i++;
+      row.push(cell);rows.push(row);row=[];cell="";
+    }
     else cell+=c;
   }
   if(cell!==""||row.length){row.push(cell);rows.push(row);}
@@ -407,11 +420,16 @@ function parseCSV(text){
 }
 function escapeCSVCell(v){
   v=String(v==null?"":v);
-  if(/[",\n\r]/.test(v))return '"'+v.replace(/"/g,'""')+'"';
+  /* Spreadsheet formula guard: a cell starting with = + - @ would run as a
+     formula when the download is opened in Excel/Sheets. Prefixing with an
+     apostrophe keeps it as plain text. Plain negative numbers stay numeric. */
+  if(/^[=+@\t\r]/.test(v)||(/^-/.test(v)&&!/^-\d+(\.\d+)?$/.test(v.trim())))v="'"+v;
+  if(/[",\n\r]/.test(v)||/^\s|\s$/.test(v))return '"'+v.replace(/"/g,'""')+'"';
   return v;
 }
 function toCSV(rows){
-  return rows.map(function(r){return r.map(escapeCSVCell).join(",");}).join("\r\n")+"\r\n";
+  /* UTF-8 BOM so Excel on Windows shows accented characters correctly. */
+  return "\uFEFF"+rows.map(function(r){return r.map(escapeCSVCell).join(",");}).join("\r\n")+"\r\n";
 }
 function pad2(n){return (n<10?"0":"")+n;}
 function isRealDate(y,mo,d){
@@ -470,10 +488,14 @@ function similarity(a,b){
   return 1-levenshtein(a,b)/max;
 }
 function cleanData(rows,opts){
-  var stats={rowsBefore:0,rowsAfter:0,duplicatesRemoved:0,nearDuplicatesRemoved:0,nearDuplicatesSkipped:false,cellsTrimmed:0,datesStandardized:0,emptyRowsRemoved:0};
+  var stats={rowsBefore:0,rowsAfter:0,duplicatesRemoved:0,nearDuplicatesRemoved:0,nearDuplicatesSkipped:false,cellsTrimmed:0,datesStandardized:0,emptyRowsRemoved:0,truncatedRows:0};
   if(!rows.length)return{rows:[],stats:stats};
   var header=rows[0].slice();
+  if(opts.trim)header=header.map(function(c){return String(c).trim();});
   var body=rows.slice(1);
+  var maxWidth=header.length;
+  body.forEach(function(r){if(r.length>maxWidth)maxWidth=r.length;});
+  while(header.length<maxWidth)header.push("");
   stats.rowsBefore=body.length;
   var out=[];
   body.forEach(function(r){
@@ -512,15 +534,29 @@ function cleanData(rows,opts){
        so skip this step rather than freezing the page. */
     stats.nearDuplicatesSkipped=true;
   }else if(opts.nearDuplicates){
-    var kept=[],keys=[];
+    var kept=[];
+    function isNumericCell(v){return /^-?\d+([.,]\d+)?$/.test(String(v).trim());}
+    function rowsNear(a,b){
+      var diffs=0;
+      var len=Math.max(a.length,b.length);
+      for(var i=0;i<len;i++){
+        var x=String(a[i]==null?"":a[i]),y=String(b[i]==null?"":b[i]);
+        if(x===y)continue;
+        /* A different number (order id, amount, date) means a different
+           record, not a typo — never merge those. */
+        if(isNumericCell(x)||isNumericCell(y))return false;
+        if(similarity(x.toLowerCase(),y.toLowerCase())<0.75)return false;
+        if(++diffs>2)return false;
+      }
+      return diffs>0;
+    }
     out.forEach(function(r){
-      var key=r.join(" ").toLowerCase();
       var isNear=false;
-      for(var i=0;i<keys.length;i++){
-        if(similarity(key,keys[i])>=0.9){isNear=true;break;}
+      for(var i=0;i<kept.length;i++){
+        if(rowsNear(r,kept[i])){isNear=true;break;}
       }
       if(isNear)stats.nearDuplicatesRemoved++;
-      else{kept.push(r);keys.push(key);}
+      else kept.push(r);
     });
     out=kept;
   }
@@ -532,10 +568,23 @@ function validLicenseKey(key){
 }
 function mergeDatasets(datasets){
   if(!datasets.length)return[];
-  var header=datasets[0][0]||[];
+  /* Align columns by header name (files may order columns differently or
+     have an extra column) instead of blindly stacking rows. */
+  var header=[],seen={};
+  datasets.forEach(function(ds){
+    (ds[0]||[]).forEach(function(h){
+      var key=String(h).trim().toLowerCase();
+      if(!(key in seen)){seen[key]=header.length;header.push(String(h).trim());}
+    });
+  });
   var out=[header];
   datasets.forEach(function(ds){
-    for(var i=1;i<ds.length;i++)out.push(ds[i]);
+    var cols=(ds[0]||[]).map(function(h){return seen[String(h).trim().toLowerCase()];});
+    for(var i=1;i<ds.length;i++){
+      var row=new Array(header.length).fill("");
+      ds[i].forEach(function(v,ci){if(cols[ci]!=null)row[cols[ci]]=v;});
+      out.push(row);
+    }
   });
   return out;
 }
@@ -587,8 +636,18 @@ function toXLSX(rows){
     sheet+='<row r="'+(ri+1)+'">';
     r.forEach(function(c,ci){
       var ref=colName(ci)+(ri+1),v=String(c==null?"":c);
-      if(/^-?\d+(\.\d+)?$/.test(v.trim())&&v.trim()!=="")sheet+='<c r="'+ref+'"><v>'+esc(v.trim())+'</v></c>';
-      else if(v!=="")sheet+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+      var t=v.trim();
+      /* Numeric only when safe: leading-zero ids (00123) and very long
+         numbers stay text so Excel does not mangle them. A decimal comma
+         (12,50 from European files) becomes a real number. */
+      var num=null;
+      if(/^-?(0|[1-9]\d*)(\.\d+)?$/.test(t)&&t.replace(/[-.]/g,"").length<=15)num=t;
+      else if(/^-?(0|[1-9]\d*),\d{1,2}$/.test(t))num=t.replace(",",".");
+      if(num!==null)sheet+='<c r="'+ref+'"><v>'+esc(num)+'</v></c>';
+      else if(v!==""){
+        var clean=v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"");
+        sheet+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(clean)+'</t></is></c>';
+      }
     });
     sheet+='</row>';
   });
@@ -627,6 +686,17 @@ var SAMPLE=[
 "1007,Grace Lee,grace@example.com,09/04/2026,\"Bowl, large\",2,9.99"
 ].join("\n");
 function $(id){return document.getElementById(id);}
+function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function storeRemove(k){try{localStorage.removeItem(k);}catch(e){}}
+function loadPresets(){
+  var out=Object.create(null);
+  try{
+    var raw=JSON.parse(storeGet("mcc_presets")||"{}");
+    Object.keys(raw).forEach(function(k){out[k]=raw[k];});
+  }catch(e){}
+  return out;
+}
 function escHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function showNotice(id,html){var el=$(id);el.innerHTML=html;el.classList.add("show");}
 function hideNotice(id){$(id).classList.remove("show");}
@@ -654,13 +724,13 @@ function verifyLicense(key){
     body:JSON.stringify({key:key})
   }).then(function(r){return r.json();})
     .then(function(d){return !!(d&&d.valid);})
-    .catch(function(){return false;});
+    .catch(function(){return null;}); /* null = could not check (offline) */
 }
 function refreshPremiumUI(){
   $("licenseStatus").textContent=state.premium
     ?"Premium is active on this browser. Unlimited rows, merging, near-duplicates, Excel download and presets are unlocked."
     :"Free plan. Enter your Premium key to unlock everything.";
-  if(state.premium)$("licenseInput").value=localStorage.getItem("mcc_license")||"";
+  if(state.premium)$("licenseInput").value=storeGet("mcc_license")||"";
 }
 function loadDatasets(datasets,names){
   state.datasets=datasets;state.fileNames=names;state.cleaned=null;
@@ -683,6 +753,12 @@ function loadDatasets(datasets,names){
 function readFiles(fileList){
   var files=Array.prototype.slice.call(fileList);
   if(!files.length)return;
+  var notCsv=files.filter(function(f){return !/\.(csv|txt|tsv)$/i.test(f.name);});
+  if(notCsv.length){
+    showNotice("errorNotice","<strong>"+escHtml(notCsv[0].name)+"</strong> does not look like a CSV file. Please choose a .csv or .txt file — in Excel or Google Sheets, use \"Save as / Download as CSV\" first.");
+    files=files.filter(function(f){return /\.(csv|txt|tsv)$/i.test(f.name);});
+    if(!files.length)return;
+  }
   if(files.length>1&&!state.premium){
     showNotice("limitNotice","<strong>Merging several files is a Premium feature.</strong> Loading the first file only — <a href='#pricing'>go Premium</a> to merge them all.");
     files=files.slice(0,1);
@@ -733,6 +809,7 @@ function summaryLines(s){
     "Dates standardized: "+s.datesStandardized.toLocaleString(),
     "Empty rows removed: "+s.emptyRowsRemoved.toLocaleString()
   ];
+  if(s.truncatedRows)lines.push("Free plan limit: "+s.truncatedRows.toLocaleString()+" rows beyond the first 1,000 were not included. Premium cleans the full file.");
   if(s.nearDuplicatesSkipped)lines.push("Near-duplicate check skipped: file has more than 3,000 rows, so it was left out to keep things fast. Everything else was cleaned as normal.");
   return lines;
 }
@@ -744,8 +821,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
 }
 function refreshPresetList(){
-  var presets={};
-  try{presets=JSON.parse(localStorage.getItem("mcc_presets")||"{}");}catch(e){}
+  var presets=loadPresets();
   var sel=$("presetList");
   sel.innerHTML="<option value=''>Choose a preset…</option>";
   Object.keys(presets).forEach(function(name){
@@ -753,18 +829,20 @@ function refreshPresetList(){
   });
 }
 function init(){
-  state.premium=validLicenseKey(localStorage.getItem("mcc_license")||"");
+  state.premium=validLicenseKey(storeGet("mcc_license")||"");
   refreshPremiumUI();refreshPresetList();
   if(WORKER_URL&&state.premium){
-    verifyLicense(localStorage.getItem("mcc_license")||"").then(function(ok){
-      if(!ok){state.premium=false;localStorage.removeItem("mcc_license");refreshPremiumUI();}
+    verifyLicense(storeGet("mcc_license")||"").then(function(ok){
+      /* Only clear a stored key when the server actually says it is
+         invalid — not when the check could not run at all. */
+      if(ok===false){state.premium=false;storeRemove("mcc_license");refreshPremiumUI();}
     });
   }
   var drop=$("drop");
   ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
   drop.addEventListener("drop",function(e){readFiles(e.dataTransfer.files);});
-  $("fileInput").addEventListener("change",function(e){readFiles(e.target.files);});
+  $("fileInput").addEventListener("change",function(e){readFiles(e.target.files);e.target.value="";});
   $("sampleBtn").addEventListener("click",function(){
     loadDatasets([parseCSV(SAMPLE)],["sample-messy-data.csv"]);
   });
@@ -780,10 +858,12 @@ function init(){
     verifyLicense(key).then(function(ok){
     btn.disabled=false;btn.textContent="Activate";
     if(ok){
-      localStorage.setItem("mcc_license",key);
+      storeSet("mcc_license",key);
       state.premium=true;refreshPremiumUI();hideNotice("limitNotice");
       showNotice("okNotice","<strong>Premium unlocked.</strong> Thanks for supporting the tool — everything is now available.");
       if(state.datasets.length)loadDatasets(state.datasets,state.fileNames);
+    }else if(ok===null){
+      showNotice("errorNotice","Could not check the key right now — please check your connection and try again.");
     }else{
       showNotice("errorNotice","That key does not look right. It should look like <strong>MCC-XXXX-XXXX</strong> — please check the email you received after payment.");
     }
@@ -791,11 +871,14 @@ function init(){
   });
   $("cleanBtn").addEventListener("click",function(){
     var rows=currentRows();
+    var truncated=0;
     if(!state.premium&&rows.length-1>FREE_LIMIT){
+      truncated=(rows.length-1)-FREE_LIMIT;
       rows=rows.slice(0,FREE_LIMIT+1);
       showNotice("limitNotice","<strong>Free plan limit reached.</strong> Cleaned the first "+FREE_LIMIT.toLocaleString()+" rows. <a href='#pricing'>Go Premium</a> for the full file.");
     }
     var result=cleanData(rows,getOptions());
+    result.stats.truncatedRows=truncated;
     state.cleaned=result.rows;state.stats=result.stats;
     if(result.stats.nearDuplicatesSkipped){
       showNotice("limitNotice","<strong>Near-duplicate check skipped.</strong> Your file has more than 3,000 rows, and comparing every row would take too long — so that one step was left out. Everything else was cleaned as normal.");
@@ -821,18 +904,16 @@ function init(){
     if(!state.premium){showNotice("limitNotice","<strong>Presets are a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock them.");return;}
     var name=$("presetName").value.trim();
     if(!name){showNotice("errorNotice","Give the preset a name first.");return;}
-    var presets={};
-    try{presets=JSON.parse(localStorage.getItem("mcc_presets")||"{}");}catch(e){}
+    var presets=loadPresets();
     presets[name]=getOptions();
-    localStorage.setItem("mcc_presets",JSON.stringify(presets));
+    storeSet("mcc_presets",JSON.stringify(presets));
     refreshPresetList();
     showNotice("okNotice","Preset <strong>"+escHtml(name)+"</strong> saved.");
   });
   $("loadPreset").addEventListener("click",function(){
     if(!state.premium){showNotice("limitNotice","<strong>Presets are a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock them.");return;}
     var name=$("presetList").value;if(!name)return;
-    var presets={};
-    try{presets=JSON.parse(localStorage.getItem("mcc_presets")||"{}");}catch(e){}
+    var presets=loadPresets();
     var o=presets[name];if(!o)return;
     $("optDuplicates").checked=!!o.duplicates;
     $("optTrim").checked=!!o.trim;
@@ -841,11 +922,11 @@ function init(){
     $("optNear").checked=!!o.nearDuplicates;
   });
   $("deletePreset").addEventListener("click",function(){
+    if(!state.premium){showNotice("limitNotice","<strong>Presets are a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock them.");return;}
     var name=$("presetList").value;if(!name)return;
-    var presets={};
-    try{presets=JSON.parse(localStorage.getItem("mcc_presets")||"{}");}catch(e){}
+    var presets=loadPresets();
     delete presets[name];
-    localStorage.setItem("mcc_presets",JSON.stringify(presets));
+    storeSet("mcc_presets",JSON.stringify(presets));
     refreshPresetList();
   });
 }
@@ -854,7 +935,12 @@ function init(){
 function showFormMsg(id,kind,html){var el=$(id);el.className="formmsg show "+kind;el.innerHTML=html;}
 function postJSON(url,data){
   return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r;});
+    .then(function(r){
+      if(r.ok)return r;
+      return r.json().catch(function(){return null;}).then(function(d){
+        throw new Error((d&&d.error)||("HTTP "+r.status));
+      });
+    });
 }
 function escapeHTML(v){
   return String(v==null?"":v).replace(/[&<>"']/g,function(c){
@@ -866,7 +952,8 @@ function renderReviews(reviews){
   if(!box||!Array.isArray(reviews)||!reviews.length)return;
   var html=reviews.map(function(r){
     if(!r||typeof r!=="object")return "";
-    var rating=Math.max(1,Math.min(5,Math.round(Number(r.rating)||0)));
+    var rating=Math.round(Number(r.rating));
+    if(!(rating>=1&&rating<=5))return "";
     var name=String(r.name||"").trim(),text=String(r.review||r.text||"").trim();
     if(!rating||!text)return "";
     var stars="";
@@ -899,25 +986,26 @@ function initForms(){
     e.preventDefault();
     if($("reviewHp").value)return; /* honeypot: silently drop bots */
     var name=$("reviewName").value.trim(),text=$("reviewText").value.trim();
+    if(!name){showFormMsg("reviewMsg","warn","Please add your name.");return;}
     if(!reviewRating){showFormMsg("reviewMsg","warn","Please pick a star rating first.");return;}
-    if(!text){showFormMsg("reviewMsg","warn","Please write a line or two about how it went.");return;}
+    if(text.length<3){showFormMsg("reviewMsg","warn","Please write a line or two about how it went.");return;}
     if(!REVIEWS_ENDPOINT){showFormMsg("reviewMsg","warn","Reviews are opening soon — thanks for wanting to be first. Nothing was sent or stored just yet.");return;}
     $("reviewBtn").disabled=true;
     postJSON(REVIEWS_ENDPOINT,{name:name,rating:reviewRating,review:text})
       .then(function(){showFormMsg("reviewMsg","ok","Thanks — your review is in. It may take a little while to appear.");$("reviewForm").reset();reviewRating=0;starBtns.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-checked","false");});})
-      .catch(function(){showFormMsg("reviewMsg","err","That didn't go through — please try again in a bit.");})
+      .catch(function(err){showFormMsg("reviewMsg","err",escapeHTML(err&&err.message?err.message:"That didn't go through — please try again in a bit."));})
       .finally(function(){$("reviewBtn").disabled=false;});
   });
   $("emailForm").addEventListener("submit",function(e){
     e.preventDefault();
     if($("emailHp").value)return; /* honeypot */
     var email=$("emailInput").value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showFormMsg("emailMsg","warn","That email doesn't look quite right — mind checking it?");return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showFormMsg("emailMsg","warn","That email doesn't look quite right — mind checking it?");return;}
     if(!EMAIL_ENDPOINT){showFormMsg("emailMsg","warn","Email updates are opening soon — thanks for the interest. Nothing was sent or stored just yet.");return;}
     $("emailBtn").disabled=true;
     postJSON(EMAIL_ENDPOINT,{email:email})
       .then(function(){showFormMsg("emailMsg","ok","You're on the list. First update when there's something worth sharing.");$("emailForm").reset();})
-      .catch(function(){showFormMsg("emailMsg","err","That didn't go through — please try again in a bit.");})
+      .catch(function(err){showFormMsg("emailMsg","err",escapeHTML(err&&err.message?err.message:"That didn't go through — please try again in a bit."));})
       .finally(function(){$("emailBtn").disabled=false;});
   });
 }
