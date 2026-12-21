@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TidyCSV — clean messy CSV files in seconds</title>
-<link rel="canonical" href="https://tidycsv-67r.pages.dev/">
-<meta property="og:title" content="TidyCSV — clean messy CSV files in seconds">
+<title>CsvSweep — clean messy CSV files in seconds</title>
+<link rel="canonical" href="https://csvsweep.com/">
+<meta property="og:title" content="CsvSweep — clean messy CSV files in seconds">
 <meta property="og:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://tidycsv-67r.pages.dev/">
+<meta property="og:url" content="https://csvsweep.com/">
 <meta name="robots" content="index,follow">
 <meta name="description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
 <style>
@@ -78,7 +78,7 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 <body>
 <div class="wrap">
 <header>
-  <div class="logo">Tidy<span>CSV</span></div>
+  <div class="logo">Csv<span>Sweep</span></div>
   <nav><a href="#tool">Tool</a><a href="#pricing">Pricing</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
 </header>
 
@@ -227,7 +227,7 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 </section>
 
 <footer>
-  <p>TidyCSV — clean files, no fuss.</p>
+  <p>CsvSweep — clean files, no fuss.</p>
   <p>Need a bigger job done for you — merging, fixing and reporting on large spreadsheets? Get in touch and we'll sort it out.</p>
 </footer>
 </div>
@@ -571,7 +571,7 @@ function init(){
     if(state.cleaned)download("cleaned-data.xls",toExcelXML(state.cleaned),"application/vnd.ms-excel");
   });
   $("downloadSummary").addEventListener("click",function(){
-    if(state.stats)download("change-summary.txt","TidyCSV — change summary\n\n"+summaryLines(state.stats).join("\n")+"\n","text/plain");
+    if(state.stats)download("change-summary.txt","CsvSweep — change summary\n\n"+summaryLines(state.stats).join("\n")+"\n","text/plain");
   });
   $("savePreset").addEventListener("click",function(){
     if(!state.premium){showNotice("limitNotice","<strong>Presets are a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock them.");return;}
