@@ -38,7 +38,7 @@ nav a:hover{color:var(--ink)}
 .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
 section{padding:26px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(36,16,63,.05)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
 h2{color:var(--deep);margin:0 0 14px;font-size:28px}
 h3{color:var(--deep);margin:0 0 8px}
 .drop{border:2px dashed #94A3B8;border-radius:14px;padding:36px 20px;text-align:center;background:#FAFCFE;transition:.15s}
@@ -99,7 +99,7 @@ footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 .formmsg.err{background:#fdeeee;border:1px solid #f3c2c2}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:#FAFCFE}
 .review-list{display:grid;gap:14px}
-.review-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(36,16,63,.05)}
+.review-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
 .review-stars{color:#E8590C;font-size:20px;letter-spacing:2px;line-height:1}
 .review-stars .off{color:#CBD5E1}
 .review-card p{margin:10px 0 8px;overflow-wrap:anywhere}
@@ -119,9 +119,9 @@ nav a:hover{background:#E8EEF4}
 .hero{padding:56px 0 30px}
 .hero h1{font-size:clamp(34px,5.2vw,56px);letter-spacing:-.03em;text-wrap:balance}
 .hero p{font-size:clamp(17px,2vw,20px);text-wrap:pretty}
-.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(36,16,63,.06)}
+.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(15,23,42,.06)}
 section{padding:30px 0}
-.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(36,16,63,.07)}
+.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(15,23,42,.07)}
 h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 h3{font-size:19px}
 .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 24px;text-align:center;box-shadow:0 4px 14px rgba(59,20,112,.18)}
@@ -248,6 +248,32 @@ section>h2,section>.muted{text-align:center}
 .deadlines-cta{text-align:center;margin-top:24px}
 @media(max-width:900px){.deadline-grid{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}}
 .logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+
+/* motion + condense */
+html{scroll-behavior:smooth}
+.card,.btn,.badge,.plan,.deadline-card{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}.btn:hover{transform:translateY(-2px)}.badge:hover{transform:translateY(-2px)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px;background:#fff;text-align:left}
+details.acc summary{cursor:pointer;font-weight:700;color:var(--deep);padding:10px 0;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";float:right;color:#C2410C;font-weight:800;transition:transform .25s ease}
+details.acc[open ] summary::after{transform:rotate(45deg)}
+.counters{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:26px auto 0}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:140px;text-align:center}
+.counter b{display:block;font-size:28px;color:var(--deep);line-height:1.1}
+.counter span{font-size:13px;color:var(--muted);font-weight:600}
+.demo .dup td,.demo .emptyrow td{transition:opacity .7s ease,transform .7s ease}
+.demo.in .dup td{opacity:.35;text-decoration:line-through;transform:translateX(14px)}
+.demo.in .emptyrow td{opacity:.3;transform:translateX(14px)}
+.demo .demo-chips span{opacity:0;transform:translateY(8px) scale(.96);transition:opacity .45s ease,transform .45s ease}
+.demo.in .demo-chips span{opacity:1;transform:none}
+.demo.in .demo-chips span:nth-child(2){transition-delay:.12s}.demo.in .demo-chips span:nth-child(3){transition-delay:.24s}
+.demo.in .demo-chips span:nth-child(4){transition-delay:.36s}.demo.in .demo-chips span:nth-child(5){transition-delay:.48s}
+.demo.in .demo-arrow{animation:nudge 1.6s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.demo .demo-chips span{opacity:1;transform:none}.demo.in .dup td,.demo.in .emptyrow td{transform:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -315,17 +341,18 @@ section>h2,section>.muted{text-align:center}
 
 <div class="hero">
   <h1>Clean messy CSV files in seconds</h1>
-  <p>Duplicates, stray spaces, dates in five different formats — drop the file in, pick what to fix, download the clean version. No sign-up, nothing to install. Built for deadline days: thesis data, the weekly report, the product list that has to go out today.</p>
-  <div class="badges">
-    <span class="badge">Your data never leaves your browser</span>
-    <span class="badge">Free up to 1,000 rows</span>
-    <span class="badge">Works with Excel &amp; Google Sheets exports</span>
-  </div>
+  <p>Duplicates, stray spaces, dates in five formats — drop the file in, pick what to fix, download it clean. Built for deadline days.</p>
   <div class="trust" aria-label="Why people use CsvSweep">
     <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Runs in your browser</span>
     <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No uploads, ever</span>
     <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</span>
     <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</span>
+  </div>
+  <div class="counters" aria-label="CsvSweep in numbers">
+    <div class="counter"><b data-count="1000">1,000</b><span>free rows</span></div>
+    <div class="counter"><b data-count="2">2</b><span>files merged free</span></div>
+    <div class="counter"><b data-count="0">0</b><span>uploads, ever</span></div>
+    <div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
   </div>
 </div>
 
@@ -333,7 +360,7 @@ section>h2,section>.muted{text-align:center}
 <div class="card demo-card">
   <div class="demo-head">
     <h2 id="demoTitle">Messy in, clean out</h2>
-    <p>Here's the sort of file CsvSweep fixes every day — and what comes back.</p>
+    <p>Watch the duplicate and empty rows get swept away.</p>
   </div>
   <div class="demo-grid">
     <div>
@@ -344,7 +371,7 @@ section>h2,section>.muted{text-align:center}
           <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
           <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
           <tr><td>Janis Ozols</td><td>janis@example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
-          <tr><td colspan="4" style="color:var(--muted)">(empty row)</td></tr>
+          <tr class="emptyrow"><td colspan="4" style="color:var(--muted)">(empty row)</td></tr>
           <tr><td>Marta Kalna</td><td>MARTA@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
         </tbody>
       </table></div>
@@ -510,41 +537,41 @@ section>h2,section>.muted{text-align:center}
 <section id="deadlines" aria-labelledby="deadlinesTitle">
   <div class="deadlines-head">
     <h2 id="deadlinesTitle">Made for deadlines</h2>
-    <p>When the file has to be right and there is no time to fix it row by row, CsvSweep does the boring part in seconds — and shows you exactly what changed, so you can hand it in, send it off, or import it with confidence.</p>
+    <p>The file has to be right, and there is no time to fix it row by row. CsvSweep does the boring part in seconds — and shows exactly what changed.</p>
   </div>
   <div class="deadline-grid">
     <article class="card deadline-card">
       <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"/><path d="M21.5 8.5V15"/></svg></div>
       <h3>Students, the night before</h3>
-      <p>Thesis, finals, or a group project due in the morning — and the survey export is a mess. Clean the data first, then spend your time on the actual work.</p>
-      <ul>
+      <p>Thesis, finals, group project due in the morning — and the survey export is a mess.</p>
+      <details class="acc"><summary>See examples</summary><ul>
         <li>Survey and questionnaire exports with duplicate answers</li>
         <li>Research data with dates in three different formats</li>
         <li>Names and emails with stray spaces and capitals everywhere</li>
       </ul>
-      <div class="deadline-note">Clean it in minutes, keep the change summary for your notes.</div>
+      <div class="deadline-note">Clean it in minutes, keep the change summary for your notes.</div></details>
     </article>
     <article class="card deadline-card">
       <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M12 12v3"/></svg></div>
       <h3>Office workers, every week</h3>
-      <p>The weekly report, the CRM export, the list your manager needs by lunch. Same cleanup, every time — fast, reliable, and nothing to install on a work computer.</p>
-      <ul>
+      <p>The weekly report, the CRM export, the list needed by lunch. Same cleanup, every time.</p>
+      <details class="acc"><summary>See examples</summary><ul>
         <li>Merge exports from two systems into one tidy file</li>
         <li>Remove duplicate contacts before the mail-out</li>
         <li>Save your usual settings and reuse them next week</li>
       </ul>
-      <div class="deadline-note">Drop it in, clean it, send it. Your data never leaves your browser.</div>
+      <div class="deadline-note">Drop it in, clean it, send it. Your data never leaves your browser.</div></details>
     </article>
     <article class="card deadline-card">
       <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6.3 1 3.4 3.4 0 0 1-5.4 0 3.2 3.2 0 0 1-6.3-1Z"/><path d="M9.5 20v-5h5v5"/></svg></div>
       <h3>Small business, before import</h3>
-      <p>Product lists, orders, and customer files have to be clean before they go into your shop or accounting tool — one duplicate or broken date can fail the whole import.</p>
-      <ul>
+      <p>Product, order and customer files must be clean before import — one duplicate can fail it all.</p>
+      <details class="acc"><summary>See examples</summary><ul>
         <li>Product and price lists with duplicates and messy prices</li>
         <li>Customer lists with the same person entered three ways</li>
         <li>Order exports that need one consistent date format</li>
       </ul>
-      <div class="deadline-note">Fix the file first, import once, get on with selling.</div>
+      <div class="deadline-note">Fix the file first, import once, get on with selling.</div></details>
     </article>
   </div>
   <div class="deadlines-cta"><a class="btn" href="#tool">Clean your file now</a></div>
@@ -591,7 +618,7 @@ section>h2,section>.muted{text-align:center}
     <p class="muted" style="font-size:14px">Secure checkout by Stripe. Your license key is emailed after payment — paste it into the tool above to unlock Premium.</p>
   </div>
 </div>
-<table class="compare" aria-label="Free and Premium compared">
+<details class="acc"><summary>Compare Free and Premium in detail</summary><table class="compare" aria-label="Free and Premium compared">
   <thead><tr><th>What you get</th><th>Free</th><th>Premium</th></tr></thead>
   <tbody>
     <tr><td>Rows cleaned</td><td>Up to 1,000</td><td class="yes">Unlimited</td></tr>
@@ -607,14 +634,14 @@ section>h2,section>.muted{text-align:center}
     <tr><td>Column numbers (counts and averages)</td><td>—</td><td class="yes">Yes</td></tr>
     <tr><td>Downloads</td><td>CSV + summary</td><td class="yes">CSV, Excel, JSON + summary</td></tr>
   </tbody>
-</table>
+</table></details>
 </section>
 
 <section id="privacy">
 <div class="card">
   <h2>Your data stays yours</h2>
-  <p>Everything happens right here in your browser. Your file is never uploaded, never stored on a server, and never seen by anyone else. Close the tab and it's gone.</p>
-  <p class="muted">That's the whole privacy policy for your files — there's simply nowhere for them to go.</p>
+  <p>Everything happens in your browser. Your file is never uploaded or stored. Close the tab and it's gone.</p>
+  <details class="acc"><summary>How can I be sure?</summary><p class="muted">Load the page, disconnect from the internet, and clean a file — it still works. There is simply nowhere for your data to go.</p></details>
 </div>
 </section>
 
@@ -1618,6 +1645,69 @@ if(typeof document!=="undefined"&&document.addEventListener){
 if(typeof module!=="undefined"&&module.exports){
   module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toXLSX:toXLSX,crc32:crc32,zipStore:zipStore,detectDelimiter:detectDelimiter,escHtml:escHtml,escapeHTML:escapeHTML,escapeCSVCell:escapeCSVCell,toJSON:toJSON,columnStats:columnStats};
 }
+</script>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // scroll reveal
+  var targets = document.querySelectorAll('section, .hero, footer');
+  if (!reduced && 'IntersectionObserver' in window) {
+    targets.forEach(function(el){ el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    targets.forEach(function(el){ io.observe(el); });
+  } else {
+    targets.forEach(function(el){ el.classList.add('in'); });
+  }
+  // animated counters
+  function runCounter(el){
+    var end = parseFloat(el.getAttribute('data-count')), suffix = el.getAttribute('data-suffix')||'';
+    if (reduced || !end) { el.textContent = end.toLocaleString('en-US') + suffix; return; }
+    var start = null, dur = 1100;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1), eased = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(end*eased).toLocaleString('en-US') + suffix;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll('[data-count]');
+  if ('IntersectionObserver' in window && counters.length) {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ runCounter(e.target); cio.unobserve(e.target); } });
+    }, {threshold:.4});
+    counters.forEach(function(el){ cio.observe(el); });
+  } else { counters.forEach(runCounter); }
+  // smooth accordions
+  if (!reduced) {
+    document.querySelectorAll('details').forEach(function(d){
+      var summary = d.querySelector('summary'); if(!summary) return;
+      summary.addEventListener('click', function(ev){
+        if (d.dataset.animating) { ev.preventDefault(); return; }
+        ev.preventDefault(); d.dataset.animating = '1';
+        if (!d.open) {
+          d.open = true;
+          var h = d.scrollHeight;
+          d.style.height = summary.offsetHeight + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .35s ease'; d.style.height = h + 'px';
+            setTimeout(function(){ d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 380);
+          });
+        } else {
+          var h2 = d.scrollHeight;
+          d.style.height = h2 + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .3s ease'; d.style.height = summary.offsetHeight + 'px';
+            setTimeout(function(){ d.open = false; d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 330);
+          });
+        }
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>

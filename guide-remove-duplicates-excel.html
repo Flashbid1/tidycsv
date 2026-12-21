@@ -29,13 +29,39 @@ nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;f
 .btn:hover{background:var(--brand-dark)}
 .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
 .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
-section{padding:24px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(36,16,63,.05)}
+section{padding:24px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
 h2{color:var(--deep);margin:0 0 14px;font-size:27px}h3{color:var(--deep);margin:20px 0 6px}
 ol li,ul li{margin-bottom:8px}.muted{color:var(--muted)}
 .cta{text-align:center;padding:34px 20px}
 footer{padding:30px 0 44px;color:var(--muted);font-size:14px;text-align:center}
 footer a{margin:0 8px}
 @media(max-width:760px){.hero h1{font-size:31px}.card{padding:20px}}.logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+
+/* motion + condense */
+html{scroll-behavior:smooth}
+.card,.btn,.badge,.plan,.deadline-card{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}.btn:hover{transform:translateY(-2px)}.badge:hover{transform:translateY(-2px)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px;background:#fff;text-align:left}
+details.acc summary{cursor:pointer;font-weight:700;color:var(--deep);padding:10px 0;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";float:right;color:#C2410C;font-weight:800;transition:transform .25s ease}
+details.acc[open ] summary::after{transform:rotate(45deg)}
+.counters{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:26px auto 0}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:140px;text-align:center}
+.counter b{display:block;font-size:28px;color:var(--deep);line-height:1.1}
+.counter span{font-size:13px;color:var(--muted);font-weight:600}
+.demo .dup td,.demo .emptyrow td{transition:opacity .7s ease,transform .7s ease}
+.demo.in .dup td{opacity:.35;text-decoration:line-through;transform:translateX(14px)}
+.demo.in .emptyrow td{opacity:.3;transform:translateX(14px)}
+.demo .demo-chips span{opacity:0;transform:translateY(8px) scale(.96);transition:opacity .45s ease,transform .45s ease}
+.demo.in .demo-chips span{opacity:1;transform:none}
+.demo.in .demo-chips span:nth-child(2){transition-delay:.12s}.demo.in .demo-chips span:nth-child(3){transition-delay:.24s}
+.demo.in .demo-chips span:nth-child(4){transition-delay:.36s}.demo.in .demo-chips span:nth-child(5){transition-delay:.48s}
+.demo.in .demo-arrow{animation:nudge 1.6s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.demo .demo-chips span{opacity:1;transform:none}.demo.in .dup td,.demo.in .emptyrow td{transform:none}}
 </style>
 </head>
 <body>
@@ -106,5 +132,68 @@ footer a{margin:0 8px}
 <p>© CsvSweep — clean data, kept private.</p>
 </footer>
 </div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // scroll reveal
+  var targets = document.querySelectorAll('section, .hero, footer');
+  if (!reduced && 'IntersectionObserver' in window) {
+    targets.forEach(function(el){ el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    targets.forEach(function(el){ io.observe(el); });
+  } else {
+    targets.forEach(function(el){ el.classList.add('in'); });
+  }
+  // animated counters
+  function runCounter(el){
+    var end = parseFloat(el.getAttribute('data-count')), suffix = el.getAttribute('data-suffix')||'';
+    if (reduced || !end) { el.textContent = end.toLocaleString('en-US') + suffix; return; }
+    var start = null, dur = 1100;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1), eased = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(end*eased).toLocaleString('en-US') + suffix;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll('[data-count]');
+  if ('IntersectionObserver' in window && counters.length) {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ runCounter(e.target); cio.unobserve(e.target); } });
+    }, {threshold:.4});
+    counters.forEach(function(el){ cio.observe(el); });
+  } else { counters.forEach(runCounter); }
+  // smooth accordions
+  if (!reduced) {
+    document.querySelectorAll('details').forEach(function(d){
+      var summary = d.querySelector('summary'); if(!summary) return;
+      summary.addEventListener('click', function(ev){
+        if (d.dataset.animating) { ev.preventDefault(); return; }
+        ev.preventDefault(); d.dataset.animating = '1';
+        if (!d.open) {
+          d.open = true;
+          var h = d.scrollHeight;
+          d.style.height = summary.offsetHeight + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .35s ease'; d.style.height = h + 'px';
+            setTimeout(function(){ d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 380);
+          });
+        } else {
+          var h2 = d.scrollHeight;
+          d.style.height = h2 + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .3s ease'; d.style.height = summary.offsetHeight + 'px';
+            setTimeout(function(){ d.open = false; d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 330);
+          });
+        }
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
