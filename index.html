@@ -203,7 +203,7 @@ summary{min-height:44px;display:flex;align-items:center}
 .demo-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .demo-chips span{background:#f2f6fa;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--navy)}
 .demo-cta{text-align:center;margin-top:20px}
-#pricing,#privacy,#faq,#reviews,#updates{content-visibility:auto;contain-intrinsic-size:auto 600px}
+#deadlines,#pricing,#privacy,#faq,#reviews,#updates{content-visibility:auto;contain-intrinsic-size:auto 600px}
 @media(max-width:860px){.demo-grid{grid-template-columns:1fr}.demo-arrow{transform:rotate(90deg);justify-self:center}}
 @media(max-width:760px){.demo-card{padding:20px 14px}.trust{gap:6px 14px}.trust span{font-size:13px}}
 
@@ -231,6 +231,21 @@ section>h2,section>.muted{text-align:center}
 @media(max-width:520px){.colchecks{grid-template-columns:1fr}.compare th,.compare td{padding:10px 8px;font-size:13px}}
 .hero,.demo-head,footer{text-align:center}
 @media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}header{justify-content:center}}
+
+/* Made for deadlines */
+.deadlines-head{text-align:center;max-width:700px;margin:0 auto 22px}
+.deadlines-head p{color:var(--muted);margin:0}
+.deadline-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.deadline-card{display:flex;flex-direction:column;height:100%}
+.deadline-icon{width:52px;height:52px;border-radius:14px;background:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.deadline-card h3{font-size:21px;margin-bottom:8px}
+.deadline-card>p{color:var(--muted);margin:0 0 14px}
+.deadline-card ul{margin:0 0 18px;padding-left:20px;color:var(--ink)}
+.deadline-card li{margin:7px 0}
+.deadline-card li::marker{color:var(--teal)}
+.deadline-note{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--navy);font-weight:700}
+.deadlines-cta{text-align:center;margin-top:24px}
+@media(max-width:900px){.deadline-grid{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}}
 </style>
 <script type="application/ld+json">
 {
@@ -298,7 +313,7 @@ section>h2,section>.muted{text-align:center}
 
 <div class="hero">
   <h1>Clean messy CSV files in seconds</h1>
-  <p>Duplicates, stray spaces, dates in five different formats — drop the file in, pick what to fix, download the clean version. No sign-up, nothing to install.</p>
+  <p>Duplicates, stray spaces, dates in five different formats — drop the file in, pick what to fix, download the clean version. No sign-up, nothing to install. Built for deadline days: thesis data, the weekly report, the product list that has to go out today.</p>
   <div class="badges">
     <span class="badge">Your data never leaves your browser</span>
     <span class="badge">Free up to 1,000 rows</span>
@@ -487,6 +502,50 @@ section>h2,section>.muted{text-align:center}
   <div class="card"><h3>3. Download and carry on</h3><p class="muted">Clean file plus a plain summary of every change, so you can trust the result.</p></div>
   <div class="card"><h3>Built for real files</h3><p class="muted">Quoted fields, commas inside text, semicolons from European Excel — handled.</p></div>
 </div>
+</section>
+
+
+<section id="deadlines" aria-labelledby="deadlinesTitle">
+  <div class="deadlines-head">
+    <h2 id="deadlinesTitle">Made for deadlines</h2>
+    <p>When the file has to be right and there is no time to fix it row by row, CsvSweep does the boring part in seconds — and shows you exactly what changed, so you can hand it in, send it off, or import it with confidence.</p>
+  </div>
+  <div class="deadline-grid">
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"/><path d="M21.5 8.5V15"/></svg></div>
+      <h3>Students, the night before</h3>
+      <p>Thesis, finals, or a group project due in the morning — and the survey export is a mess. Clean the data first, then spend your time on the actual work.</p>
+      <ul>
+        <li>Survey and questionnaire exports with duplicate answers</li>
+        <li>Research data with dates in three different formats</li>
+        <li>Names and emails with stray spaces and capitals everywhere</li>
+      </ul>
+      <div class="deadline-note">Clean it in minutes, keep the change summary for your notes.</div>
+    </article>
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M12 12v3"/></svg></div>
+      <h3>Office workers, every week</h3>
+      <p>The weekly report, the CRM export, the list your manager needs by lunch. Same cleanup, every time — fast, reliable, and nothing to install on a work computer.</p>
+      <ul>
+        <li>Merge exports from two systems into one tidy file</li>
+        <li>Remove duplicate contacts before the mail-out</li>
+        <li>Save your usual settings and reuse them next week</li>
+      </ul>
+      <div class="deadline-note">Drop it in, clean it, send it. Your data never leaves your browser.</div>
+    </article>
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a5f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6.3 1 3.4 3.4 0 0 1-5.4 0 3.2 3.2 0 0 1-6.3-1Z"/><path d="M9.5 20v-5h5v5"/></svg></div>
+      <h3>Small business, before import</h3>
+      <p>Product lists, orders, and customer files have to be clean before they go into your shop or accounting tool — one duplicate or broken date can fail the whole import.</p>
+      <ul>
+        <li>Product and price lists with duplicates and messy prices</li>
+        <li>Customer lists with the same person entered three ways</li>
+        <li>Order exports that need one consistent date format</li>
+      </ul>
+      <div class="deadline-note">Fix the file first, import once, get on with selling.</div>
+    </article>
+  </div>
+  <div class="deadlines-cta"><a class="btn" href="#tool">Clean your file now</a></div>
 </section>
 
 <section id="pricing">
