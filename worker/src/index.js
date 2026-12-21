@@ -254,17 +254,14 @@ list.
 — The CsvSweep team
 `;
 
-const WELCOME_HTML = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Welcome to CsvSweep</title></head>
-<body style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#17202b;line-height:1.55">
+const WELCOME_HTML = `<html lang="en"><body>
 <p>Hi there,</p>
 <p>Thanks for signing up — glad to have you here.</p>
 <p>CsvSweep cleans messy CSV files in seconds: duplicate rows gone, stray
 spaces trimmed, dates put into one consistent format. Everything runs
 right in your browser, so your file never gets uploaded anywhere.</p>
-<p><a href="https://csvsweep.com" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Clean a file at csvsweep.com</a></p>
+<p>Give it a try whenever you have a file that needs tidying:
+<a href="https://csvsweep.com">csvsweep.com</a></p>
 <p>The free plan covers files up to 1,000 rows. If you ever need bigger
 files, merging, or Excel download, Premium is there when you want it —
 no pressure.</p>
@@ -288,9 +285,14 @@ async function sendWelcomeEmail(env, email) {
       body: JSON.stringify({
         from: "CsvSweep <hello@csvsweep.com>",
         to: [email],
+        reply_to: "hello@csvsweep.com",
         subject: "Welcome to CsvSweep",
         text: WELCOME_TEXT,
         html: WELCOME_HTML,
+        headers: {
+          "List-Unsubscribe":
+            "<mailto:hello@csvsweep.com?subject=unsubscribe>",
+        },
       }),
     });
     return { sent: res.ok, status: res.status };

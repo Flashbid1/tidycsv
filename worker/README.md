@@ -118,3 +118,13 @@ Notes: sending from an unverified domain will fail, so finish step 3
 before testing. The unsubscribe line in the email says "reply to opt
 out" — honour those replies by deleting the `subscriber:<email>` key
 in KV.
+
+Deliverability notes: the welcome email carries a `List-Unsubscribe`
+header (mailto) and `reply_to: hello@csvsweep.com`, and the HTML part is
+kept deliberately plain (one link, no button styling) to look less like
+bulk marketing. The first send to a new domain often lands in spam
+anyway — mark it "Not spam" in Gmail and reply once; that trains the
+filter and helps future mail. DMARC is currently `p=none` (monitoring
+only); once SPF/DKIM alignment looks clean in reports for a few weeks,
+tighten it to `p=quarantine`, then `p=reject`, to protect the domain
+from spoofing and improve trust.
