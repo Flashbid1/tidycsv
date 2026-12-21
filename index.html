@@ -206,6 +206,18 @@ summary{min-height:44px;display:flex;align-items:center}
 #pricing,#privacy,#faq,#reviews,#updates{content-visibility:auto;contain-intrinsic-size:auto 600px}
 @media(max-width:860px){.demo-grid{grid-template-columns:1fr}.demo-arrow{transform:rotate(90deg);justify-self:center}}
 @media(max-width:760px){.demo-card{padding:20px 14px}.trust{gap:6px 14px}.trust span{font-size:13px}}
+
+/* Centering fix */
+html,body{width:100%;overflow-x:clip}
+body{margin:0 auto}
+.wrap{margin-left:auto;margin-right:auto;box-sizing:border-box}
+.wrap>header,.wrap>.hero,.wrap>section,.wrap>footer{width:100%;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.card,details,.drop,.tablebox,.demo-table{max-width:100%;box-sizing:border-box}
+.grid>*,.pricing>*,.demo-grid>*,.toolgrid>*{min-width:0}
+.demo-table table{min-width:0}
+section>h2,section>.muted{text-align:center}
+.hero,.demo-head,footer{text-align:center}
+@media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}header{justify-content:center}}
 </style>
 <script type="application/ld+json">
 {
