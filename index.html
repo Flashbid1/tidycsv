@@ -11,6 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/">
 <meta name="robots" content="index,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0e7c7b">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="CsvSweep — clean messy CSV files in seconds">
@@ -239,7 +241,7 @@ summary{min-height:44px;display:flex;align-items:center}
         <h3>Presets <span class="lock">PREMIUM</span></h3>
         <p class="muted">Save your usual settings and reuse them next time.</p>
         <div class="row">
-          <input type="text" id="presetName" aria-label="Preset name" placeholder="Preset name" style="text-transform:none;min-width:160px">
+          <input type="text" id="presetName" maxlength="60" aria-label="Preset name" placeholder="Preset name" style="text-transform:none;min-width:160px">
           <button class="btn secondary" id="savePreset" type="button">Save preset</button>
         </div>
         <div class="row" style="margin-top:10px">
@@ -250,7 +252,7 @@ summary{min-height:44px;display:flex;align-items:center}
         <h3 style="margin-top:22px">License key</h3>
         <p class="muted" id="licenseStatus">Free plan. Enter your Premium key to unlock everything.</p>
         <div class="row">
-          <input type="text" id="licenseInput" aria-label="Premium license key" placeholder="MCC-XXXX-XXXX" autocomplete="off" spellcheck="false">
+          <input type="text" id="licenseInput" maxlength="20" aria-label="Premium license key" placeholder="MCC-XXXX-XXXX" autocomplete="off" spellcheck="false">
           <button class="btn secondary" id="activateBtn" type="button">Activate</button>
         </div>
       </div>
@@ -258,8 +260,8 @@ summary{min-height:44px;display:flex;align-items:center}
 
     <div class="toolgrid">
       <div class="field"><label for="findInput">Find &amp; replace</label>
-        <input type="text" id="findInput" placeholder="Find this text" style="text-transform:none">
-        <input type="text" id="replaceInput" placeholder="Replace with (leave empty to delete)" style="text-transform:none;margin-top:8px">
+        <input type="text" id="findInput" maxlength="500" placeholder="Find this text" style="text-transform:none">
+        <input type="text" id="replaceInput" maxlength="500" placeholder="Replace with (leave empty to delete)" style="text-transform:none;margin-top:8px">
       </div>
       <div class="field"><label for="sortCol">Sort rows by</label>
         <select id="sortCol"><option value="">Keep original order</option></select>
@@ -272,7 +274,7 @@ summary{min-height:44px;display:flex;align-items:center}
       <div class="field"><label for="colSelect">Rename or move a column</label>
         <select id="colSelect"></select>
         <div class="row" style="margin-top:8px">
-          <input type="text" id="renameInput" placeholder="New name" style="text-transform:none;flex:1;min-width:120px">
+          <input type="text" id="renameInput" maxlength="200" placeholder="New name" style="text-transform:none;flex:1;min-width:120px">
           <button class="btn secondary" id="renameBtn" type="button">Rename</button>
           <button class="btn secondary" id="moveLeftBtn" type="button" aria-label="Move column left">←</button>
           <button class="btn secondary" id="moveRightBtn" type="button" aria-label="Move column right">→</button>
@@ -403,7 +405,7 @@ summary{min-height:44px;display:flex;align-items:center}
   <p class="muted">Occasional emails when something genuinely useful ships — new features, not noise. No spam, unsubscribe any time.</p>
   <form id="emailForm" novalidate>
     <div class="row">
-      <input type="email" id="emailInput" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:240px">
+      <input type="email" id="emailInput" maxlength="254" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:240px">
       <button class="btn" type="submit" id="emailBtn">Sign me up</button>
     </div>
     <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="emailHp" name="company" tabindex="-1" autocomplete="off"></label></div>
@@ -468,7 +470,8 @@ function escapeCSVCell(v){
   /* Spreadsheet formula guard: a cell starting with = + - @ would run as a
      formula when the download is opened in Excel/Sheets. Prefixing with an
      apostrophe keeps it as plain text. Plain negative numbers stay numeric. */
-  if(/^[=+@\t\r]/.test(v)||(/^-/.test(v)&&!/^-\d+(\.\d+)?$/.test(v.trim())))v="'"+v;
+  var probe=v.replace(/^[\s\u0000-\u001f\ufeff]+/,"");
+  if(/^[=+@|%]/.test(probe)||(/^-/.test(probe)&&!/^-\d+(\.\d+)?$/.test(probe.trim())))v="'"+v;
   if(/[",\n\r]/.test(v)||/^\s|\s$/.test(v))return '"'+v.replace(/"/g,'""')+'"';
   return v;
 }
@@ -566,7 +569,7 @@ function cleanData(rows,opts){
     out.push(cells);
   });
   if(opts.duplicates){
-    var seen={},deduped=[];
+    var seen=Object.create(null),deduped=[];
     out.forEach(function(r){
       var key=r.join("\u0001");
       if(seen[key]){stats.duplicatesRemoved++;}
@@ -663,7 +666,7 @@ function mergeDatasets(datasets){
   if(!datasets.length)return[];
   /* Align columns by header name (files may order columns differently or
      have an extra column) instead of blindly stacking rows. */
-  var header=[],seen={};
+  var header=[],seen=Object.create(null);
   datasets.forEach(function(ds){
     (ds[0]||[]).forEach(function(h){
       var key=String(h).trim().toLowerCase();
@@ -723,7 +726,7 @@ function zipStore(files){
 }
 function colName(i){var s="";i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
 function toXLSX(rows){
-  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
   rows.forEach(function(r,ri){
     sheet+='<row r="'+(ri+1)+'">';
@@ -959,6 +962,7 @@ function init(){
   $("pasteBtn").addEventListener("click",function(){
     var text=$("pasteInput").value.trim();
     if(!text){showNotice("errorNotice","Paste some CSV rows first.");return;}
+    if(text.length>10000000){showNotice("errorNotice","That pasted text is too large for the browser (over 10 MB). Save it as a CSV file and drop the file in instead.");return;}
     try{var rows=parseCSV(text);if(rows.length<2)throw new Error("empty");
       loadDatasets([rows],["pasted-data.csv"]);}
     catch(e){showNotice("errorNotice","That pasted text does not look like CSV with a header row and data rows.");}
@@ -1181,7 +1185,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
   document.addEventListener("DOMContentLoaded",function(){init();initForms();loadReviews();});
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toXLSX:toXLSX,crc32:crc32,zipStore:zipStore,detectDelimiter:detectDelimiter};
+  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toXLSX:toXLSX,crc32:crc32,zipStore:zipStore,detectDelimiter:detectDelimiter,escHtml:escHtml,escapeHTML:escapeHTML,escapeCSVCell:escapeCSVCell};
 }
 </script>
 </body>

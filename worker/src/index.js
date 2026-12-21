@@ -48,7 +48,13 @@ function corsHeaders(request) {
 function json(request, body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders(request) },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      ...corsHeaders(request),
+    },
   });
 }
 
@@ -99,17 +105,30 @@ async function handleSuccess(request, env, url) {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
     return json(request, { error: "Missing or invalid session_id" }, 400);
   }
-  const session = await stripeGet(env, "checkout/sessions/" + sessionId);
+  const session = await stripeGet(
+    env,
+    "checkout/sessions/" + encodeURIComponent(sessionId) + "?expand[]=line_items"
+  );
   if (!session) return json(request, { error: "Session not found" }, 404);
-  const paid =
-    session.payment_status === "paid" || session.status === "complete";
+  // "complete" alone is not enough: async payment methods can complete a
+  // session before the money actually arrives.
+  const paid = ["paid", "no_payment_required"].includes(session.payment_status);
   if (!paid) return json(request, { error: "Payment not completed" }, 402);
+  // Only CsvSweep Premium prices earn a key, not any checkout on the account.
+  const PREMIUM_PRICES = [
+    "price_1UpE3OLZhAGDc2o8AEuuaFl2", // monthly
+    "price_1UpE3SLZhAGDc2o8Yg6SaFEo", // yearly
+  ];
+  const items = (session.line_items && session.line_items.data) || [];
+  if (!items.some((i) => i.price && PREMIUM_PRICES.includes(i.price.id))) {
+    return json(request, { error: "This purchase does not include Premium" }, 402);
+  }
 
   // Prefer the subscription id; fall back to customer / session id.
   let subject = session.subscription || session.customer || session.id;
   if (session.subscription) {
-    const sub = await stripeGet(env, "subscriptions/" + session.subscription);
-    if (sub && !["active", "trialing"].includes(sub.status)) {
+    const sub = await stripeGet(env, "subscriptions/" + encodeURIComponent(session.subscription));
+    if (!sub || !["active", "trialing"].includes(sub.status)) {
       return json(request, { error: "Subscription is not active" }, 402);
     }
     subject = session.subscription;
@@ -130,7 +149,14 @@ async function handleSuccess(request, env, url) {
 Keep this key somewhere safe — it works on your browsers.</p>
 </body></html>`;
     return new Response(html, {
-      headers: { "Content-Type": "text/html; charset=utf-8", ...corsHeaders(request) },
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        ...corsHeaders(request),
+      },
     });
   }
   return json(request, { key });
@@ -158,8 +184,14 @@ async function rateLimited(env, request, route, limit) {
 }
 
 async function readJson(request) {
-  if (parseInt(request.headers.get("Content-Length") || "0", 10) > 10000) return null;
-  try { return await request.json(); } catch { return null; }
+  // Measure the real body: Content-Length can be absent or lying.
+  let text;
+  try { text = await request.text(); } catch { return null; }
+  if (text.length > 10000) return null;
+  let body;
+  try { body = JSON.parse(text); } catch { return null; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  return body;
 }
 
 async function handlePostReview(request, env) {
@@ -188,7 +220,12 @@ async function handleGetReviews(request, env) {
   for (const k of list.keys) {
     try {
       const v = JSON.parse(await env.DATA.get(k.name));
-      if (v) reviews.push({ name: v.name, rating: v.rating, review: v.review, ts: v.ts });
+      if (v) reviews.push({
+        name: clean(v.name, 60),
+        rating: Math.min(5, Math.max(1, Math.round(Number(v.rating) || 0))),
+        review: clean(v.review, 1000),
+        ts: Number(v.ts) || 0,
+      });
     } catch { /* skip malformed */ }
   }
   reviews.sort((a, b) => b.ts - a.ts);
@@ -267,7 +304,7 @@ async function handleSubscribe(request, env, ctx) {
   if (!body) return json(request, { error: "Invalid request" }, 400);
   if (isHoneypot(body)) return json(request, { ok: true });
   const email = clean(body.email, 254).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+  if (!/^[A-Za-z0-9.!#$%&'*+\-/=?^_`{|}~]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(email) || email.length > 254)
     return json(request, { error: "Please enter a valid email address" }, 400);
   if (await rateLimited(env, request, "subscribe", 10))
     return json(request, { error: "Too many attempts — try again later" }, 429);
@@ -307,12 +344,14 @@ export default {
       return handleSuccess(request, env, url);
     }
     if (url.pathname === "/verify" && request.method === "POST") {
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return json(request, { valid: false }, 400);
+      // Rate-limit: valid keys are ~1 in 1M guesses, so unlimited checks
+      // would let an attacker brute-force one. 60/hour/IP makes that
+      // take centuries from one address.
+      if (env.DATA && (await rateLimited(env, request, "verify", 60))) {
+        return json(request, { valid: false, error: "Too many attempts" }, 429);
       }
+      const body = await readJson(request);
+      if (!body) return json(request, { valid: false }, 400);
       return json(request, { valid: await keyIsValid(env, body.key) });
     }
     return json(request, { error: "Not found" }, 404);
