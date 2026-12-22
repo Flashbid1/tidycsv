@@ -688,7 +688,14 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 @media(max-width:700px){.faq-track{gap:8px}.faq-track>details{flex-basis:84%;padding:0 14px!important}.faq-track>details>summary{padding:10px 0;font-size:15.5px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){.faq-track{scroll-behavior:auto}.faq-track>details>summary::after,.faq-dot{transition:none}}
 </style>
-<style id="static-livebar">.livebar-track{animation:none!important;width:auto;flex-wrap:wrap;justify-content:center}.livebar-group{flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center;padding:7px 12px}.livebar-group[aria-hidden="true"]{display:none}</style></head>
+<style id="static-livebar">.livebar-track{animation:none!important;width:auto;flex-wrap:wrap;justify-content:center}.livebar-group{flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center;padding:7px 12px}.livebar-group[aria-hidden="true"]{display:none}</style><style id="account-hero-css">
+section#account.account-hero{padding:6px 0 10px!important;scroll-margin-top:110px}
+section#account.account-hero .card{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px!important;text-align:center;box-shadow:none}
+section#account.account-hero h2{margin:0 0 8px;font-size:24px}
+section#account.account-hero .row{justify-content:center}
+#account.account-hero{max-width:760px;margin:26px auto 6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px!important;text-align:center;box-shadow:none;scroll-margin-top:110px}
+@media(max-width:640px){section#account.account-hero .card,#account.account-hero{padding:20px 16px!important}section#account.account-hero .row{flex-direction:column;align-items:stretch}section#account.account-hero input{width:100%;box-sizing:border-box}}
+</style></head>
 <body>
 <div class="livebar" role="status" aria-label="Finals countdown"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>Finals countdown (typical dates): <b class="liveFinals">…</b></span></div></div></div>
 <div class="wrap">
@@ -713,6 +720,30 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
     <div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
   </div>
 </div>
+
+<section id="account" class="account-hero" style="scroll-margin-top:110px">
+<div class="card">
+<h2 style="margin-top:0">Your account</h2>
+        <p class="muted" id="accountStatus">Free tool needs no account. To use Premium, create your account first: sign in with email, no password — Premium is bound to your account.</p>
+        <div id="accountSignedOut">
+          <div class="row">
+            <input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
+            <button class="btn secondary" id="sendCodeBtn" type="button">Email me a code</button>
+          </div>
+          <div class="row" id="codeRow" style="margin-top:10px" hidden>
+            <input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="min-width:120px">
+            <button class="btn secondary" id="signInBtn" type="button">Sign in</button>
+          </div>
+        </div>
+        <div id="accountSignedIn" hidden>
+          <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">FREE</span></p>
+          <button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
+          <p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+          <div id="accountHistory"></div>
+          <p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts — and your saved settings. Your files are never uploaded.</p>
+        </div>
+</div>
+</section>
 
 <section id="tool">
 <div class="card">
@@ -836,29 +867,6 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </div>
 </section>
 
-<section id="account" style="scroll-margin-top:110px">
-<div class="card">
-<h2 style="margin-top:0">Your account</h2>
-        <p class="muted" id="accountStatus">Free tool needs no account. To use Premium, create your account first: sign in with email, no password — Premium is bound to your account.</p>
-        <div id="accountSignedOut">
-          <div class="row">
-            <input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
-            <button class="btn secondary" id="sendCodeBtn" type="button">Email me a code</button>
-          </div>
-          <div class="row" id="codeRow" style="margin-top:10px" hidden>
-            <input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="min-width:120px">
-            <button class="btn secondary" id="signInBtn" type="button">Sign in</button>
-          </div>
-        </div>
-        <div id="accountSignedIn" hidden>
-          <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">FREE</span></p>
-          <button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
-          <p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
-          <div id="accountHistory"></div>
-          <p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts — and your saved settings. Your files are never uploaded.</p>
-        </div>
-</div>
-</section>
 
 <section class="demo" aria-labelledby="demoTitle">
 <div class="card demo-card">

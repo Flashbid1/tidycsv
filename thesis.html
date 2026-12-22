@@ -413,7 +413,14 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 @media(max-width:700px){#faq,.faq-compact .card{grid-template-columns:1fr;gap:6px}#faq>details,.faq-compact details.acc{padding:0 12px!important}#faq>details>summary,.faq-compact details.acc>summary{padding:9px 0;font-size:15px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){#faq>details>summary::after{transition:none}}
 </style>
-</head>
+<style id="account-hero-css">
+section#account.account-hero{padding:6px 0 10px!important;scroll-margin-top:110px}
+section#account.account-hero .card{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px!important;text-align:center;box-shadow:none}
+section#account.account-hero h2{margin:0 0 8px;font-size:24px}
+section#account.account-hero .row{justify-content:center}
+#account.account-hero{max-width:760px;margin:26px auto 6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px!important;text-align:center;box-shadow:none;scroll-margin-top:110px}
+@media(max-width:640px){section#account.account-hero .card,#account.account-hero{padding:20px 16px!important}section#account.account-hero .row{flex-direction:column;align-items:stretch}section#account.account-hero input{width:100%;box-sizing:border-box}}
+</style></head>
 <body>
 <div class="wrap">
 <header>
@@ -431,6 +438,28 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 <div class="counter"><b data-count="0">0</b><span>uploads</span></div>
 <div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
 </div>
+</div>
+
+<div class="card account-hero" id="account" style="scroll-margin-top:110px">
+<p class="muted" id="accountStatus" style="margin:0 0 12px">Premium needs an account: create it first — sign in with email, no password. Free cleaning needs no account.</p>
+<div id="accountSignedOut">
+<div class="row center">
+<input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(260px,100%)">
+<button class="btn" id="sendCodeBtn" type="button">Email me a code</button>
+</div>
+<div class="row center" id="codeRow" style="margin-top:10px" hidden>
+<input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(160px,100%)">
+<button class="btn" id="signInBtn" type="button">Sign in</button>
+</div>
+</div>
+<div id="accountSignedIn" hidden>
+<p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="tag" id="accountBadge">FREE</span></p>
+<button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
+<p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+<div id="accountHistory" style="text-align:left"></div>
+<p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts. Your files are never uploaded.</p>
+</div>
+<div class="notice err" id="licenseNotice" role="alert" style="text-align:left"></div>
 </div>
 
 <section id="tool"><div class="card">
@@ -520,27 +549,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </div>
 </div>
 <p class="muted" style="text-align:center;font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout. Cancel anytime.</p>
-<div class="card" id="account" style="margin-top:18px;text-align:center;scroll-margin-top:110px">
-<p class="muted" id="accountStatus" style="margin:0 0 12px">Premium needs an account: create it first — sign in with email, no password. Free cleaning needs no account.</p>
-<div id="accountSignedOut">
-<div class="row center">
-<input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(260px,100%)">
-<button class="btn" id="sendCodeBtn" type="button">Email me a code</button>
-</div>
-<div class="row center" id="codeRow" style="margin-top:10px" hidden>
-<input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(160px,100%)">
-<button class="btn" id="signInBtn" type="button">Sign in</button>
-</div>
-</div>
-<div id="accountSignedIn" hidden>
-<p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="tag" id="accountBadge">FREE</span></p>
-<button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
-<p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
-<div id="accountHistory" style="text-align:left"></div>
-<p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts. Your files are never uploaded.</p>
-</div>
-<div class="notice err" id="licenseNotice" role="alert" style="text-align:left"></div>
-</div>
+
 </section>
 
 <footer class="sitefoot"><div class="footrow"><div class="footlogo">Csv<span>Sweep</span></div><details class="footdrop"><summary>Support</summary><div class="footmenu"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/fees">Fees</a><a href="/security">Security</a></div></details><details class="footdrop"><summary>Company</summary><div class="footmenu"><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a></div></details><details class="footdrop"><summary>Language</summary><div class="footmenu"><a href="/thesis-lv">Latviešu</a><a href="/thesis" class="on">English</a><a href="/thesis-ru">Русский</a></div></details><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer>
