@@ -688,7 +688,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 @media(max-width:700px){.faq-track{gap:8px}.faq-track>details{flex-basis:84%;padding:0 14px!important}.faq-track>details>summary{padding:10px 0;font-size:15.5px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){.faq-track{scroll-behavior:auto}.faq-track>details>summary::after,.faq-dot{transition:none}}
 </style>
-</head>
+<style id="static-livebar">.livebar-track{animation:none!important;width:auto;flex-wrap:wrap;justify-content:center}.livebar-group{flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center;padding:7px 12px}.livebar-group[aria-hidden="true"]{display:none}</style></head>
 <body>
 <div class="livebar" role="status" aria-label="LIVE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Thesis deadline countdown: <b class="liveThesis">…</b></span><span class="sep">·</span><span>Finals season (typical dates): <b class="liveFinals">…</b></span><span class="sep">·</span><span>Semester: <b class="liveSemester">…</b></span><span class="sep">·</span><span>Premium $6/month or $49/year · 14-day money-back</span><span class="sep">·</span><span>Free: 1,000 rows, 2 files, no sign-up</span><span class="sep">·</span><span>3 languages · 24 pages</span><span class="sep">·</span><span>csvsweep.com online</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Thesis deadline countdown: <b class="liveThesis">…</b></span><span class="sep">·</span><span>Finals season (typical dates): <b class="liveFinals">…</b></span><span class="sep">·</span><span>Semester: <b class="liveSemester">…</b></span><span class="sep">·</span><span>Premium $6/month or $49/year · 14-day money-back</span><span class="sep">·</span><span>Free: 1,000 rows, 2 files, no sign-up</span><span class="sep">·</span><span>3 languages · 24 pages</span><span class="sep">·</span><span>csvsweep.com online</span><span class="sep">·</span></div></div></div>
 <div class="wrap">
@@ -2217,14 +2217,15 @@ if(shield)io.observe(shield);
   function season(){var now=new Date(),y=now.getFullYear(),m=now.getMonth();
    var ev=[[new Date(y,0,5),"winter finals"],[new Date(y,4,20),"thesis defense"],[new Date(y,5,1),"summer finals"],[new Date(y+1,0,5),"winter finals"],[new Date(y+1,4,20),"thesis defense"],[new Date(y+1,5,1),"summer finals"]];
    var nx=ev.filter(function(e){return e[0]>now;}).slice(0,2);
-   var txt=nx.map(function(e){return Math.ceil((e[0]-now)/86400000)+" days to "+e[1];}).join(" · ");
+   var e=nx[0],diff=Math.max(0,e[0]-now),dd=Math.floor(diff/86400000),hh=Math.floor(diff/3600000)%24,mm=Math.floor(diff/60000)%60,ss=Math.floor(diff/1000)%60;
+   var txt=dd+"d "+hh+"h "+mm+"m "+ss+"s to "+e[1];
    document.querySelectorAll(".liveFinals").forEach(function(el){el.textContent=txt;});
    var sem;
    if(m===0||m===5)sem="finals now";
    else if(m===6||m===7)sem="semester break";
    else{var start=m>=8?new Date(y,8,1):new Date(y,1,1);sem=Math.floor((now-start)/604800000)+1+". week";}
    document.querySelectorAll(".liveSemester").forEach(function(el){el.textContent=sem;});}
-  season(); setInterval(season,3600000);
+  season(); setInterval(season,1000);
 
 
   function fx(){
