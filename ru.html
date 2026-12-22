@@ -312,7 +312,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
    "name": "How do I unlock Premium after paying?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Premium is bound to your email account. Sign in with the same email you paid with — we email you a 6-digit code, no password — and Premium unlocks on any browser where you sign in."
+    "text": "You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account."
    }
   },
   {
@@ -474,7 +474,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
           <button class="btn secondary" id="deletePreset" type="button">Delete</button>
         </div>
         <h3 style="margin-top:22px">Your account</h3>
-        <p class="muted" id="accountStatus">Free plan. Sign in with email, no password — Premium unlocks on your account.</p>
+        <p class="muted" id="accountStatus">Free tool needs no account. To use Premium, create your account first: sign in with email, no password — Premium is bound to your account.</p>
         <div id="accountSignedOut">
           <div class="row">
             <input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
@@ -488,6 +488,9 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
         <div id="accountSignedIn" hidden>
           <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">FREE</span></p>
           <button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
+          <p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+          <div id="accountHistory"></div>
+          <p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts — and your saved settings. Your files are never uploaded.</p>
         </div>
       </div>
     </div>
@@ -693,7 +696,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <div class="paymethods" aria-label="Payment methods">
       <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod">PayPal</span>
     </div>
-    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). After payment, sign in above with the same email you paid with (we email you a 6-digit code, no password) and Premium unlocks on your account. Cancel anytime.</p>
+    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Create your account first (sign in above with email, no password), then upgrade — Premium is bound to that account email and unlocks wherever you sign in. Cancel anytime.</p>
 </div>
 </div>
 <details class="acc"><summary>Compare Free and Premium in detail</summary><table class="compare" aria-label="Free and Premium compared">
@@ -728,7 +731,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 <details><summary>What file types work?</summary><p>CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons.</p></details>
 <details><summary>Is my data uploaded anywhere?</summary><p>No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works.</p></details>
 <details><summary>What happens with files over 1,000 rows on the free plan?</summary><p>The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely.</p></details>
-<details><summary>How do I unlock Premium after paying?</summary><p>Premium is bound to your email account. Sign in with the same email you paid with — we email you a 6-digit code, no password — and Premium unlocks on any browser where you sign in.</p></details>
+<details><summary>How do I unlock Premium after paying?</summary><p>You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account.</p></details>
 <details><summary>Can it merge several files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
 <details><summary>What if a date could be read two ways?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
 </section>
@@ -777,7 +780,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="emailHp" name="company" tabindex="-1" autocomplete="off"></label></div>
     <div class="formmsg" id="emailMsg" role="status" aria-live="polite"></div>
   </form>
-  <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> sign in with email, no password — we send a 6-digit code. Premium is bound to your account, so there is no key to lose or share; it unlocks wherever you sign in with the email you paid with.</p>
+  <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> the free tool needs no account. Premium needs one: create your account first by signing in with email (we send a 6-digit code, no password), then upgrade. Premium is bound to that account — no key to lose or share. If you sign in, we save cleaning summaries only (date, file name, row counts) and your saved settings — never your file contents.</p>
 </div>
 </section>
 
@@ -1294,7 +1297,7 @@ function refreshPremiumUI(){
       ?"Premium is active on your account. Unlimited rows and files, the extra tools, Excel and JSON downloads, and unlimited saved settings are unlocked."
       :"You are signed in on the Free plan. Go Premium and it unlocks on this account — sign in with the same email you pay with.";
   }else{
-    $("accountStatus").textContent="Free plan. Sign in with email, no password — Premium unlocks on your account.";
+    $("accountStatus").textContent="Free tool needs no account. To use Premium, create your account first: sign in with email, no password — Premium is bound to your account.";
   }
 }
 function setAccount(acc,token){
@@ -1324,6 +1327,47 @@ function refreshAccount(){
     if(d&&d.email)setAccount({email:d.email,premium:!!d.premium,plan:d.plan});
   }).catch(function(){/* offline: keep cached state */});
 }
+function renderAccountInfo(d){
+  if(!d)return;
+  var since=d.memberSince?new Date(d.memberSince).toLocaleDateString():"";
+  $("accountTotals").textContent=(d.plan==="free"?"Free plan":"Premium ("+d.plan+")")
+    +(since?" · member since "+since:"")
+    +" · "+Number(d.totalRowsCleaned||0).toLocaleString()+" rows cleaned in "
+    +Number(d.totalSessions||0).toLocaleString()+" session"+(d.totalSessions===1?"":"s");
+  var h=d.history||[];
+  $("accountHistory").innerHTML=h.length
+    ?"<strong>Recent cleaning</strong><ul style='margin:6px 0;padding-left:18px'>"+h.slice(0,10).map(function(e){
+        return "<li>"+escHtml(new Date(e.ts).toLocaleDateString())+" — "+escHtml(e.file)+": "
+          +Number(e.rowsIn).toLocaleString()+" → "+Number(e.rowsOut).toLocaleString()+" rows, "
+          +Number(e.duplicatesRemoved).toLocaleString()+" duplicates removed</li>";}).join("")+"</ul>"
+    :"<p class='muted'>No cleaning sessions saved yet — clean a file while signed in and the summary shows up here.</p>";
+}
+function loadAccountData(){
+  if(!storeGet("cs_session"))return;
+  authFetch("/account/history").then(function(r){return r.ok?r.json():null;})
+    .then(renderAccountInfo).catch(function(){});
+  authFetch("/account/settings").then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(d&&d.settings&&d.settings.presets){
+        var local=loadPresets(),merged=Object.create(null);
+        Object.keys(d.settings.presets).forEach(function(k){merged[k]=d.settings.presets[k];});
+        Object.keys(local).forEach(function(k){merged[k]=local[k];});
+        storeSet("mcc_presets",JSON.stringify(merged));refreshPresetList();
+      }
+    }).catch(function(){});
+}
+function syncSettings(){
+  if(!storeGet("cs_session"))return;
+  authFetch("/account/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({settings:{presets:loadPresets()}})}).catch(function(){});
+}
+function saveHistory(entry){
+  if(!storeGet("cs_session"))return;
+  authFetch("/account/history",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(entry)})
+    .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
+}
+
 function loadDatasets(datasets,names){
   state.datasets=datasets;state.fileNames=names;state.cleaned=null;
   hideNotice("errorNotice");hideNotice("okNotice");
@@ -1458,7 +1502,7 @@ function refreshPresetList(){
 function init(){
   var acc=account();
   state.premium=!!(storeGet("cs_session")&&acc&&acc.premium);
-  refreshPremiumUI();refreshPresetList();refreshAccount();
+  refreshPremiumUI();refreshPresetList();refreshAccount();loadAccountData();
   var drop=$("drop");
   ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
@@ -1552,7 +1596,7 @@ function init(){
       .then(function(x){
         btn.disabled=false;btn.textContent="Sign in";
         if(x.ok&&x.d.token){
-          setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);
+          setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);renderAccountInfo(x.d);loadAccountData();
           hideNotice("limitNotice");
           showNotice("okNotice",state.premium?"<strong>Signed in — Premium is active.</strong> Everything is unlocked on your account.":"<strong>Signed in.</strong> You are on the Free plan — Premium unlocks on this account when you upgrade.");
           if(state.datasets.length)loadDatasets(state.datasets,state.fileNames);
@@ -1564,6 +1608,20 @@ function init(){
     authFetch("/auth/signout",{method:"POST"}).catch(function(){});
     clearAccount();
     showNotice("okNotice","Signed out. Your files were never uploaded, so nothing to clean up here.");
+  });
+  /* checkoutGuard: Premium needs an account first */
+  document.querySelectorAll("[data-checkout]").forEach(function(a){
+    a.addEventListener("click",function(e){
+      var acc=account();
+      if(!storeGet("cs_session")||!acc){
+        e.preventDefault();
+        showNotice("limitNotice","<strong>Create your account first.</strong> Premium is bound to your account — sign in with email above (no password, we send a 6-digit code), then upgrade. The free tool works without an account.");
+        $("accountEmail").scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){$("accountEmail").focus();},400);
+      }else if(acc.email){
+        try{var u=new URL(a.href);u.searchParams.set("prefilled_email",acc.email);a.href=u.toString();}catch(err){}
+      }
+    });
   });
   $("cleanBtn").addEventListener("click",function(){
     state.undo={datasets:JSON.parse(JSON.stringify(state.datasets)),names:state.fileNames.slice()};
@@ -1584,6 +1642,7 @@ function init(){
     if(result.stats.nearDuplicatesSkipped){
       showNotice("limitNotice","<strong>Near-duplicate check skipped.</strong> Your file has more than 3,000 rows, and comparing every row would take too long — so that one step was left out. Everything else was cleaned as normal.");
     }
+    saveHistory({file:state.fileNames.join(", "),rowsIn:result.stats.rowsBefore,rowsOut:result.stats.rowsAfter,duplicatesRemoved:result.stats.duplicatesRemoved+result.stats.nearDuplicatesRemoved+result.stats.keyDuplicatesRemoved});
     renderTable($("cleanTable"),result.rows);
     $("summaryList").innerHTML=summaryLines(result.stats).map(function(l){return "<li>"+escHtml(l)+"</li>";}).join("");
     $("resultArea").classList.remove("hidden");
@@ -1633,7 +1692,7 @@ function init(){
       return;
     }
     presets[name]=getOptions();
-    storeSet("mcc_presets",JSON.stringify(presets));
+    storeSet("mcc_presets",JSON.stringify(presets));syncSettings();
     refreshPresetList();
     showNotice("okNotice","Settings <strong>"+escHtml(name)+"</strong> saved.");
   });
@@ -1662,7 +1721,7 @@ function init(){
     var name=$("presetList").value;if(!name)return;
     var presets=loadPresets();
     delete presets[name];
-    storeSet("mcc_presets",JSON.stringify(presets));
+    storeSet("mcc_presets",JSON.stringify(presets));syncSettings();
     refreshPresetList();
   });
 }

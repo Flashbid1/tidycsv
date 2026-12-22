@@ -281,13 +281,13 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 </ul>
 <p class="muted" style="margin:0 0 14px">The one-time thesis pack is on its way. Need unlimited answers tonight? CsvSweep Premium already unlocks the full toolset:</p>
 <div class="spacer"></div>
-<a class="btn coral" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
-<a class="btn secondary" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener" style="margin-top:10px">Premium — $49/year</a>
+<a class="btn coral checkoutBtn" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
+<a class="btn secondary checkoutBtn" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener" style="margin-top:10px">Premium — $49/year</a>
 </div>
 </div>
 <p class="muted" style="text-align:center;font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout. Cancel anytime.</p>
 <div class="card" style="margin-top:18px;text-align:center">
-<p class="muted" id="accountStatus" style="margin:0 0 12px">Already Premium? Sign in with email, no password — unlimited answers unlock on your account.</p>
+<p class="muted" id="accountStatus" style="margin:0 0 12px">Premium needs an account: create it first — sign in with email, no password. Free cleaning needs no account.</p>
 <div id="accountSignedOut">
 <div class="row center">
 <input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(260px,100%)">
@@ -301,6 +301,9 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 <div id="accountSignedIn" hidden>
 <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="tag" id="accountBadge">FREE</span></p>
 <button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
+<p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+<div id="accountHistory" style="text-align:left"></div>
+<p class="muted" style="font-size:13px">We save summaries only — date, file name, row counts. Your files are never uploaded.</p>
 </div>
 <div class="notice err" id="licenseNotice" role="alert" style="text-align:left"></div>
 </div>
@@ -539,7 +542,7 @@ if(typeof document!=="undefined"){
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-  var current=null, fileText="", premium=false;
+  var current=null, fileText="", premium=false, currentFileName="survey.csv";
 
   function notice(id,msg){
     var el=$(id);
@@ -555,6 +558,7 @@ if(typeof document!=="undefined"){
   }
   function render(res){
     current=res;
+    saveHistory({file:(typeof currentFileName!=="undefined"&&currentFileName)||"survey.csv",rowsIn:res.totalIn,rowsOut:res.kept,duplicatesRemoved:res.duplicates});
     $("results").hidden=false;
     $("stIn").textContent=res.totalIn;
     $("stOut").textContent=res.kept;
@@ -645,7 +649,7 @@ if(typeof document!=="undefined"){
     var reader=new FileReader();
     reader.onload=function(){
       fileText=String(reader.result||"");
-      drop.querySelector("b").textContent=f.name;
+      currentFileName=f.name;drop.querySelector("b").textContent=f.name;
       run(fileText);
     };
     reader.onerror=function(){notice("errorNotice","Could not read that file. Try the .csv export from Google Sheets.");};
@@ -697,7 +701,7 @@ if(typeof document!=="undefined"){
         ?"Premium is active on your account — unlimited answers unlocked."
         :"You are signed in on the Free plan. Premium unlocks on this account when you upgrade — sign in with the same email you pay with.";
     }else{
-      $("accountStatus").textContent="Already Premium? Sign in with email, no password — unlimited answers unlock on your account.";
+      $("accountStatus").textContent="Premium needs an account: create it first — sign in with email, no password. Free cleaning needs no account.";
     }
   }
   function setAccount(acc,token){
@@ -711,11 +715,51 @@ if(typeof document!=="undefined"){
   }
   var acc0=account();
   setPremium(!!(storeGet("cs_session")&&acc0&&acc0.premium)); /* optimistic; offline grace */
+  loadAccountData();
   if(storeGet("cs_session")){
     fetch(WORKER+"/auth/me",{headers:{"Authorization":"Bearer "+storeGet("cs_session")}})
       .then(function(r){ if(r.status===401){clearAccount();return null;} return r.ok?r.json():null; })
       .then(function(d){ if(d&&d.email)setAccount({email:d.email,premium:!!d.premium,plan:d.plan}); })
       .catch(function(){/* offline: keep cached state */});
+  }
+  /* checkoutGuard: Premium needs an account first */
+  document.querySelectorAll(".checkoutBtn").forEach(function(a){
+    a.addEventListener("click",function(e){
+      var acc=account();
+      if(!storeGet("cs_session")||!acc){
+        e.preventDefault();
+        notice("licenseNotice","<strong>Create your account first.</strong> Premium is bound to your account — sign in with email below (no password, we send a 6-digit code), then upgrade. Free cleaning works without an account.");
+        $("accountEmail").scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){$("accountEmail").focus();},400);
+      }else if(acc.email){
+        try{var u=new URL(a.href);u.searchParams.set("prefilled_email",acc.email);a.href=u.toString();}catch(err){}
+      }
+    });
+  });
+
+  function renderAccountInfo(d){
+    if(!d)return;
+    var since=d.memberSince?new Date(d.memberSince).toLocaleDateString():"";
+    $("accountTotals").textContent=(d.plan==="free"?"Free plan":"Premium ("+d.plan+")")
+      +(since?" · member since "+since:"")+" · "+Number(d.totalRowsCleaned||0).toLocaleString()
+      +" rows cleaned in "+Number(d.totalSessions||0).toLocaleString()+" sessions";
+    var h=d.history||[];
+    $("accountHistory").innerHTML=h.length
+      ?"<strong>Recent cleaning</strong><ul style='margin:6px 0;padding-left:18px'>"+h.slice(0,10).map(function(e){
+          return "<li>"+esc(new Date(e.ts).toLocaleDateString())+" — "+esc(e.file)+": "
+            +Number(e.rowsIn).toLocaleString()+" → "+Number(e.rowsOut).toLocaleString()+" rows, "
+            +Number(e.duplicatesRemoved).toLocaleString()+" duplicates removed</li>";}).join("")+"</ul>"
+      :"<p class='muted'>No cleaning sessions saved yet.</p>";
+  }
+  function loadAccountData(){
+    if(!storeGet("cs_session"))return;
+    fetch(WORKER+"/account/history",{headers:{"Authorization":"Bearer "+storeGet("cs_session")}})
+      .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
+  }
+  function saveHistory(entry){
+    if(!storeGet("cs_session"))return;
+    fetch(WORKER+"/account/history",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+storeGet("cs_session")},body:JSON.stringify(entry)})
+      .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
   }
   $("sendCodeBtn").addEventListener("click",function(){
     var email=$("accountEmail").value.trim().toLowerCase(),btn=$("sendCodeBtn");
@@ -736,7 +780,7 @@ if(typeof document!=="undefined"){
     fetch(WORKER+"/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,code:code})})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
       .then(function(x){btn.disabled=false;btn.textContent="Sign in";
-        if(x.ok&&x.d.token){setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);
+        if(x.ok&&x.d.token){setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);renderAccountInfo(x.d);loadAccountData();
           notice("licenseNotice","");
           notice("okNotice",premium?"<strong>Signed in — Premium is active.</strong> Unlimited answers unlocked.":"<strong>Signed in.</strong> You are on the Free plan.");}
         else notice("licenseNotice",esc((x.d&&x.d.error)||"That code is not right — check your email."));})

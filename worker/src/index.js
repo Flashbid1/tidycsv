@@ -506,8 +506,9 @@ async function handleAuthVerify(request,env){
   await env.DATA.put("session:"+(await sha256Hex(token)),JSON.stringify({
     email, exp:Date.now()+90*24*3600*1000,
   }),{expirationTtl:90*24*3600});
-  const p=await premiumFor(env,email);
-  return json(request,{ok:true,token,email,premium:p.premium,plan:p.plan});
+  const acc=await getAccount(env,email); await saveAccount(env,acc);
+  const info=await accountInfo(env,email);
+  return json(request,{ok:true,token,...info});
 }
 async function sessionEmail(request,env){
   const auth=request.headers.get("Authorization")||"";
@@ -521,14 +522,73 @@ async function sessionEmail(request,env){
 async function handleAuthMe(request,env){
   const email=await sessionEmail(request,env);
   if(!email) return json(request,{error:"Not signed in"},401);
-  const p=await premiumFor(env,email);
-  return json(request,{email,premium:p.premium,plan:p.plan});
+  return json(request,await accountInfo(env,email));
 }
 async function handleAuthSignout(request,env){
   const auth=request.headers.get("Authorization")||"";
   const m=/^Bearer\s+([A-Za-z0-9_-]{16,128})$/.exec(auth);
   if(m) await env.DATA.delete("session:"+(await sha256Hex(m[1])));
   return json(request,{ok:true});
+}
+
+
+
+// ---- Account storage: summaries + settings only, never file contents ----
+// account:<email> = {email, memberSince, totalRowsCleaned, totalSessions,
+//   history:[{ts,file,rowsIn,rowsOut,duplicatesRemoved}] (latest 50),
+//   settings:{...}}
+async function getAccount(env,email){
+  let rec=null;
+  try{ rec=JSON.parse((await env.DATA.get("account:"+email))||"null"); }catch{}
+  if(!rec||typeof rec!=="object") rec={};
+  return {
+    email, memberSince:Number(rec.memberSince)||Date.now(),
+    totalRowsCleaned:Number(rec.totalRowsCleaned)||0,
+    totalSessions:Number(rec.totalSessions)||0,
+    history:Array.isArray(rec.history)?rec.history.slice(0,50):[],
+    settings:(rec.settings&&typeof rec.settings==="object"&&!Array.isArray(rec.settings))?rec.settings:{},
+  };
+}
+async function saveAccount(env,acc){
+  await env.DATA.put("account:"+acc.email,JSON.stringify(acc));
+}
+async function accountInfo(env,email){
+  const acc=await getAccount(env,email);
+  const p=await premiumFor(env,email);
+  return {email,premium:p.premium,plan:p.plan,memberSince:acc.memberSince,
+    totalRowsCleaned:acc.totalRowsCleaned,totalSessions:acc.totalSessions,
+    history:acc.history};
+}
+async function handleAccountHistory(request,env){
+  const email=await sessionEmail(request,env);
+  if(!email) return json(request,{error:"Not signed in"},401);
+  if(request.method==="GET") return json(request,await accountInfo(env,email));
+  const body=await readJson(request);
+  if(!body) return json(request,{error:"Invalid request"},400);
+  const num=(v)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0&&n<=100000000?n:0;};
+  const entry={ts:Date.now(),file:clean(body.file,120)||"file.csv",
+    rowsIn:num(body.rowsIn),rowsOut:num(body.rowsOut),
+    duplicatesRemoved:num(body.duplicatesRemoved)};
+  const acc=await getAccount(env,email);
+  acc.history=[entry,...acc.history].slice(0,50);
+  acc.totalSessions+=1;
+  acc.totalRowsCleaned+=entry.rowsIn;
+  await saveAccount(env,acc);
+  return json(request,await accountInfo(env,email),201);
+}
+async function handleAccountSettings(request,env){
+  const email=await sessionEmail(request,env);
+  if(!email) return json(request,{error:"Not signed in"},401);
+  const acc=await getAccount(env,email);
+  if(request.method==="GET") return json(request,{settings:acc.settings});
+  const body=await readJson(request);
+  if(!body||!body.settings||typeof body.settings!=="object"||Array.isArray(body.settings))
+    return json(request,{error:"Invalid settings"},400);
+  if(JSON.stringify(body.settings).length>8000)
+    return json(request,{error:"Settings too large"},400);
+  acc.settings=body.settings;
+  await saveAccount(env,acc);
+  return json(request,{ok:true,settings:acc.settings});
 }
 
 
@@ -551,6 +611,12 @@ export default {
       if (url.pathname === "/auth/verify" && request.method === "POST") return handleAuthVerify(request, env);
       if (url.pathname === "/auth/me" && request.method === "GET") return handleAuthMe(request, env);
       if (url.pathname === "/auth/signout" && request.method === "POST") return handleAuthSignout(request, env);
+      return json(request, { error: "Method not allowed" }, 405);
+    }
+    if (url.pathname.startsWith("/account/")) {
+      if (!env.DATA) return json(request, { error: "Storage is not configured" }, 500);
+      if (url.pathname === "/account/history" && ["GET","POST"].includes(request.method)) return handleAccountHistory(request, env);
+      if (url.pathname === "/account/settings" && ["GET","POST"].includes(request.method)) return handleAccountSettings(request, env);
       return json(request, { error: "Method not allowed" }, 405);
     }
     if (!env.LICENSE_SECRET) {
@@ -578,4 +644,4 @@ export default {
 };
 
 // Exported for tests.
-export { issueKey, keyIsValid, verifyKey, sendWelcomeEmail, MAX_DEVICES, handleAuthRequest, handleAuthVerify, handleAuthMe, premiumFor };
+export { issueKey, keyIsValid, verifyKey, sendWelcomeEmail, MAX_DEVICES, handleAuthRequest, handleAuthVerify, handleAuthMe, premiumFor, handleAccountHistory, handleAccountSettings, getAccount };
