@@ -83,7 +83,46 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 .sitefoot .pb-amex{background:none!important;color:#2E77BC;letter-spacing:.02em}
 .sitefoot .pb-apple{background:none!important;color:#000}
 .sitefoot .pb-mc{color:#1E293B;display:inline-flex;align-items:center;gap:6px}
+</style><style id="declutter-v1">
+/* Declutter: shop/SaaS-style whitespace, hierarchy, compact footer */
+.wrap{max-width:1040px!important}
+.hero{padding:88px 0 48px!important}
+.hero h1{font-size:clamp(44px,6.5vw,72px)!important}
+.hero p{font-size:20px!important;max-width:620px!important;line-height:1.6}
+.counters{display:none!important}
+.trust{margin-top:28px!important;gap:10px 26px!important}
+section{padding:64px 0!important}
+section>h2,h2{font-size:clamp(30px,4vw,44px)!important;margin-bottom:14px!important}
+section>p,.section-sub{max-width:640px;margin-left:auto!important;margin-right:auto!important;text-align:center;color:var(--muted);font-size:17px;line-height:1.65}
+.card{padding:42px!important;border-radius:28px!important}
+.grid,.pricing,.toolgrid{gap:32px!important}
+.plan ul li{margin:9px 0;line-height:1.5}
+details{padding:18px 22px!important;margin-bottom:12px!important}
+summary{font-size:16px}
+.opts small{font-size:13px;line-height:1.45}
+.drop{padding:60px 24px!important}
+.btn{padding:15px 30px!important;font-size:16px}
+header{padding:12px 18px!important}
+nav a{font-size:15px}
+/* Compact single-row footer with dropdowns */
+.sitefoot{margin-top:72px;padding:22px 0 26px!important;border-top:1px solid #E2E8F0;text-align:center!important}
+.footrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 28px}
+.footrow .footlogo{font-size:19px}
+details.footdrop{position:relative;border:0!important;background:none!important;padding:0!important;margin:0!important}
+details.footdrop>summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;color:#1E293B;padding:8px 4px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+details.footdrop>summary::-webkit-details-marker{display:none}
+details.footdrop>summary::after{content:"▾";font-size:12px;color:#C2410C;transition:transform .2s}
+details.footdrop[open]>summary::after{transform:rotate(180deg)}
+details.footdrop>summary:hover{color:#C2410C}
+.footmenu{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.14);padding:10px;min-width:180px;display:flex;flex-direction:column;gap:2px;z-index:50;text-align:left}
+.footmenu a{padding:9px 12px;border-radius:10px;font-size:15px;font-weight:600;color:#1E293B;text-decoration:none;white-space:nowrap}
+.footmenu a:hover{background:#FFF1E8;color:#C2410C;transform:none}
+.footmenu a.on{color:#C2410C;text-decoration:underline;text-underline-offset:4px}
+.sitefoot .paybadges{display:inline-flex;gap:16px;margin:0!important;align-items:center;flex-wrap:wrap;justify-content:center}
+.sitefoot .legal{border-top:0!important;margin-top:14px!important;padding-top:0!important;justify-content:center!important;font-size:13px!important;gap:6px 18px!important;color:#94A3B8}
+.sitefoot .legal a{font-size:13px!important;color:#94A3B8}
+@media(max-width:760px){.hero{padding:52px 0 32px!important}section{padding:44px 0!important}.card{padding:26px!important}.footrow{gap:6px 20px}.footmenu{min-width:160px}}
 </style></head>
 <body><div class="wrap"><header><a class="logo" href="/">Csv<span>Sweep</span></a><nav><a href="/#tool">Tool</a><a href="/thesis">Thesis</a><a href="/#pricing">Premium</a><a href="/help">Help</a></nav></header>
 <div class="hero"><h1>Quick answers</h1></div><section><div class="card"><p>Start by dropping your file on the <a href="/">home page</a> or pasting rows into the box. Pick what to fix, press Clean, then download. Free covers up to 1,000 rows and merging 2 files. Premium removes those limits and adds Excel and JSON downloads. Still stuck? Email <a href="mailto:hello@csvsweep.com">hello@csvsweep.com</a> and tell us what the file looks like — please do not attach private data.</p></div></section>
-<footer class="sitefoot"><div class="footgrid"><div class="footbrand"><div class="footlogo">Csv<span>Sweep</span></div><p>Clean messy CSV files in seconds — right in your browser, no uploads.</p><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><nav class="footcol" aria-label="Support"><h4>Support</h4><a href="/help">Help</a><a href="/contact">Contact</a><a href="/fees">Fees</a><a href="/security">Security</a></nav><nav class="footcol" aria-label="Company"><h4>Company</h4><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a></nav><div class="footcol footlang"><h4>Language</h4><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer></div></body></html>
+<footer class="sitefoot"><div class="footrow"><div class="footlogo">Csv<span>Sweep</span></div><details class="footdrop"><summary>Support</summary><div class="footmenu"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/fees">Fees</a><a href="/security">Security</a></div></details><details class="footdrop"><summary>Company</summary><div class="footmenu"><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a></div></details><details class="footdrop"><summary>Language</summary><div class="footmenu"><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></div></details><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer></div><script id="footdrop-js">document.addEventListener('click',function(e){document.querySelectorAll('details.footdrop[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});document.querySelectorAll('details.footdrop').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)document.querySelectorAll('details.footdrop[open]').forEach(function(o){if(o!==d)o.removeAttribute('open')})})});</script></body></html>
