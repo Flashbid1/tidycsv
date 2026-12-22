@@ -240,6 +240,43 @@ details.footdrop>summary::after{content:"▾";font-size:11px;color:var(--coral-d
 </style>
 <!-- CsvSweep visual v4 2026-12-22 -->
 <meta name="csvsweep-version" content="v4-20261222">
+<style id="visual-v5">
+/* CsvSweep v5 whole-site motion — transform/opacity only, once-only, scroll-safe */
+.mv-h{opacity:0;transform:translateX(-26px)}
+.mv-h.mv-in{opacity:1;transform:none;transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
+.mv-c{opacity:0;transform:translateY(26px)}
+.mv-c.mv-in{opacity:1;transform:none;transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
+.plan.featured,.plan.hot{position:relative}
+.plan.featured::before,.plan.hot::before{content:"\2605";position:absolute;top:-14px;right:18px;width:34px;height:34px;border-radius:50%;background:#FF6B4A;color:#fff;font-size:17px;line-height:34px;text-align:center;z-index:2;animation:mvPulse 2.2s ease-in-out infinite}
+@keyframes mvPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+details.acc[open]>*:not(summary){animation:mvAcc .38s ease both}
+@keyframes mvAcc{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.review-card{animation:mvAcc .5s ease both}
+.review-stars span{display:inline-block;animation:mvStar .45s cubic-bezier(.34,1.56,.64,1) both}
+.review-stars span:nth-child(2){animation-delay:.07s}.review-stars span:nth-child(3){animation-delay:.14s}
+.review-stars span:nth-child(4){animation-delay:.21s}.review-stars span:nth-child(5){animation-delay:.28s}
+.stars button.on{animation:mvStar .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mvStar{0%{transform:scale(.4) rotate(-18deg);opacity:.3}100%{transform:scale(1) rotate(0);opacity:1}}
+details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
+@keyframes mvFoot{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.deadline-icon svg{animation:mvFloat 3.6s ease-in-out infinite}
+.deadline-card:nth-child(2) .deadline-icon svg{animation-delay:.5s}
+.deadline-card:nth-child(3) .deadline-icon svg{animation-delay:1s}
+@keyframes mvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mv-shield{display:inline-block;vertical-align:-6px;margin-right:10px}
+.mv-shield path{fill:none;stroke:#FF6B4A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90}
+.mv-shield.go path{transition:stroke-dashoffset 1.3s ease .15s;stroke-dashoffset:0}
+.mv-shield .tick{stroke:#0F172A;stroke-dasharray:24;stroke-dashoffset:24}
+.mv-shield.go .tick{transition:stroke-dashoffset .6s ease 1s;stroke-dashoffset:0}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+.mv-h,.mv-c{opacity:1!important;transform:none!important;transition:none!important}
+.plan.featured::before,.plan.hot::before,.deadline-icon svg,.review-stars span,.stars button.on,details.acc[open]>*:not(summary),details.footdrop[open] .footmenu,.review-card{animation:none!important}
+.mv-shield path,.mv-shield .tick{stroke-dashoffset:0!important;transition:none!important}
+.marquee-track{animation:none!important}
+}
+</style>
+<meta name="csvsweep-motion" content="v5-20261222">
 </head>
 <body><div class="wrap"><header><a class="logo" href="/">Csv<span>Sweep</span></a><nav><a href="/#tool">Tool</a><a href="/thesis">Thesis</a><a href="/#pricing">Premium</a><a href="/help">Help</a></nav></header>
 <div class="hero"><h1>Quick answers</h1></div><section><div class="card"><p>Start by dropping your file on the <a href="/">home page</a> or pasting rows into the box. Pick what to fix, press Clean, then download. Free covers up to 1,000 rows and merging 2 files. Premium removes those limits and adds Excel and JSON downloads. Still stuck? Email <span data-em>hello at csvsweep.com</span> and tell us what the file looks like — please do not attach private data.</p></div></section>
@@ -252,6 +289,61 @@ var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
 })},{threshold:.35}):null;
 document.querySelectorAll('.hero-visual,.demo,.counters').forEach(function(el){io?io.observe(el):el.classList.add('go','sweep')});
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!rm){document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateX('+(-y*2.2)+'deg) rotateY('+(x*2.2)+'deg)'});c.addEventListener('pointerleave',function(){c.style.transform=''})});}
+})();
+</script>
+<script id="visual-v5-js">
+(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* marquee under hero (localized) */
+try{
+ var hero=document.querySelector('.hero');
+ if(hero&&!document.querySelector('.marquee')){
+  var lang=(document.documentElement.lang||'en').slice(0,2);
+  var chips={en:['Students','Weekly reports','Shopify lists','CRM exports','Thesis data','Price lists','Survey answers','No uploads'],
+   lv:['Studenti','Ned\u0113\u013cas atskaites','Veikalu saraksti','CRM eksports','Diplomdarba dati','Cenu saraksti','Aptauju atbildes','Bez aug\u0161upiel\u0101des'],
+   ru:['\u0421\u0442\u0443\u0434\u0435\u043d\u0442\u044b','\u0415\u0436\u0435\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u044b\u0435 \u043e\u0442\u0447\u0451\u0442\u044b','\u0421\u043f\u0438\u0441\u043a\u0438 \u0442\u043e\u0432\u0430\u0440\u043e\u0432','CRM-\u044d\u043a\u0441\u043f\u043e\u0440\u0442','\u0414\u0430\u043d\u043d\u044b\u0435 \u0434\u043b\u044f \u0434\u0438\u043f\u043b\u043e\u043c\u0430','\u041f\u0440\u0430\u0439\u0441\u044b','\u041e\u0442\u0432\u0435\u0442\u044b \u043e\u043f\u0440\u043e\u0441\u043e\u0432','\u0411\u0435\u0437 \u0437\u0430\u0433\u0440\u0443\u0437\u043e\u043a']}[lang]||[];
+  if(chips.length){
+   var m=document.createElement('div');m.className='marquee';m.setAttribute('aria-hidden','true');
+   var t=document.createElement('div');t.className='marquee-track';
+   chips.concat(chips).forEach(function(c){var s=document.createElement('span');s.textContent=c;t.appendChild(s);});
+   m.appendChild(t);hero.parentNode.insertBefore(m,hero.nextSibling);
+  }
+ }
+}catch(e){}
+/* privacy shield */
+try{
+ var ph=document.querySelector('#privacy h2');
+ if(ph&&!ph.querySelector('.mv-shield')){
+  ph.insertAdjacentHTML('afterbegin','<svg class="mv-shield" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.6V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.6L12 3Z"/><path class="tick" d="M8.8 12.2l2.2 2.2 4.2-4.6"/></svg>');
+ }
+}catch(e){}
+if(rm||!('IntersectionObserver' in window))return;
+var heads=[].slice.call(document.querySelectorAll('section h2, section h1, .wrap>h1, .wrap>h2'));
+var cards=[].slice.call(document.querySelectorAll('.card,.plan,.review-card'));
+heads.forEach(function(el){el.classList.add('mv-h');});
+cards.forEach(function(el,i){
+ el.classList.add('mv-c');
+ var sibs=el.parentNode?el.parentNode.querySelectorAll(':scope>.card,:scope>.plan'):[] ;
+ var idx=[].indexOf.call(sibs,el); if(idx<0)idx=i%3;
+ el.style.transitionDelay=Math.min(idx,5)*0.09+'s';
+});
+var io=new IntersectionObserver(function(es){
+ es.forEach(function(e){
+  if(!e.isIntersecting)return;
+  io.unobserve(e.target);
+  e.target.classList.add('mv-in');
+  var sh=e.target.querySelector?e.target.querySelector('.mv-shield'):null;
+  if(sh)sh.classList.add('go');
+  if(e.target.classList.contains('mv-shield'))e.target.classList.add('go');
+  setTimeout(function(){
+   e.target.classList.remove('mv-h','mv-c','mv-in');
+   e.target.style.transitionDelay='';
+  },1100);
+ });
+},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+heads.concat(cards).forEach(function(el){io.observe(el);});
+var shield=document.querySelector('.mv-shield');
+if(shield)io.observe(shield);
 })();
 </script>
 </body></html>
