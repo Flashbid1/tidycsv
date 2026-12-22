@@ -667,6 +667,27 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 @media(max-width:700px){#faq,.faq-compact .card{grid-template-columns:1fr;gap:6px}#faq>details,.faq-compact details.acc{padding:0 12px!important}#faq>details>summary,.faq-compact details.acc>summary{padding:9px 0;font-size:15px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){#faq>details>summary::after{transition:none}}
 </style>
+<style id="faq-carousel-v1">
+#faq{display:block}
+#faq>h2{margin:0 0 10px}
+.faq-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;padding:2px 2px 10px;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.faq-track::-webkit-scrollbar{display:none}
+.faq-track>details{flex:0 0 min(340px,84%);scroll-snap-align:start;margin:0!important;padding:0 16px!important;border-radius:14px!important;align-self:flex-start;box-sizing:border-box}
+.faq-track>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-weight:700;font-size:16px;line-height:1.25;min-height:48px;box-sizing:border-box}
+.faq-track>details>summary::-webkit-details-marker{display:none}
+.faq-track>details>summary::after{content:"+";flex:0 0 auto;color:#C2410C;font-weight:800;font-size:19px;line-height:1;transition:transform .2s ease}
+.faq-track>details[open]>summary::after{transform:rotate(45deg)}
+.faq-track>details>p{margin:0 0 14px;font-size:14.5px;line-height:1.45}
+.faq-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
+.faq-arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#E2E8F0);background:#fff;color:#1E293B;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.faq-arrow:active{transform:scale(.94)}
+.faq-dots{display:flex;gap:6px;align-items:center}
+.faq-dot{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:#CBD5E1;cursor:pointer;transition:all .25s ease}
+.faq-dot.on{width:20px;background:#C2410C}
+@media(min-width:760px){.faq-track>details{flex-basis:calc(50% - 5px)}}
+@media(max-width:700px){.faq-track{gap:8px}.faq-track>details{flex-basis:84%;padding:0 14px!important}.faq-track>details>summary{padding:10px 0;font-size:15.5px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.faq-track{scroll-behavior:auto}.faq-track>details>summary::after,.faq-dot{transition:none}}
+</style>
 </head>
 <body>
 <div class="livebar" role="status" aria-label="TIEŠRAIDE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Londona <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Ņujorka <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokija <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Londona <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Ņujorka <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokija <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span></div></div></div>
@@ -1011,8 +1032,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </section>
 
 <section id="faq">
-<h2>Jautājumi</h2>
-<details><summary>Failu tipi?</summary><p>CSV un vienkārša teksta tabulas. Komata, semikola un tabulatora atdalītāji tiek noteikti automātiski, ieskaitot Eiropas Excel eksportus ar semikoliem.</p></details>
+<h2>Jautājumi</h2><div class="faq-track"><details><summary>Failu tipi?</summary><p>CSV un vienkārša teksta tabulas. Komata, semikola un tabulatora atdalītāji tiek noteikti automātiski, ieskaitot Eiropas Excel eksportus ar semikoliem.</p></details>
 <details><summary>Dati tiek augšupielādēti?</summary><p>Nē. Tīrīšana notiek 100% tavā pārlūkā. Tu pat vari atslēgt internetu pēc lapas ielādes, un tas joprojām darbojas.</p></details>
 <details><summary>Virs 1 000 rindām?</summary><p>Pirmās 1 000 rindas tiek notīrītas, un tu saņem skaidru piezīmi par ierobežojumu. Premium ierobežojumu noņem pilnībā.</p></details>
 <details><summary>Atbloķēt Premium?</summary><p>Lai lietotu Premium, vajadzīgs konts. Vispirms izveido to — pieslēdzies ar e-pastu, mēs atsūtām 6 ciparu kodu, bez paroles — tad pārej uz Premium. Tas ir piesaistīts kontam un atbloķējas jebkurā pārlūkā, kur pieslēdzies. Bezmaksas rīks darbojas bez konta.</p></details>
@@ -1020,8 +1040,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 <details><summary>Neskaidri datumi?</summary><p>Datumi kā 03/04/2026 tiek lasīti kā diena/mēnesis/gads, ja vien skaitļi to nepadara neiespējamu (piemēram, 04/13/2026 var būt tikai mēnesis/diena). Jau standarta datumi kā 2026-04-03 netiek aiztikti.</p></details>
 <details><summary>Excel faili?</summary><p>Vispirms saglabā to kā CSV (Fails → Saglabāt kā → CSV programmā Excel vai Google Sheets), notīri šeit, tad lejupielādē rezultātu kā CSV — vai kā īstu Excel failu ar Premium.</p></details>
 <details><summary>Faila izmēra limits?</summary><p>Bezmaksas notīra pirmās 1 000 rindas. Premium nav rindu ierobežojuma, lai gan ļoti lieli faili (virs apmēram 50 MB) ir par daudz tīrīšanai pārlūkā — tos vispirms sadali mazākās daļās.</p></details>
-<details><summary>Atcelt Premium?</summary><p>Atcel jebkurā laikā no maksājuma kvīts vai rakstot mums. Premium paliek aktīvs līdz jau apmaksātā perioda beigām, un bezmaksas rīks darbojas jebkurā gadījumā.</p></details>
-</section>
+<details><summary>Atcelt Premium?</summary><p>Atcel jebkurā laikā no maksājuma kvīts vai rakstot mums. Premium paliek aktīvs līdz jau apmaksātā perioda beigām, un bezmaksas rīks darbojas jebkurā gadījumā.</p></details></div><div class="faq-nav"><button type="button" class="faq-arrow faq-prev" aria-label="Previous question">&#8249;</button><div class="faq-dots"></div><button type="button" class="faq-arrow faq-next" aria-label="Next question">&#8250;</button></div></section>
 
 <section id="reviews">
 <h2>Atsauksmes</h2>
@@ -2253,5 +2272,5 @@ if(shield)io.observe(shield);
   }
 })();
 </script>
-</body>
+<script id="faq-carousel-js">(function(){var t=document.querySelector('.faq-track');if(!t)return;var cards=[].slice.call(t.children),dotsBox=document.querySelector('.faq-dots'),prev=document.querySelector('.faq-prev'),next=document.querySelector('.faq-next');cards.forEach(function(c,i){var d=document.createElement('button');d.type='button';d.className='faq-dot'+(i===0?' on':'');d.setAttribute('aria-label','Question '+(i+1));d.addEventListener('click',function(){go(i)});dotsBox.appendChild(d)});var dots=[].slice.call(dotsBox.children);function go(i){i=Math.max(0,Math.min(cards.length-1,i));t.scrollTo({left:cards[i].offsetLeft-t.offsetLeft-2,behavior:'smooth'})}function cur(){var x=t.scrollLeft,best=0,bd=1e9;cards.forEach(function(c,i){var d=Math.abs(c.offsetLeft-t.offsetLeft-2-x);if(d<bd){bd=d;best=i}});return best}var tick=false;t.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;var i=cur();dots.forEach(function(d,j){d.classList.toggle('on',j===i)})})},{passive:true});prev.addEventListener('click',function(){go(cur()-1)});next.addEventListener('click',function(){go(cur()+1)})})();</script></body>
 </html>
