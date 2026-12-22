@@ -967,6 +967,7 @@ if(typeof document!=="undefined"){
       .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
   }
   function saveHistory(entry){
+    fetch(WORKER+"/stats/clean",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:entry.rowsIn||0})}).catch(function(){});
     if(!storeGet("cs_session"))return;
     fetch(WORKER+"/account/history",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+storeGet("cs_session")},body:JSON.stringify(entry)})
       .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});

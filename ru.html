@@ -637,8 +637,19 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 }
 </style>
 <meta name="csvsweep-motion" content="v5-20261222">
+
+<style>
+.livebar{background:#1E293B;color:#E2E8F0;font-size:13px;font-weight:600}
+.livebar-in{max-width:1120px;margin:0 auto;padding:7px 20px;display:flex;gap:8px 18px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.livebar .dot{width:8px;height:8px;border-radius:50%;background:#FF6B4A;display:inline-block;margin-right:6px;animation:livepulse 1.6s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
+.livebar b{color:#fff;font-variant-numeric:tabular-nums}
+.livebar .sep{opacity:.35}
+@media(prefers-reduced-motion:reduce){.livebar .dot{animation:none}}
+</style>
 </head>
 <body>
+<div class="livebar" role="status" aria-label="ВЖИВУЮ"><div class="livebar-in" id="liveBar"><span><span class="dot"></span>ВЖИВУЮ</span><span id="liveStats">Мы здесь недавно — станьте одним из первых, кто очистит файл</span></div></div>
 <div class="wrap">
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
@@ -1618,6 +1629,8 @@ function syncSettings(){
     body:JSON.stringify({settings:{presets:loadPresets()}})}).catch(function(){});
 }
 function saveHistory(entry){
+  fetch(WORKER_URL.replace(/\/$/,"")+"/stats/clean",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:entry.rowsIn||0})})
+    .then(function(){if(window.__refreshLiveStats)window.__refreshLiveStats();}).catch(function(){});
   if(!storeGet("cs_session"))return;
   authFetch("/account/history",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify(entry)})
@@ -2140,6 +2153,48 @@ var io=new IntersectionObserver(function(es){
 heads.concat(cards).forEach(function(el){io.observe(el);});
 var shield=document.querySelector('.mv-shield');
 if(shield)io.observe(shield);
+})();
+</script>
+
+<script>
+(function(){
+  var L={accounts:'аккаунтов',premium:'участников Premium',sessions:'файлов очищено',rows:'строк очищено',reviews:'отзывов',fresh:'Мы здесь недавно — станьте одним из первых, кто очистит файл'};
+  var prev=null,timer=null;
+  function fmt(n){return Number(n||0).toLocaleString("ru");}
+  function item(v,label){return "<span><b data-v=\""+v+"\">"+fmt(v)+"</b> "+label+"</span>";}
+  function render(d){
+    var el=document.getElementById("liveStats"); if(!el)return;
+    var low=(Number(d.sessions)||0)<10&&(Number(d.accounts)||0)<10;
+    var parts=[];
+    if(low)parts.push("<span>"+L.fresh+"</span>");
+    if(d.accounts)parts.push(item(d.accounts,L.accounts));
+    if(d.premium)parts.push(item(d.premium,L.premium));
+    if(d.sessions)parts.push(item(d.sessions,L.sessions));
+    if(d.rowsCleaned)parts.push(item(d.rowsCleaned,L.rows));
+    if(d.reviews)parts.push(item(d.reviews,L.reviews));
+    if(!parts.length)parts.push("<span>"+L.fresh+"</span>");
+    el.innerHTML=parts.join("<span class=\"sep\">·</span>");
+    /* animate counts from previous values */
+    if(prev&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      var bs=el.querySelectorAll("b[data-v]"),start=performance.now();
+      bs.forEach(function(b){
+        var to=Number(b.getAttribute("data-v"))||0,from=prev[b.nextSibling?b.parentNode.textContent.replace(/[\d.,\s]/g,""):""]||0;
+        /* simpler: count up from 90% if increased, else static */
+        from=(to>0)?Math.floor(to*0.9):0;
+        function step(now){var k=Math.min(1,(now-start)/700);b.textContent=fmt(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(step);}
+        requestAnimationFrame(step);
+      });
+    }
+    prev=d;
+  }
+  function load(){
+    fetch("https://csvsweep-license.reinis-kuzmanis.workers.dev/stats")
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){if(d)render(d);}).catch(function(){});
+  }
+  load();
+  timer=setInterval(function(){if(!document.hidden)load();},60000);
+  window.__refreshLiveStats=load;
 })();
 </script>
 </body>

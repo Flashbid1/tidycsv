@@ -25,6 +25,11 @@
 //        in KV (binding DATA); approve by renaming the KV key prefix from
 //        review:pending: to review:approved: in the dashboard.
 //   GET  /reviews -> { "reviews": [...] } approved only, newest first.
+//   GET  /stats -> public live counters {accounts, premium, sessions,
+//        rowsCleaned, reviews} from KV (stats:counters + approved
+//        review count). Counters increment on first sign-in (signup),
+//        first Premium grant, and each clean via POST /stats/clean.
+//   POST /stats/clean { "rows" } -> counts one cleaning session.
 //   POST /subscribe { "email" } -> stored in KV as subscriber:<email>;
 //        new subscribers also get a welcome email via Resend when
 //        RESEND_API_KEY is set (skipped gracefully when it is not).
@@ -222,10 +227,12 @@ async function handleSuccess(request, env, url) {
     if (sub2 && sub2.status) subStatus = sub2.status;
   }
   if (email && validEmail(email) && env.DATA) {
+    const wasPremium = (await premiumFor(env, email)).premium;
     await env.DATA.put("premium:" + email, JSON.stringify({
       premium: true, plan, status: subStatus,
       subscription: session.subscription || null, ts: Date.now(),
     }));
+    if (!wasPremium) await bumpStats(env, { premium: 1 });
   }
 
   const wantsHtml = (request.headers.get("Accept") || "").includes("text/html");
@@ -506,7 +513,9 @@ async function handleAuthVerify(request,env){
   await env.DATA.put("session:"+(await sha256Hex(token)),JSON.stringify({
     email, exp:Date.now()+90*24*3600*1000,
   }),{expirationTtl:90*24*3600});
+  const isNewAccount=!(await env.DATA.get("account:"+email));
   const acc=await getAccount(env,email); await saveAccount(env,acc);
+  if(isNewAccount) await bumpStats(env,{accounts:1});
   const info=await accountInfo(env,email);
   return json(request,{ok:true,token,...info});
 }
@@ -592,6 +601,51 @@ async function handleAccountSettings(request,env){
 }
 
 
+// ---- Public live stats for the site banner ----
+// One KV record stats:counters {accounts,premium,sessions,rowsCleaned}.
+// KV is eventually consistent and read-modify-write can lose a count
+// under simultaneous writes; fine for a public ticker, never used for
+// billing or access decisions. Reviews are counted live from approved
+// review keys so approvals show up without a counter to maintain.
+async function getCounters(env){
+  const zero={accounts:0,premium:0,sessions:0,rowsCleaned:0};
+  if(!env.DATA) return zero;
+  try{
+    const rec=JSON.parse((await env.DATA.get("stats:counters"))||"null");
+    if(rec&&typeof rec==="object")
+      for(const k of Object.keys(zero)) zero[k]=Math.max(0,Math.floor(Number(rec[k])||0));
+  }catch{}
+  return zero;
+}
+async function bumpStats(env,delta){
+  if(!env.DATA) return null;
+  const c=await getCounters(env);
+  for(const [k,v] of Object.entries(delta||{}))
+    if(k in c) c[k]+=Math.max(0,Math.floor(Number(v)||0));
+  await env.DATA.put("stats:counters",JSON.stringify(c));
+  return c;
+}
+async function statsPayload(env){
+  const c=await getCounters(env);
+  let reviews=0;
+  if(env.DATA){
+    try{ reviews=(await env.DATA.list({prefix:"review:approved:",limit:1000})).keys.length; }catch{}
+  }
+  return {...c,reviews,ts:Date.now()};
+}
+async function handleStats(request,env){
+  return json(request,await statsPayload(env));
+}
+async function handleStatsClean(request,env){
+  const body=await readJson(request);
+  if(!body) return json(request,{error:"Invalid request"},400);
+  if(env.DATA && (await rateLimited(env,request,"stats-clean",30)))
+    return json(request,{error:"Too many cleans counted — try again later"},429);
+  const rows=Math.min(1000000,Math.max(0,Math.floor(Number(body.rows)||0)));
+  await bumpStats(env,{sessions:1,rowsCleaned:rows});
+  return json(request,await statsPayload(env),201);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -619,6 +673,8 @@ export default {
       if (url.pathname === "/account/settings" && ["GET","POST"].includes(request.method)) return handleAccountSettings(request, env);
       return json(request, { error: "Method not allowed" }, 405);
     }
+    if (url.pathname === "/stats" && request.method === "GET") return handleStats(request, env);
+    if (url.pathname === "/stats/clean" && request.method === "POST") return handleStatsClean(request, env);
     if (!env.LICENSE_SECRET) {
       return json(request, { error: "Worker secrets are not configured" }, 500);
     }
@@ -644,4 +700,4 @@ export default {
 };
 
 // Exported for tests.
-export { issueKey, keyIsValid, verifyKey, sendWelcomeEmail, MAX_DEVICES, handleAuthRequest, handleAuthVerify, handleAuthMe, premiumFor, handleAccountHistory, handleAccountSettings, getAccount };
+export { issueKey, keyIsValid, verifyKey, sendWelcomeEmail, MAX_DEVICES, handleAuthRequest, handleAuthVerify, handleAuthMe, premiumFor, handleAccountHistory, handleAccountSettings, getAccount, getCounters, bumpStats, handleStats, handleStatsClean };
