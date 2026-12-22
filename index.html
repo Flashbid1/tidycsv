@@ -285,7 +285,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
  "mainEntity": [
   {
    "@type": "Question",
-   "name": "What file types work?",
+   "name": "File types?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons."
@@ -293,7 +293,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
   },
   {
    "@type": "Question",
-   "name": "Is my data uploaded anywhere?",
+   "name": "Data uploaded?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works."
@@ -301,7 +301,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
   },
   {
    "@type": "Question",
-   "name": "What happens with files over 1,000 rows on the free plan?",
+   "name": "Over 1,000 rows?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely."
@@ -309,7 +309,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
   },
   {
    "@type": "Question",
-   "name": "How do I unlock Premium after paying?",
+   "name": "Unlock Premium?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account."
@@ -317,7 +317,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
   },
   {
    "@type": "Question",
-   "name": "Can it merge several files?",
+   "name": "Merge files?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too."
@@ -325,7 +325,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
   },
   {
    "@type": "Question",
-   "name": "What if a date could be read two ways?",
+   "name": "Ambiguous dates?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone."
@@ -992,15 +992,15 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 
 <section id="faq">
 <h2>Questions</h2>
-<details><summary>What file types work?</summary><p>CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons.</p></details>
-<details><summary>Is my data uploaded anywhere?</summary><p>No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works.</p></details>
-<details><summary>What happens with files over 1,000 rows on the free plan?</summary><p>The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely.</p></details>
-<details><summary>How do I unlock Premium after paying?</summary><p>You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account.</p></details>
-<details><summary>Can it merge several files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
-<details><summary>What if a date could be read two ways?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
-<details><summary>Can I open an Excel file directly?</summary><p>Save it as CSV first (File → Save As → CSV in Excel or Google Sheets), clean it here, then download the result as CSV — or as a real Excel file with Premium.</p></details>
-<details><summary>How big a file can I clean?</summary><p>Free cleans the first 1,000 rows. Premium has no row limit, though very large files (over about 50 MB) are too much for cleaning in a browser — split those into smaller parts first.</p></details>
-<details><summary>How do I cancel Premium?</summary><p>Cancel any time from your payment receipt or by emailing us. Premium stays active until the end of the period you already paid for, and the free tool keeps working either way.</p></details>
+<details><summary>File types?</summary><p>CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons.</p></details>
+<details><summary>Data uploaded?</summary><p>No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works.</p></details>
+<details><summary>Over 1,000 rows?</summary><p>The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely.</p></details>
+<details><summary>Unlock Premium?</summary><p>You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account.</p></details>
+<details><summary>Merge files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
+<details><summary>Ambiguous dates?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
+<details><summary>Excel files?</summary><p>Save it as CSV first (File → Save As → CSV in Excel or Google Sheets), clean it here, then download the result as CSV — or as a real Excel file with Premium.</p></details>
+<details><summary>File size limit?</summary><p>Free cleans the first 1,000 rows. Premium has no row limit, though very large files (over about 50 MB) are too much for cleaning in a browser — split those into smaller parts first.</p></details>
+<details><summary>Cancel Premium?</summary><p>Cancel any time from your payment receipt or by emailing us. Premium stays active until the end of the period you already paid for, and the free tool keeps working either way.</p></details>
 </section>
 
 <section id="reviews">
@@ -2195,6 +2195,36 @@ if(shield)io.observe(shield);
   load();
   timer=setInterval(function(){if(!document.hidden)load();},60000);
   window.__refreshLiveStats=load;
+})();
+</script>
+
+<style id="sticky-signup-css">
+#stickySignup{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,0);z-index:90;display:flex;align-items:center;gap:4px;background:#1E293B;color:#fff;border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 12px 32px rgba(15,23,42,.28);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;max-width:calc(100vw - 24px)}
+#stickySignup.merged{transform:translate(-50%,90px) scale(.85);opacity:0;pointer-events:none}
+#stickySignup a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:8px 4px}
+#stickySignup .ss-dot{width:8px;height:8px;border-radius:50%;background:#FF6B4A;flex:none;animation:ssPulse 1.8s ease-in-out infinite}
+@keyframes ssPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.65}}
+#stickySignup button{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex:none}
+@media (prefers-reduced-motion:reduce){#stickySignup{transition:none}#stickySignup .ss-dot{animation:none}}
+</style>
+<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#updates">Sign me up</a><button type="button" id="stickySignupClose" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+  var bar=document.getElementById("stickySignup"),sec=document.getElementById("updates");
+  if(!bar||!sec){if(bar)bar.remove();return;}
+  try{if(sessionStorage.getItem("ssDismissed")){bar.remove();return;}}catch(e){}
+  document.getElementById("stickySignupClose").addEventListener("click",function(){
+    bar.classList.add("merged");try{sessionStorage.setItem("ssDismissed","1");}catch(e){}
+    setTimeout(function(){bar.remove();},500);
+  });
+  bar.querySelector("a").addEventListener("click",function(e){
+    e.preventDefault();sec.scrollIntoView({behavior:"smooth",block:"center"});
+    var inp=document.getElementById("emailInput");
+    setTimeout(function(){if(inp)inp.focus({preventScroll:true});},650);
+  });
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(en){bar.classList.toggle("merged",en[0].isIntersecting);},{threshold:0.12}).observe(sec);
+  }
 })();
 </script>
 </body>
