@@ -563,7 +563,7 @@ var LIKERT = {};
   ["pilniba piekritu",5],["piekritu",4],["drizak piekritu",4],
   ["ne piekritu, ne nepiekritu",3],["ne piekritu ne nepiekritu",3],
   ["neitrali",3],["neitrals",3],["drizak nepiekritu",2],
-  ["nepiekritu",2],["pilniba nepiekritu",1]
+  ["nepiekritu",2],["pilniba nepiekritu",1],["полностью согласен",5],["полностью согласна",5],["согласен",4],["согласна",4],["скорее согласен",4],["скорее согласна",4],["нейтрально",3],["скорее не согласен",2],["скорее не согласна",2],["не согласен",2],["не согласна",2],["полностью не согласен",1],["полностью не согласна",1]
 ].forEach(function(p){ LIKERT[p[0]] = p[1]; });
 
 function likertValue(v){
@@ -572,7 +572,7 @@ function likertValue(v){
 }
 function isTimestampHeader(h){
   var k = normKey(h);
-  return k==="timestamp" || k==="laikspiedols" || k==="submitted at" || k==="iesniegts";
+  return k==="timestamp" || k==="laikspiedols" || k==="submitted at" || k==="iesniegts" || k==="отметка времени" || k==="время отправки";
 }
 function detectDelimiter(firstLine){
   var counts = {",":0,";":0,"\t":0}, inQ=false;
@@ -586,7 +586,7 @@ function detectDelimiter(firstLine){
   return best;
 }
 function parseCSV(text){
-  text = String(text||"").replace(/^\uFEFF/,"");
+  text = String(text||"").replace(/^\uFEFF/,"").replace(/^(\r\n|\r|\n)+/,"");
   if(!text.trim()) return [];
   var firstLine = text.split(/\r\n|\r|\n/)[0];
   var delim = detectDelimiter(firstLine);
@@ -617,7 +617,8 @@ function cleanSurvey(rows, limit){
     var t=String(h==null?"":h).trim();
     return t || ("Jautājums "+(i+1));
   });
-  var width = headers.length;
+  var width = Math.max.apply(null, rows.map(function(r){return r.length;}));
+  while(headers.length<width) headers.push("Question "+(headers.length+1));
   var data = rows.slice(1).map(function(r){
     var out=[];
     for(var i=0;i<width;i++) out.push(String(r[i]==null?"":r[i]).trim());
@@ -697,8 +698,9 @@ function cleanSurvey(rows, limit){
 }
 function csvEscape(v){
   var s=String(v==null?"":v);
-  if(/^[=+\-@\t\r|%]/.test(s) && !/^-\d/.test(s)) s="'"+s;
-  if(/[",\n\r;]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  var probe=s.replace(/^[\s\u0000-\u001f\ufeff]+/,"");
+  if(/^[=+@|%]/.test(probe)||(/^-/.test(probe)&&!/^-\d+(\.\d+)?$/.test(probe.trim())))s="'"+s;
+  if(/[",\n\r;]/.test(s)||/^\s|\s$/.test(s))s='"'+s.replace(/"/g,'""')+'"';
   return s;
 }
 function toCSV(headers, rows){
@@ -732,7 +734,7 @@ function methodologyText(res, lang){
   var lik = res.likertQuestions;
   if(lang==="lv"){
     return "Aptaujas dati tika eksportēti no Google Forms un apstrādāti pirms analīzes. "+
-      "Kopā tika saņemtas "+res.totalIn+" atbildes; pēc "+res.duplicates+
+      "Kopā tika saņemtas "+res.totalIn+" atbildes"+(res.truncated?" (bezmaksas plānā apstrādātas pirmās "+res.limit+")":"")+"; pēc "+res.duplicates+
       " dublētu atbilžu (identiskas atbildes uz visiem jautājumiem) izslēgšanas analīzē izmantotas "+
       res.kept+" atbildes. "+
       (lik ? "Likerta skalas jautājumi ("+lik+") tika pārkodēti skaitliskā skalā no 1 (pilnībā nepiekrītu) līdz 5 (pilnībā piekrītu). " : "")+
@@ -740,7 +742,7 @@ function methodologyText(res, lang){
       "Apstrāde veikta lokāli pārlūkprogrammā; respondentu dati netika augšupielādēti trešajām pusēm.";
   }
   return "Survey data were exported from Google Forms and cleaned before analysis. "+
-    "In total, "+res.totalIn+" responses were received; after removing "+res.duplicates+
+    "In total, "+res.totalIn+" responses were received"+(res.truncated?" (free plan: first "+res.limit+" processed)":"")+"; after removing "+res.duplicates+
     " duplicate responses (identical answers to all questions), "+res.kept+
     " responses were retained for analysis. "+
     (lik ? "Likert-scale items ("+lik+") were recoded to numeric values from 1 (strongly disagree) to 5 (strongly agree). " : "")+
@@ -877,7 +879,7 @@ if(typeof document!=="undefined"){
     if(!f) return;
     if(f.size>50*1024*1024){notice("errorNotice","Fails ir lielāks par 50 MB — aptaujas eksportam par lielu.");return;}
     var reader=new FileReader();
-    reader.onload=function(){
+    reader.onload=function(){var pz=document.getElementById("paste");if(pz)pz.value="";var pz2=document.getElementById("pasteBox");if(pz2)pz2.value="";
       fileText=String(reader.result||"");
       currentFileName=f.name;drop.querySelector("b").textContent=f.name;
       run(fileText);

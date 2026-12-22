@@ -68,6 +68,9 @@ function json(request, body, status = 200) {
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
+      "Vary": "Origin",
       ...corsHeaders(request),
     },
   });
@@ -127,8 +130,7 @@ async function verifyKey(env, rawKey, rawDeviceId) {
   const key = normalizeKey(rawKey);
   if (!(await keyIsValid(env, key)))
     return { valid: false, reason: "invalid", devices: 0, maxDevices: MAX_DEVICES };
-  // Without KV we can only check the signature (production has DATA).
-  if (!env.DATA) return { valid: true, devices: 0, maxDevices: MAX_DEVICES };
+  if (!env.DATA) return { valid: false, reason: "unavailable", devices: 0, maxDevices: MAX_DEVICES };
   if (await env.DATA.get("revoked:" + key))
     return { valid: false, reason: "revoked", devices: 0, maxDevices: MAX_DEVICES };
 
@@ -194,42 +196,40 @@ async function handleSuccess(request, env, url) {
   if (!session) return json(request, { error: "Session not found" }, 404);
   // "complete" alone is not enough: async payment methods can complete a
   // session before the money actually arrives.
-  const paid = ["paid", "no_payment_required"].includes(session.payment_status);
+  const paid = session.payment_status === "paid" && Number(session.amount_total||0) > 0;
   if (!paid) return json(request, { error: "Payment not completed" }, 402);
   // Only CsvSweep Premium prices earn a key, not any checkout on the account.
   const PREMIUM_PRICES = [
     "price_1UpE3OLZhAGDc2o8AEuuaFl2", // monthly
     "price_1UpE3SLZhAGDc2o8Yg6SaFEo", // yearly
   ];
+  if (session.livemode !== true || session.mode !== "subscription" || !session.subscription) {
+    return json(request, { error: "This purchase does not include Premium" }, 402);
+  }
   const items = (session.line_items && session.line_items.data) || [];
-  if (!items.some((i) => i.price && PREMIUM_PRICES.includes(i.price.id))) {
+  if (!items.some((i) => i.price && PREMIUM_PRICES.includes(i.price.id) && Number(i.quantity||1)===1)) {
     return json(request, { error: "This purchase does not include Premium" }, 402);
   }
 
   // Prefer the subscription id; fall back to customer / session id.
-  let subject = session.subscription || session.customer || session.id;
-  if (session.subscription) {
-    const sub = await stripeGet(env, "subscriptions/" + encodeURIComponent(session.subscription));
-    if (!sub || !["active", "trialing"].includes(sub.status)) {
-      return json(request, { error: "Subscription is not active" }, 402);
-    }
-    subject = session.subscription;
+  const sub = await stripeGet(env, "subscriptions/" + encodeURIComponent(session.subscription));
+  if (!sub || !["active", "trialing"].includes(sub.status)) {
+    return json(request, { error: "Subscription is not active" }, 402);
   }
-  const key = await issueKey(env, subject); // legacy, kept for old clients
   const email = normalizeEmail(
     (session.customer_details && session.customer_details.email) ||
     session.customer_email || "");
   const priceId = (items.find((i)=>i.price && PREMIUM_PRICES.includes(i.price.id))||{}).price.id;
   const plan = priceId === PREMIUM_PRICES[1] ? "yearly" : "monthly";
-  let subStatus = "active";
-  if (session.subscription) {
-    const sub2 = await stripeGet(env, "subscriptions/" + encodeURIComponent(session.subscription));
-    if (sub2 && sub2.status) subStatus = sub2.status;
-  }
+  const subStatus = sub.status;
+  const periodEnd = Number(sub.current_period_end||0) * 1000;
   if (email && validEmail(email) && env.DATA) {
     const wasPremium = (await premiumFor(env, email)).premium;
-    await env.DATA.put("premium:" + email, JSON.stringify({
-      premium: true, plan, status: subStatus,
+    let existing=null; try{existing=JSON.parse((await env.DATA.get("premium:"+email))||"null");}catch{}
+    const keepYearly = existing && existing.plan==="yearly" && plan==="monthly" &&
+      Number(existing.periodEnd||0) > Date.now();
+    if (!keepYearly) await env.DATA.put("premium:" + email, JSON.stringify({
+      premium: true, plan, status: subStatus, periodEnd,
       subscription: session.subscription || null, ts: Date.now(),
     }));
     if (!wasPremium) await bumpStats(env, { premium: 1 });
@@ -258,13 +258,13 @@ and Premium unlocks. It works on any browser where you sign in.</p>
       },
     });
   }
-  return json(request, { ok: true, premium: true, email, plan, key });
+  return json(request, { ok: true, premium: true, plan });
 }
 
 // ---- Reviews + email capture (Workers KV binding: DATA) ----
 
 const clean = (v, max) =>
-  String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+  String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, " ").trim().slice(0, max);
 
 function isHoneypot(body) {
   return ["hp", "website", "company", "_gotcha"].some(
@@ -282,6 +282,14 @@ async function rateLimited(env, request, route, limit) {
   return false;
 }
 
+async function rateLimitedKey(env, route, id, limit) {
+  const bucket = Math.floor(Date.now() / 3600000);
+  const key = `rl:${route}:${await sha256Hex(id)}:${bucket}`;
+  const count = parseInt((await env.DATA.get(key)) || "0", 10);
+  if (count >= limit) return true;
+  await env.DATA.put(key, String(count + 1), { expirationTtl: 3600 });
+  return false;
+}
 async function readJson(request) {
   // Measure the real body: Content-Length can be absent or lying.
   let text;
@@ -314,7 +322,7 @@ async function handlePostReview(request, env) {
 }
 
 async function handleGetReviews(request, env) {
-  const list = await env.DATA.list({ prefix: "review:approved:", limit: 100 });
+  const list = await env.DATA.list({ prefix: "review:approved:", limit: 1000 });
   const reviews = [];
   for (const k of list.keys) {
     try {
@@ -328,7 +336,7 @@ async function handleGetReviews(request, env) {
     } catch { /* skip malformed */ }
   }
   reviews.sort((a, b) => b.ts - a.ts);
-  return json(request, { reviews });
+  return json(request, { reviews: reviews.slice(0,100) });
 }
 
 const WELCOME_TEXT = `Hi there,
@@ -418,7 +426,7 @@ async function handleSubscribe(request, env, ctx) {
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(sending);
     else await sending;
   }
-  return json(request, { ok: true }, existing ? 200 : 201);
+  return json(request, { ok: true });
 }
 
 
@@ -440,13 +448,31 @@ function randomToken(){
   return [...buf].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 async function codeHash(env,email,code){
-  return sha256Hex("auth:"+(env.LICENSE_SECRET||"csvsweep")+":"+email+":"+code);
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.LICENSE_SECRET||""),
+    {name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const sig=new Uint8Array(await crypto.subtle.sign("HMAC",key,
+    new TextEncoder().encode("auth:"+email+":"+code)));
+  return [...sig].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 async function premiumFor(env,email){
   try{
     const rec=JSON.parse((await env.DATA.get("premium:"+email))||"null");
-    if(rec && rec.premium && ["active","trialing",undefined].includes(rec.status))
+    if(!rec || !rec.premium) return {premium:false, plan:"free"};
+    if(["active","trialing"].includes(rec.status) &&
+       Number(rec.periodEnd||0) > Date.now())
       return {premium:true, plan:rec.plan||"premium"};
+    // Period ended or status stale: recheck Stripe (renewal/cancel/refund
+    // without a webhook). Fail closed if Stripe says not active.
+    if(rec.subscription && env.STRIPE_SECRET_KEY){
+      const sub=await stripeGet(env,"subscriptions/"+encodeURIComponent(rec.subscription));
+      if(sub){
+        const periodEnd=Number(sub.current_period_end||0)*1000;
+        const active=["active","trialing"].includes(sub.status) && periodEnd>Date.now();
+        await env.DATA.put("premium:"+email,JSON.stringify({...rec,
+          premium:active,status:sub.status,periodEnd,ts:Date.now()}));
+        if(active) return {premium:true, plan:rec.plan||"premium"};
+      }
+    }
   }catch{}
   return {premium:false, plan:"free"};
 }
@@ -473,7 +499,8 @@ async function handleAuthRequest(request,env,ctx){
   if(isHoneypot(body)) return json(request,{ok:true});
   const email=normalizeEmail(body.email);
   if(!validEmail(email)) return json(request,{error:"Please enter a valid email address"},400);
-  if(await rateLimited(env,request,"auth-request",5))
+  if(await rateLimited(env,request,"auth-request",5) ||
+     await rateLimitedKey(env,"auth-request-email",email,3))
     return json(request,{error:"Too many codes requested — try again later"},429);
   const code=randomDigits(6);
   await env.DATA.put("authcode:"+email,JSON.stringify({
@@ -490,7 +517,8 @@ async function handleAuthVerify(request,env){
   const code=clean(body.code,10);
   if(!validEmail(email)||!/^\d{6}$/.test(code))
     return json(request,{error:"Enter the 6-digit code from your email"},400);
-  if(await rateLimited(env,request,"auth-verify",20))
+  if(await rateLimited(env,request,"auth-verify",20) ||
+     await rateLimitedKey(env,"auth-verify-email",email,10))
     return json(request,{error:"Too many attempts — try again later"},429);
   let rec=null;
   try{ rec=JSON.parse((await env.DATA.get("authcode:"+email))||"null"); }catch{}
@@ -511,8 +539,8 @@ async function handleAuthVerify(request,env){
   await env.DATA.delete("authcode:"+email);
   const token=randomToken();
   await env.DATA.put("session:"+(await sha256Hex(token)),JSON.stringify({
-    email, exp:Date.now()+90*24*3600*1000,
-  }),{expirationTtl:90*24*3600});
+    email, exp:Date.now()+30*24*3600*1000,
+  }),{expirationTtl:30*24*3600});
   const isNewAccount=!(await env.DATA.get("account:"+email));
   const acc=await getAccount(env,email); await saveAccount(env,acc);
   if(isNewAccount) await bumpStats(env,{accounts:1});
@@ -574,10 +602,10 @@ async function handleAccountHistory(request,env){
   if(request.method==="GET") return json(request,await accountInfo(env,email));
   const body=await readJson(request);
   if(!body) return json(request,{error:"Invalid request"},400);
-  const num=(v)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0&&n<=100000000?n:0;};
+  const num=(v)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0&&n<=1000000?n:0;};
   const entry={ts:Date.now(),file:clean(body.file,120)||"file.csv",
     rowsIn:num(body.rowsIn),rowsOut:num(body.rowsOut),
-    duplicatesRemoved:num(body.duplicatesRemoved)};
+    duplicatesRemoved:Math.min(num(body.rowsIn),num(body.duplicatesRemoved))};
   const acc=await getAccount(env,email);
   acc.history=[entry,...acc.history].slice(0,50);
   acc.totalSessions+=1;
@@ -595,7 +623,11 @@ async function handleAccountSettings(request,env){
     return json(request,{error:"Invalid settings"},400);
   if(JSON.stringify(body.settings).length>8000)
     return json(request,{error:"Settings too large"},400);
-  acc.settings=body.settings;
+  const sanitize=(v)=>{if(Array.isArray(v))return v.map(sanitize);
+    if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))
+      if(!["__proto__","constructor","prototype"].includes(k))o[k]=sanitize(v[k]);return o;}
+    return v;};
+  acc.settings=sanitize(body.settings);
   await saveAccount(env,acc);
   return json(request,{ok:true,settings:acc.settings});
 }
@@ -639,7 +671,7 @@ async function handleStats(request,env){
 async function handleStatsClean(request,env){
   const body=await readJson(request);
   if(!body) return json(request,{error:"Invalid request"},400);
-  if(env.DATA && (await rateLimited(env,request,"stats-clean",30)))
+  if(env.DATA && (await rateLimited(env,request,"stats-clean",10)))
     return json(request,{error:"Too many cleans counted — try again later"},429);
   const rows=Math.min(1000000,Math.max(0,Math.floor(Number(body.rows)||0)));
   await bumpStats(env,{sessions:1,rowsCleaned:rows});
@@ -650,7 +682,20 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders(request) });
+      return new Response(null, { headers: {...corsHeaders(request),"Vary":"Origin"} });
+    }
+    if (request.method === "POST") {
+      const origin = request.headers.get("Origin") || "";
+      if (origin && !ALLOWED_ORIGINS.includes(origin))
+        return json(request, { error: "Origin not allowed" }, 403);
+      const ct = request.headers.get("Content-Type") || "";
+      if (!ct.includes("application/json"))
+        return json(request, { error: "Content-Type must be application/json" }, 415);
+    }
+    if ((url.pathname.startsWith("/auth/") || url.pathname.startsWith("/account/") ||
+         url.pathname === "/success" || url.pathname === "/verify") &&
+        (!env.DATA || !env.LICENSE_SECRET)) {
+      return json(request, { error: "Service is not configured" }, 500);
     }
     if (url.pathname === "/reviews" || url.pathname === "/subscribe") {
       if (!env.DATA) return json(request, { error: "Storage is not configured" }, 500);
@@ -682,6 +727,8 @@ export default {
       return json(request, { error: "Payment verification is not configured yet" }, 500);
     }
     if (url.pathname === "/success" && request.method === "GET") {
+      if (await rateLimited(env, request, "success", 20))
+        return json(request, { error: "Too many attempts" }, 429);
       return handleSuccess(request, env, url);
     }
     if (url.pathname === "/verify" && request.method === "POST") {
