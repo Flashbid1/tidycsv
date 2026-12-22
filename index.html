@@ -337,6 +337,46 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
  ]
 }
 </script>
+
+<style id="remake-v2">
+:root{--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:radial-gradient(900px 480px at 85% -80px,rgba(255,107,74,.16),transparent 60%),radial-gradient(800px 500px at 5% 0,rgba(30,41,59,.10),transparent 55%),#F8FAFC!important;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px!important;margin:0 auto!important;padding:0 24px!important}
+header{position:sticky!important;top:14px;z-index:60;margin:14px 0 8px;padding:14px 20px!important;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:23px!important;letter-spacing:-.02em}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav a{margin:0!important;padding:9px 13px;border-radius:999px;transition:.2s}
+nav a:hover{background:#FFF1E8;color:var(--coral-dark)!important;transform:translateY(-1px)}
+.hero{padding:72px 0 40px!important;text-align:center}
+.hero h1{font-size:clamp(40px,6.2vw,68px)!important;line-height:1.04!important;letter-spacing:-.035em;max-width:920px;margin:0 auto 20px!important}
+.hero p{font-size:clamp(17px,2vw,21px)!important;max-width:720px!important}
+section{padding:44px 0!important}
+section>h2,h2{font-size:clamp(28px,3.6vw,40px)!important;letter-spacing:-.025em;text-align:center;margin-bottom:18px!important}
+.card{background:rgba(255,255,255,.94)!important;border:1px solid var(--line)!important;border-radius:26px!important;padding:34px!important;box-shadow:0 18px 44px rgba(15,23,42,.07)!important;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 54px rgba(15,23,42,.11)!important}
+.btn{border-radius:999px!important;padding:14px 28px!important;background:linear-gradient(135deg,#1E293B,#0F172A)!important;box-shadow:0 10px 24px rgba(15,23,42,.22);transition:transform .2s,box-shadow .2s!important}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(255,107,74,.28)}
+.btn.secondary{background:#EEF2F7!important;box-shadow:none;color:var(--deep)!important}
+.badge,.paymethod{border-radius:999px!important;padding:8px 15px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.drop{border:2.5px dashed #CBD5E1!important;border-radius:24px!important;padding:52px 24px!important;background:linear-gradient(180deg,#fff,#FFF7F3)!important}
+.drop.over{border-color:var(--coral)!important;background:#FFF1E8!important;transform:scale(1.01)}
+input,textarea,select{border-radius:14px!important}
+.opts label{border-radius:16px!important;padding:14px 16px!important;transition:.2s}
+.opts label:hover{border-color:#FFC9B3;background:#FFF7F3!important}
+.grid,.pricing,.toolgrid{gap:26px!important}
+.plan.featured{border:2.5px solid var(--coral)!important;position:relative}
+.price{font-size:48px!important;letter-spacing:-.03em}
+.acc,details{border-radius:18px!important}
+footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+.tablebox{border-radius:18px!important}
+.stat{border-radius:18px!important;background:#F8FAFC!important}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:760px){.wrap{padding:0 16px!important}header{top:8px;justify-content:center;text-align:center}.hero{padding:44px 0 24px!important}section{padding:30px 0!important}.card{padding:24px!important;border-radius:22px!important}nav a{padding:8px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
+</style>
+<script id="remake-v2-js">document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var els=document.querySelectorAll('section,.card');els.forEach(function(e){e.classList.add('reveal')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)});</script>
 </head>
 <body>
 <div class="wrap">
@@ -361,46 +401,6 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
     <div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
   </div>
 </div>
-
-<section class="demo" aria-labelledby="demoTitle">
-<div class="card demo-card">
-  <div class="demo-head">
-    <h2 id="demoTitle">Messy in, clean out</h2>
-    <p>Watch the duplicate and empty rows get swept away.</p>
-  </div>
-  <div class="demo-grid">
-    <div>
-      <p class="demo-label bad">Before</p>
-      <div class="demo-table"><table>
-        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
-        <tbody>
-          <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
-          <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
-          <tr><td>Janis Ozols</td><td>janis@example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
-          <tr class="emptyrow"><td colspan="4" style="color:var(--muted)">(empty row)</td></tr>
-          <tr><td>Marta Kalna</td><td>MARTA@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <div class="demo-arrow" aria-hidden="true">&#8594;</div>
-    <div>
-      <p class="demo-label good">After CsvSweep</p>
-      <div class="demo-table"><table>
-        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
-        <tbody>
-          <tr><td class="fixed">Anna Liepa</td><td class="fixed">anna@example.com</td><td class="fixed">2026-04-03</td><td>12.50</td></tr>
-          <tr><td>Janis Ozols</td><td>janis@example.com</td><td class="fixed">2026-04-05</td><td class="fixed">8.00</td></tr>
-          <tr><td>Marta Kalna</td><td class="fixed">marta@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-  </div>
-  <div class="demo-chips" aria-label="Changes in this example">
-    <span>1 duplicate removed</span><span>Spaces trimmed</span><span>Emails lowercased</span><span>Dates standardized</span><span>1 empty row dropped</span>
-  </div>
-  <div class="demo-cta"><a class="btn" href="#tool">Try it on your file</a></div>
-</div>
-</section>
 
 <section id="tool">
 <div class="card">
@@ -527,6 +527,46 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
       </div>
     </div>
   </div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="demoTitle">
+<div class="card demo-card">
+  <div class="demo-head">
+    <h2 id="demoTitle">Messy in, clean out</h2>
+    <p>Watch the duplicate and empty rows get swept away.</p>
+  </div>
+  <div class="demo-grid">
+    <div>
+      <p class="demo-label bad">Before</p>
+      <div class="demo-table"><table>
+        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
+        <tbody>
+          <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
+          <tr class="emptyrow"><td colspan="4" style="color:var(--muted)">(empty row)</td></tr>
+          <tr><td>Marta Kalna</td><td>MARTA@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="demo-arrow" aria-hidden="true">&#8594;</div>
+    <div>
+      <p class="demo-label good">After CsvSweep</p>
+      <div class="demo-table"><table>
+        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
+        <tbody>
+          <tr><td class="fixed">Anna Liepa</td><td class="fixed">anna@example.com</td><td class="fixed">2026-04-03</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@example.com</td><td class="fixed">2026-04-05</td><td class="fixed">8.00</td></tr>
+          <tr><td>Marta Kalna</td><td class="fixed">marta@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="demo-chips" aria-label="Changes in this example">
+    <span>1 duplicate removed</span><span>Spaces trimmed</span><span>Emails lowercased</span><span>Dates standardized</span><span>1 empty row dropped</span>
+  </div>
+  <div class="demo-cta"><a class="btn" href="#tool">Try it on your file</a></div>
 </div>
 </section>
 
