@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/lv">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev https://api.frankfurter.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1E293B">
 <meta name="twitter:card" content="summary">
@@ -639,17 +639,19 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 <meta name="csvsweep-motion" content="v5-20261222">
 
 <style>
-.livebar{background:#1E293B;color:#E2E8F0;font-size:13px;font-weight:600}
-.livebar-in{max-width:1120px;margin:0 auto;padding:7px 20px;display:flex;gap:8px 18px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.livebar{background:#1E293B;color:#E2E8F0;font-size:13px;font-weight:600;overflow:hidden}
+.livebar-track{display:flex;width:max-content;animation:livetick 45s linear infinite}
+.livebar:hover .livebar-track{animation-play-state:paused}
+@keyframes livetick{to{transform:translateX(-50%)}}
+.livebar-group{display:flex;gap:10px 22px;align-items:center;padding:7px 22px 7px 0;white-space:nowrap}
 .livebar .dot{width:8px;height:8px;border-radius:50%;background:#FF6B4A;display:inline-block;margin-right:6px;animation:livepulse 1.6s ease-in-out infinite}
-@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
 .livebar b{color:#fff;font-variant-numeric:tabular-nums}
 .livebar .sep{opacity:.35}
-@media(prefers-reduced-motion:reduce){.livebar .dot{animation:none}}
+@media(prefers-reduced-motion:reduce){.livebar .dot{animation:none}.livebar-track{animation:none;width:auto;flex-wrap:wrap}.livebar-group{flex-wrap:wrap;white-space:normal}.livebar-group[aria-hidden="true"]{display:none}}
 </style>
 </head>
 <body>
-<div class="livebar" role="status" aria-label="TIEŠRAIDE"><div class="livebar-in" id="liveBar"><span><span class="dot"></span>TIEŠRAIDE</span><span id="liveStats">Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu</span></div></div>
+<div class="livebar" role="status" aria-label="TIEŠRAIDE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Londona <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Ņujorka <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokija <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Londona <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Ņujorka <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokija <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span></div></div></div>
 <div class="wrap">
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
@@ -2158,14 +2160,32 @@ if(shield)io.observe(shield);
 
 <script>
 (function(){
-  var L={accounts:'konti',premium:'Premium dalībnieki',sessions:'iztīrīti faili',rows:'iztīrītas rindas',reviews:'atsauksmes',fresh:'Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu'};
-  var prev=null,timer=null;
-  function fmt(n){return Number(n||0).toLocaleString("lv");}
-  function item(v,label){return "<span><b data-v=\""+v+"\">"+fmt(v)+"</b> "+label+"</span>";}
+  var LOCALE="lv-LV", L={"accounts": "konti", "premium": "Premium dalībnieki", "sessions": "iztīrīti faili", "rows": "iztīrītas rindas", "reviews": "atsauksmes", "fresh": "Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu"};
+  var zones=[["lt-riga","Europe/Riga"],["lt-london","Europe/London"],["lt-ny","America/New_York"],["lt-tokyo","Asia/Tokyo"]];
+  var fmts=zones.map(function(z){try{return new Intl.DateTimeFormat(LOCALE,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:z[1]});}catch(e){return null;}});
+  var dateFmt=null; try{dateFmt=new Intl.DateTimeFormat(LOCALE,{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Riga"});}catch(e){}
+  function tick(){
+    if(document.hidden)return;
+    var now=new Date();
+    zones.forEach(function(z,i){ if(!fmts[i])return; var t=fmts[i].format(now);
+      document.querySelectorAll("."+z[0]).forEach(function(el){el.textContent=t;}); });
+    if(dateFmt){var d=dateFmt.format(now);
+      document.querySelectorAll(".liveDate").forEach(function(el){el.textContent=d;});}
+  }
+  tick(); setInterval(tick,1000);
+  function fx(){
+    fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD")
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){ var v=d&&d.rates&&d.rates.USD; if(!v)return;
+        document.querySelectorAll(".liveFxVal").forEach(function(el){el.textContent="€1 = $"+Number(v).toFixed(4);});
+        document.querySelectorAll(".liveFx").forEach(function(el){el.hidden=false;});
+      }).catch(function(){});
+  }
+  fx(); setInterval(function(){if(!document.hidden)fx();},3600000);
+  function fmt(n){return Number(n||0).toLocaleString(LOCALE);}
+  function item(v,label){return "<span><b>"+fmt(v)+"</b> "+label+"</span>";}
   function render(d){
-    var el=document.getElementById("liveStats"); if(!el)return;
-    var low=(Number(d.sessions)||0)<10&&(Number(d.accounts)||0)<10;
-    var parts=[];
+    var low=(Number(d.sessions)||0)<10&&(Number(d.accounts)||0)<10, parts=[];
     if(low)parts.push("<span>"+L.fresh+"</span>");
     if(d.accounts)parts.push(item(d.accounts,L.accounts));
     if(d.premium)parts.push(item(d.premium,L.premium));
@@ -2173,27 +2193,15 @@ if(shield)io.observe(shield);
     if(d.rowsCleaned)parts.push(item(d.rowsCleaned,L.rows));
     if(d.reviews)parts.push(item(d.reviews,L.reviews));
     if(!parts.length)parts.push("<span>"+L.fresh+"</span>");
-    el.innerHTML=parts.join("<span class=\"sep\">·</span>");
-    /* animate counts from previous values */
-    if(prev&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      var bs=el.querySelectorAll("b[data-v]"),start=performance.now();
-      bs.forEach(function(b){
-        var to=Number(b.getAttribute("data-v"))||0,from=prev[b.nextSibling?b.parentNode.textContent.replace(/[\d.,\s]/g,""):""]||0;
-        /* simpler: count up from 90% if increased, else static */
-        from=(to>0)?Math.floor(to*0.9):0;
-        function step(now){var k=Math.min(1,(now-start)/700);b.textContent=fmt(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(step);}
-        requestAnimationFrame(step);
-      });
-    }
-    prev=d;
+    var html=parts.join("<span class=\"sep\"> · </span>");
+    document.querySelectorAll(".liveStats").forEach(function(el){el.innerHTML=html;});
   }
   function load(){
     fetch("https://csvsweep-license.reinis-kuzmanis.workers.dev/stats")
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){if(d)render(d);}).catch(function(){});
   }
-  load();
-  timer=setInterval(function(){if(!document.hidden)load();},60000);
+  load(); setInterval(function(){if(!document.hidden)load();},60000);
   window.__refreshLiveStats=load;
 })();
 </script>
