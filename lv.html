@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://csvsweep.com/lv">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev https://api.frankfurter.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1E293B">
 <meta name="twitter:card" content="summary">
@@ -690,7 +690,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </style>
 <style id="static-livebar">.livebar-track{animation:none!important;width:auto;flex-wrap:wrap;justify-content:center}.livebar-group{flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center;padding:7px 12px}.livebar-group[aria-hidden="true"]{display:none}</style></head>
 <body>
-<div class="livebar" role="status" aria-label="TIEŠRAIDE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">Esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Diplomdarba termiņš: <b class="liveThesis">…</b></span><span class="sep">·</span><span>Sesija (tipiski datumi): <b class="liveFinals">…</b></span><span class="sep">·</span><span>Semestris: <b class="liveSemester">…</b></span><span class="sep">·</span><span>Premium $6/mēn. vai $49/gadā · 14 dienu naudas atgriešana</span><span class="sep">·</span><span>Bezmaksas: 1 000 rindas, 2 faili, bez reģistrācijas</span><span class="sep">·</span><span>3 valodas · 24 lapas</span><span class="sep">·</span><span>csvsweep.com tiešsaistē</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>TIEŠRAIDE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Rīga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">Esam jauni — esi viens no pirmajiem, kas iztīra failu</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Diplomdarba termiņš: <b class="liveThesis">…</b></span><span class="sep">·</span><span>Sesija (tipiski datumi): <b class="liveFinals">…</b></span><span class="sep">·</span><span>Semestris: <b class="liveSemester">…</b></span><span class="sep">·</span><span>Premium $6/mēn. vai $49/gadā · 14 dienu naudas atgriešana</span><span class="sep">·</span><span>Bezmaksas: 1 000 rindas, 2 faili, bez reģistrācijas</span><span class="sep">·</span><span>3 valodas · 24 lapas</span><span class="sep">·</span><span>csvsweep.com tiešsaistē</span><span class="sep">·</span></div></div></div>
+<div class="livebar" role="status" aria-label="Sesijas atskaite"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>Sesijas atskaite (tipiski datumi): <b class="liveFinals">…</b></span></div></div></div>
 <div class="wrap">
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
@@ -2197,67 +2197,13 @@ if(shield)io.observe(shield);
 
 <script>
 (function(){
-  var LOCALE="lv-LV", L={"accounts": "konti", "premium": "Premium dalībnieki", "sessions": "iztīrīti faili", "rows": "iztīrītas rindas", "reviews": "atsauksmes", "fresh": "Mēs te esam jauni — esi viens no pirmajiem, kas iztīra failu"};
-  var zones=[["lt-riga","Europe/Riga"]];
-  var fmts=zones.map(function(z){try{return new Intl.DateTimeFormat(LOCALE,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:z[1]});}catch(e){return null;}});
-  var dateFmt=null; try{dateFmt=new Intl.DateTimeFormat(LOCALE,{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Riga"});}catch(e){}
-  function tick(){
-    if(document.hidden)return;
-    var now=new Date();
-    zones.forEach(function(z,i){ if(!fmts[i])return; var t=fmts[i].format(now);
-      document.querySelectorAll("."+z[0]).forEach(function(el){el.textContent=t;}); });
-    if(dateFmt){var d=dateFmt.format(now);
-      document.querySelectorAll(".liveDate").forEach(function(el){el.textContent=d;});}
-  }
-  tick(); setInterval(tick,1000);
-  function thesis(){var now=new Date(),y=now.getFullYear(),c=[new Date(y,0,15),new Date(y,5,1),new Date(y+1,0,15),new Date(y+1,5,1)],t=c.filter(function(x){return x>now;})[0];
-   var days=Math.ceil((t-now)/86400000),lab=(t.getMonth()===0?"15. janv.":"1. jūn.");
-   document.querySelectorAll(".liveThesis").forEach(function(el){el.textContent=days+" dienas līdz "+lab;});}
-  thesis(); setInterval(thesis,3600000);
-  function season(){var now=new Date(),y=now.getFullYear(),m=now.getMonth();
-   var ev=[[new Date(y,0,5),"ziemas sesija"],[new Date(y,4,20),"diplomdarba aizstāvēšana"],[new Date(y,5,1),"vasaras sesija"],[new Date(y+1,0,5),"ziemas sesija"],[new Date(y+1,4,20),"diplomdarba aizstāvēšana"],[new Date(y+1,5,1),"vasaras sesija"]];
-   var nx=ev.filter(function(e){return e[0]>now;}).slice(0,2);
-   var e=nx[0],diff=Math.max(0,e[0]-now),dd=Math.floor(diff/86400000),hh=Math.floor(diff/3600000)%24,mm=Math.floor(diff/60000)%60,ss=Math.floor(diff/1000)%60;
-   var txt=dd+"d "+hh+"st "+mm+"min "+ss+"sek līdz "+e[1];
-   document.querySelectorAll(".liveFinals").forEach(function(el){el.textContent=txt;});
-   var sem;
-   if(m===0||m===5)sem="sesija tagad";
-   else if(m===6||m===7)sem="semestra brīvlaiks";
-   else{var start=m>=8?new Date(y,8,1):new Date(y,1,1);sem=Math.floor((now-start)/604800000)+1+". nedēļa";}
-   document.querySelectorAll(".liveSemester").forEach(function(el){el.textContent=sem;});}
-  season(); setInterval(season,1000);
-
-
-  function fx(){
-    fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD")
-      .then(function(r){return r.ok?r.json():null;})
-      .then(function(d){ var v=d&&d.rates&&d.rates.USD; if(!v)return;
-        document.querySelectorAll(".liveFxVal").forEach(function(el){el.textContent="€1 = $"+Number(v).toFixed(4);});
-        document.querySelectorAll(".liveFx").forEach(function(el){el.hidden=false;});
-      }).catch(function(){});
-  }
-  fx(); setInterval(function(){if(!document.hidden)fx();},3600000);
-  function fmt(n){return Number(n||0).toLocaleString(LOCALE);}
-  function item(v,label){return "<span><b>"+fmt(v)+"</b> "+label+"</span>";}
-  function render(d){
-    var low=(Number(d.sessions)||0)<10&&(Number(d.accounts)||0)<10, parts=[];
-    if(low)parts.push("<span>"+L.fresh+"</span>");
-    if(d.accounts)parts.push(item(d.accounts,L.accounts));
-    if(d.premium)parts.push(item(d.premium,L.premium));
-    if(d.sessions)parts.push(item(d.sessions,L.sessions));
-    if(d.rowsCleaned)parts.push(item(d.rowsCleaned,L.rows));
-    if(d.reviews)parts.push(item(d.reviews,L.reviews));
-    if(!parts.length)parts.push("<span>"+L.fresh+"</span>");
-    var html=parts.join("<span class=\"sep\"> · </span>");
-    document.querySelectorAll(".liveStats").forEach(function(el){el.innerHTML=html;});
-  }
-  function load(){
-    fetch("https://csvsweep-license.reinis-kuzmanis.workers.dev/stats")
-      .then(function(r){return r.ok?r.json():null;})
-      .then(function(d){if(d)render(d);}).catch(function(){});
-  }
-  load(); setInterval(function(){if(!document.hidden)load();},60000);
-  window.__refreshLiveStats=load;
+  function finals(){var now=new Date(),y=now.getFullYear();
+   var ev=[[new Date(y,0,5),"ziemas sesijai"],[new Date(y,5,1),"vasaras sesijai"],[new Date(y+1,0,5),"ziemas sesijai"]];
+   var e=ev.filter(function(x){return x[0]>now;})[0],diff=Math.max(0,e[0]-now);
+   var dd=Math.floor(diff/86400000),hh=Math.floor(diff/3600000)%24,mm=Math.floor(diff/60000)%60,ss=Math.floor(diff/1000)%60;
+   var txt="{dd}d {hh}st {mm}min {ss}sek līdz {name}".replace("{dd}",dd).replace("{hh}",hh).replace("{mm}",mm).replace("{ss}",ss).replace("{name}",e[1]);
+   document.querySelectorAll(".liveFinals").forEach(function(el){el.textContent=txt;});}
+  finals(); setInterval(finals,1000);
 })();
 </script>
 
