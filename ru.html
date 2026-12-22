@@ -277,7 +277,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
 .demo.in .demo-arrow{animation:nudge 1.6s ease-in-out 2}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.demo .demo-chips span{opacity:1;transform:none}.demo.in .dup td,.demo.in .emptyrow td{transform:none}}
-</style>
+.demo,.demo *{touch-action:pan-y!important;overscroll-behavior:auto!important}.demo table{pointer-events:none}</style>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
