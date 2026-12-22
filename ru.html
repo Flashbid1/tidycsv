@@ -787,7 +787,7 @@ details.footdrop>summary:hover{color:#C2410C}
     <tr><td>Скачивание</td><td>CSV + сводка</td><td class="yes">CSV, Excel, JSON + сводка</td></tr>
   </tbody>
 </table></details>
-<details class="acc"><summary>Оплата, отмена и возвраты</summary><p class="muted">Premium стоит $6 в месяц или $49 в год. Вы платите картой, Apple Pay или Google Pay на защищённой странице оплаты — мы никогда не видим номер вашей карты. Сначала создайте аккаунт, затем перейдите на Premium, и он будет привязан к email аккаунта. Отмена в любой момент; Premium остаётся активным до конца оплаченного периода. Если с платежом что-то пойдёт не так, напишите на <a href="mailto:hello@csvsweep.com">hello@csvsweep.com</a> и мы всё уладим.</p></details>
+<details class="acc"><summary>Оплата, отмена и возвраты</summary><p class="muted">Premium стоит $6 в месяц или $49 в год. Вы платите картой, Apple Pay или Google Pay на защищённой странице оплаты — мы никогда не видим номер вашей карты. Сначала создайте аккаунт, затем перейдите на Premium, и он будет привязан к email аккаунта. Отмена в любой момент; Premium остаётся активным до конца оплаченного периода. <strong>Гарантия возврата в течение 14 дней:</strong> если Premium вам не подойдёт, напишите нам в течение 14 дней после оплаты, и мы вернём всю сумму на исходный способ оплаты — без вопросов и форм. Если с платежом что-то пойдёт не так, напишите на <span data-em>hello at csvsweep.com</span> и мы всё уладим.</p></details>
 </section>
 
 <section id="privacy">
@@ -1957,5 +1957,5 @@ if(typeof module!=="undefined"&&module.exports){
   }
 })();
 </script>
-<script id="footdrop-js">document.addEventListener('click',function(e){document.querySelectorAll('details.footdrop[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});document.querySelectorAll('details.footdrop').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)document.querySelectorAll('details.footdrop[open]').forEach(function(o){if(o!==d)o.removeAttribute('open')})})});</script></body>
+<script id="footdrop-js">document.addEventListener('click',function(e){document.querySelectorAll('details.footdrop[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});document.querySelectorAll('details.footdrop').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)document.querySelectorAll('details.footdrop[open]').forEach(function(o){if(o!==d)o.removeAttribute('open')})})});</script><script id="em-js">document.querySelectorAll('[data-em]').forEach(function(s){var a=document.createElement('a');var e=['hello','csvsweep.com'].join('@');a.href='mai'+'lto:'+e;a.textContent=e;s.replaceWith(a)});</script></body>
 </html>
