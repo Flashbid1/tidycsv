@@ -523,6 +523,31 @@ details.footdrop>summary::after{content:"▾";font-size:11px;color:var(--coral-d
 .sitefoot .legal a:hover{color:var(--coral-dark)}
 @media(max-width:760px){.wrap{padding:0 16px!important}header{margin:0 -16px!important;padding:12px 16px!important;justify-content:center;text-align:center}nav{justify-content:center}.hero{padding:40px 0 24px!important}section{padding:36px 0!important}.card{padding:22px 18px!important}.drop{padding:32px 16px!important}nav a{padding:8px 9px!important;font-size:14px}.footrow{gap:4px 18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Demo fit: no horizontal scroll, all values visible on phones */
+.demo,.demo *{touch-action:pan-y!important}
+.demo table{pointer-events:none}
+.demo-table{overflow:hidden!important;overscroll-behavior:auto!important;max-width:100%}
+.demo-table table{table-layout:fixed;width:100%;min-width:0!important;font-size:12.5px;line-height:1.4}
+.demo-table th:nth-child(1){width:24%}
+.demo-table th:nth-child(2){width:34%}
+.demo-table th:nth-child(3){width:27%}
+.demo-table th:nth-child(4){width:15%}
+.demo-table th,.demo-table td{padding:7px 6px;white-space:normal;max-width:none;overflow:visible;text-overflow:clip;vertical-align:top}
+.demo-table th{overflow-wrap:anywhere}
+.demo-table td:nth-child(2){overflow-wrap:anywhere}
+.demo-table td:nth-child(3),.demo-table td:nth-child(4){white-space:nowrap}
+@media(max-width:600px){
+.card.demo-card{padding:18px 10px!important}
+.demo-table table{font-size:11px;line-height:1.35}
+.demo-table th,.demo-table td{padding:6px 4px}
+.demo-chips span{font-size:12px;padding:5px 10px}
+}
+@media(max-width:380px){
+.card.demo-card{padding:16px 8px!important}
+.demo-table table{font-size:10.5px}
+.demo-table th,.demo-table td{padding:5px 3px}
+}
 </style>
 </head>
 <body>
@@ -702,11 +727,11 @@ details.footdrop>summary::after{content:"▾";font-size:11px;color:var(--coral-d
       <div class="demo-table"><table>
         <thead><tr><th>vārds</th><th>email</th><th>pievienojās</th><th>summa</th></tr></thead>
         <tbody>
-          <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
-          <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
-          <tr><td>Janis Ozols</td><td>janis@example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
+          <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@<wbr>Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@<wbr>Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@<wbr>example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
           <tr class="emptyrow"><td colspan="4" style="color:var(--muted)">(tukša rinda)</td></tr>
-          <tr><td>Marta Kalna</td><td>MARTA@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+          <tr><td>Marta Kalna</td><td>MARTA@<wbr>example.com</td><td>2026-04-06</td><td>20.00</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -716,9 +741,9 @@ details.footdrop>summary::after{content:"▾";font-size:11px;color:var(--coral-d
       <div class="demo-table"><table>
         <thead><tr><th>vārds</th><th>email</th><th>pievienojās</th><th>summa</th></tr></thead>
         <tbody>
-          <tr><td class="fixed">Anna Liepa</td><td class="fixed">anna@example.com</td><td class="fixed">2026-04-03</td><td>12.50</td></tr>
-          <tr><td>Janis Ozols</td><td>janis@example.com</td><td class="fixed">2026-04-05</td><td class="fixed">8.00</td></tr>
-          <tr><td>Marta Kalna</td><td class="fixed">marta@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+          <tr><td class="fixed">Anna Liepa</td><td class="fixed">anna@<wbr>example.com</td><td class="fixed">2026-04-03</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@<wbr>example.com</td><td class="fixed">2026-04-05</td><td class="fixed">8.00</td></tr>
+          <tr><td>Marta Kalna</td><td class="fixed">marta@<wbr>example.com</td><td>2026-04-06</td><td>20.00</td></tr>
         </tbody>
       </table></div>
     </div>
