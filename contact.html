@@ -6,7 +6,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:96px}
 body{background:radial-gradient(900px 480px at 85% -80px,rgba(255,107,74,.16),transparent 60%),radial-gradient(800px 500px at 5% 0,rgba(30,41,59,.10),transparent 55%),#F8FAFC!important;line-height:1.65;overflow-x:hidden}
 .wrap{max-width:1180px!important;margin:0 auto!important;padding:0 24px!important}
-header{position:sticky!important;top:14px;z-index:60;margin:14px 0 8px;padding:14px 20px!important;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{position:sticky!important;top:14px;z-index:60;margin:14px 0 8px;padding:14px 20px!important;background:rgba(255,255,255,.82);-webkit-border:1px solid rgba(226,232,240,.9);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{font-size:23px!important;letter-spacing:-.02em}
 nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 nav a{margin:0!important;padding:9px 13px;border-radius:999px;transition:.2s}
@@ -39,7 +39,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 @media(max-width:760px){.wrap{padding:0 16px!important}header{top:8px;justify-content:center;text-align:center}.hero{padding:44px 0 24px!important}section{padding:30px 0!important}.card{padding:24px!important;border-radius:22px!important}nav a{padding:8px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
 </style>
-<script id="remake-v2-js">document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var els=document.querySelectorAll('section,.card');els.forEach(function(e){e.classList.add('reveal')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)});</script><style id="footer-v1">
+<style id="footer-v1">
 .sitefoot{margin-top:64px;border-top:1px solid #E2E8F0;padding:36px 0 44px;text-align:left;color:#475569}
 .sitefoot .frow{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:18px}
 .sitefoot a{color:#1E293B;text-decoration:none;font-weight:600;font-size:15px}
@@ -122,7 +122,74 @@ details.footdrop>summary:hover{color:#C2410C}
 .sitefoot .legal{border-top:0!important;margin-top:14px!important;padding-top:0!important;justify-content:center!important;font-size:13px!important;gap:6px 18px!important;color:#94A3B8}
 .sitefoot .legal a{font-size:13px!important;color:#94A3B8}
 @media(max-width:760px){.hero{padding:52px 0 32px!important}section{padding:44px 0!important}.card{padding:26px!important}.footrow{gap:6px 20px}.footmenu{min-width:160px}}
-</style></head>
+</style>
+<style id="redesign-v3">
+/* CsvSweep v3 — flat, fast. No blur, no reveal, no content-visibility. */
+:root{--ink:#0F172A;--muted:#64748B;--line:#E5E7EB;--bg:#fff;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+html{scroll-behavior:auto!important;scroll-padding-top:76px;overflow-x:clip}
+body{background:#fff!important;color:var(--ink);line-height:1.6;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1080px!important;padding:0 24px!important;margin:0 auto!important}
+header{position:sticky!important;top:0!important;z-index:60;margin:0 -24px!important;padding:14px 24px!important;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:20px!important;font-weight:800;letter-spacing:-.02em;color:var(--deep)}
+.logo span{color:var(--coral-dark)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{margin:0!important;padding:8px 12px!important;min-height:40px;display:inline-flex;align-items:center;border-radius:8px;font-size:14.5px;font-weight:550;color:var(--muted);text-decoration:none}
+nav a:hover{background:#F8FAFC;color:var(--ink);transform:none}
+.hero{padding:64px 0 36px!important;text-align:center}
+.hero h1{font-size:clamp(36px,5.4vw,58px)!important;line-height:1.06!important;letter-spacing:-.035em;font-weight:800;max-width:820px;margin:0 auto 16px!important;color:var(--deep)}
+.hero p{font-size:clamp(16px,2vw,19px)!important;color:var(--muted);max-width:620px!important;margin:0 auto;line-height:1.6}
+.trust{margin-top:22px!important;gap:8px 22px!important}
+.trust span{font-size:13.5px;color:var(--muted);font-weight:550}
+.counters{display:none!important}
+section{padding:48px 0!important;content-visibility:visible!important;contain-intrinsic-size:none!important}
+section>h2,h2{font-size:clamp(26px,3.4vw,38px)!important;letter-spacing:-.028em;font-weight:750;text-align:center;margin:0 0 12px!important;color:var(--deep)}
+section>p,.section-sub{max-width:600px;margin:0 auto 28px!important;text-align:center;color:var(--muted);font-size:16px}
+.card{background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:32px!important;box-shadow:none!important;transition:border-color .15s ease!important}
+.card:hover{transform:none!important;box-shadow:none!important;border-color:#CBD5E1!important}
+.btn{border-radius:10px!important;padding:12px 22px!important;min-height:46px;background:var(--brand)!important;color:#fff!important;font-weight:650;font-size:15px;box-shadow:none!important;transition:background-color .15s ease,opacity .15s ease!important}
+.btn:hover{background:var(--brand-dark)!important;transform:none!important;box-shadow:none!important}
+.btn.secondary{background:#F1F5F9!important;color:var(--deep)!important}
+.btn.secondary:hover{background:#E2E8F0!important}
+.badge{background:#F8FAFC!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:7px 13px!important;box-shadow:none!important;font-size:13px}
+.badge:hover{transform:none!important}
+.drop{border:1.5px dashed #CBD5E1!important;border-radius:16px!important;padding:44px 24px!important;background:#F8FAFC!important;transition:border-color .15s ease,background-color .15s ease!important}
+.drop.over{border-color:var(--coral)!important;background:#FFF7F3!important;transform:none!important}
+input,textarea,select{border:1px solid var(--line)!important;border-radius:10px!important;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid #FDBA9B;outline-offset:1px;border-color:var(--coral)}
+.opts label{border:1px solid var(--line)!important;border-radius:12px!important;padding:13px 15px!important;background:#fff!important;transition:border-color .15s ease!important}
+.opts label:hover{border-color:#CBD5E1;background:#fff!important}
+.grid,.pricing,.toolgrid{gap:20px!important}
+.plan.featured{border:1.5px solid var(--coral)!important}
+.price{font-size:42px!important;letter-spacing:-.03em;font-weight:800}
+details{border:1px solid var(--line)!important;border-radius:12px!important;padding:16px 20px!important;margin-bottom:10px!important;background:#fff!important}
+summary{font-weight:650;cursor:pointer;min-height:28px}
+.stat{border-radius:12px!important;background:#F8FAFC!important;border:1px solid var(--line)!important}
+.tablebox,.demo-table{border-radius:12px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.review-card{box-shadow:none!important;border:1px solid var(--line);border-radius:14px}
+.reveal,.reveal.in{opacity:1!important;transform:none!important;transition:none!important}
+.demo-chips span{opacity:1!important;transform:none!important}
+.sitefoot{margin-top:64px;padding:20px 0 24px!important;border-top:1px solid var(--line);text-align:center!important}
+.footrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 26px}
+.footlogo{font-weight:800;font-size:18px;color:var(--deep)}
+.footlogo span{color:var(--coral-dark)}
+details.footdrop{position:relative;border:0!important;background:none!important;padding:0!important;margin:0!important}
+details.footdrop>summary{list-style:none;cursor:pointer;font-weight:650;font-size:14.5px;color:var(--ink);padding:8px 2px;min-height:40px;display:inline-flex;align-items:center;gap:5px}
+details.footdrop>summary::-webkit-details-marker{display:none}
+details.footdrop>summary::after{content:"▾";font-size:11px;color:var(--coral-dark)}
+.footmenu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.10);padding:6px;min-width:170px;display:flex;flex-direction:column;z-index:50;text-align:left}
+.footmenu a{padding:8px 11px;border-radius:8px;font-size:14.5px;font-weight:550;color:var(--ink);text-decoration:none;white-space:nowrap}
+.footmenu a:hover{background:#F8FAFC;color:var(--coral-dark);transform:none}
+.footmenu a.on{color:var(--coral-dark);text-decoration:underline;text-underline-offset:4px}
+.sitefoot .paybadges{display:inline-flex;gap:16px;margin:0!important;align-items:center;flex-wrap:wrap;justify-content:center}
+.sitefoot .paybadge{background:none!important;border:0!important;box-shadow:none!important;min-width:0;padding:4px 2px;border-radius:0;font-weight:800;font-size:14px}
+.sitefoot .paybadge:hover{transform:none!important}
+.sitefoot .legal{border-top:0!important;margin-top:12px!important;padding-top:0!important;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center!important;font-size:13px!important;color:#94A3B8}
+.sitefoot .legal a{font-size:13px!important;color:#94A3B8;text-decoration:none}
+.sitefoot .legal a:hover{color:var(--coral-dark)}
+@media(max-width:760px){.wrap{padding:0 16px!important}header{margin:0 -16px!important;padding:12px 16px!important;justify-content:center;text-align:center}nav{justify-content:center}.hero{padding:40px 0 24px!important}section{padding:36px 0!important}.card{padding:22px 18px!important}.drop{padding:32px 16px!important}nav a{padding:8px 9px!important;font-size:14px}.footrow{gap:4px 18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
 <body><div class="wrap"><header><a class="logo" href="/">Csv<span>Sweep</span></a><nav><a href="/#tool">Tool</a><a href="/thesis">Thesis</a><a href="/#pricing">Premium</a><a href="/help">Help</a></nav></header>
 <div class="hero"><h1>Talk to a human</h1></div><section><div class="card"><p>Email us at <span data-em>hello at csvsweep.com</span>. We usually reply within two working days. For a bigger job done for you — merging, fixing and reporting on large spreadsheets — describe the files and the deadline and we will sort it out.</p></div></section>
 <footer class="sitefoot"><div class="footrow"><div class="footlogo">Csv<span>Sweep</span></div><details class="footdrop"><summary>Support</summary><div class="footmenu"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/fees">Fees</a><a href="/security">Security</a></div></details><details class="footdrop"><summary>Company</summary><div class="footmenu"><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a></div></details><details class="footdrop"><summary>Language</summary><div class="footmenu"><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></div></details><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer></div><script id="footdrop-js">document.addEventListener('click',function(e){document.querySelectorAll('details.footdrop[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});document.querySelectorAll('details.footdrop').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)document.querySelectorAll('details.footdrop[open]').forEach(function(o){if(o!==d)o.removeAttribute('open')})})});</script><script id="em-js">document.querySelectorAll('[data-em]').forEach(function(s){var a=document.createElement('a');var e=['hello','csvsweep.com'].join('@');a.href='mai'+'lto:'+e;a.textContent=e;s.replaceWith(a)});</script></body></html>
