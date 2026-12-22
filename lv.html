@@ -766,25 +766,6 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
           <button class="btn secondary" id="loadPreset" type="button">Ielādēt</button>
           <button class="btn secondary" id="deletePreset" type="button">Dzēst</button>
         </div>
-        <h3 style="margin-top:22px">Tavs konts</h3>
-        <p class="muted" id="accountStatus">Bezmaksas rīkam konts nav vajadzīgs. Lai lietotu Premium, vispirms izveido kontu: pieslēdzies ar e-pastu, bez paroles — Premium ir piesaistīts tavam kontam.</p>
-        <div id="accountSignedOut">
-          <div class="row">
-            <input type="email" id="accountEmail" maxlength="254" aria-label="E-pasta adrese" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
-            <button class="btn secondary" id="sendCodeBtn" type="button">Atsūtīt man kodu</button>
-          </div>
-          <div class="row" id="codeRow" style="margin-top:10px" hidden>
-            <input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6 ciparu pieslēgšanās kods" placeholder="123456" autocomplete="one-time-code" style="min-width:120px">
-            <button class="btn secondary" id="signInBtn" type="button">Pieslēgties</button>
-          </div>
-        </div>
-        <div id="accountSignedIn" hidden>
-          <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">BEZMAKSAS</span></p>
-          <button class="btn secondary" id="signOutBtn" type="button">Atslēgties</button>
-          <p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
-          <div id="accountHistory"></div>
-          <p class="muted" style="font-size:13px">Mēs saglabājam tikai kopsavilkumus — datumu, faila nosaukumu, rindu skaitu — un tavus saglabātos iestatījumus. Tavi faili nekad netiek augšupielādēti.</p>
-        </div>
       </div>
     </div>
 
@@ -852,6 +833,30 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
       </div>
     </div>
   </div>
+</div>
+</section>
+
+<section id="account" style="scroll-margin-top:110px">
+<div class="card">
+<h2 style="margin-top:0">Tavs konts</h2>
+        <p class="muted" id="accountStatus">Bezmaksas rīkam konts nav vajadzīgs. Lai lietotu Premium, vispirms izveido kontu: pieslēdzies ar e-pastu, bez paroles — Premium ir piesaistīts tavam kontam.</p>
+        <div id="accountSignedOut">
+          <div class="row">
+            <input type="email" id="accountEmail" maxlength="254" aria-label="E-pasta adrese" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
+            <button class="btn secondary" id="sendCodeBtn" type="button">Atsūtīt man kodu</button>
+          </div>
+          <div class="row" id="codeRow" style="margin-top:10px" hidden>
+            <input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6 ciparu pieslēgšanās kods" placeholder="123456" autocomplete="one-time-code" style="min-width:120px">
+            <button class="btn secondary" id="signInBtn" type="button">Pieslēgties</button>
+          </div>
+        </div>
+        <div id="accountSignedIn" hidden>
+          <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">BEZMAKSAS</span></p>
+          <button class="btn secondary" id="signOutBtn" type="button">Atslēgties</button>
+          <p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+          <div id="accountHistory"></div>
+          <p class="muted" style="font-size:13px">Mēs saglabājam tikai kopsavilkumus — datumu, faila nosaukumu, rindu skaitu — un tavus saglabātos iestatījumus. Tavi faili nekad netiek augšupielādēti.</p>
+        </div>
 </div>
 </section>
 
@@ -2210,16 +2215,16 @@ if(shield)io.observe(shield);
 <style id="sticky-signup-css">
 #stickySignup{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,0);z-index:90;display:flex;align-items:center;gap:4px;background:#1E293B;color:#fff;border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 12px 32px rgba(15,23,42,.28);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;max-width:calc(100vw - 24px)}
 #stickySignup.merged{transform:translate(-50%,90px) scale(.85);opacity:0;pointer-events:none}
-#stickySignup a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:8px 4px}
+#stickySignup a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:12px 6px;min-height:44px;display:inline-flex;align-items:center}
 #stickySignup .ss-dot{width:8px;height:8px;border-radius:50%;background:#FF6B4A;flex:none;animation:ssPulse 1.8s ease-in-out infinite}
 @keyframes ssPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.65}}
 #stickySignup button{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex:none}
 @media (prefers-reduced-motion:reduce){#stickySignup{transition:none}#stickySignup .ss-dot{animation:none}}
 </style>
-<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#accountStatus">Izveidot kontu</a><button type="button" id="stickySignupClose" aria-label="Aizvērt">×</button></div>
+<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#account">Izveidot kontu</a><button type="button" id="stickySignupClose" aria-label="Aizvērt">×</button></div>
 <script>
 (function(){
-  var bar=document.getElementById("stickySignup"),sec=document.getElementById("accountStatus");
+  var bar=document.getElementById("stickySignup"),sec=document.getElementById("account")||document.getElementById("accountStatus");
   if(!bar||!sec){if(bar)bar.remove();return;}
   try{if(sessionStorage.getItem("ssDismissed")){bar.remove();return;}}catch(e){}
   function signedIn(){try{return !!localStorage.getItem("cs_session")&&!!localStorage.getItem("cs_account");}catch(e){return false;}}
@@ -2230,9 +2235,18 @@ if(shield)io.observe(shield);
     setTimeout(function(){bar.remove();},500);
   });
   bar.querySelector("a").addEventListener("click",function(e){
-    e.preventDefault();sec.scrollIntoView({behavior:"smooth",block:"center"});
+    e.preventDefault();
     var inp=document.getElementById("accountEmail");
-    setTimeout(function(){if(inp)inp.focus({preventScroll:true});},650);
+    var target=document.getElementById("account")||sec;
+    if(inp&&!inp.offsetParent&&target.id!=="account"){/* legacy hidden panel: reveal work area */var wa=document.getElementById("workArea");if(wa)wa.classList.remove("hidden");}
+    try{if(inp)inp.focus({preventScroll:true});}catch(err){if(inp)inp.focus();}
+    var header=document.querySelector("header");
+    var offset=(header?header.getBoundingClientRect().height:0)+18;
+    var y=target.getBoundingClientRect().top+window.pageYOffset-offset;
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:Math.max(0,y),behavior:reduce?"auto":"smooth"});
+    try{history.replaceState(null,"","#account");}catch(err){}
+    setTimeout(function(){if(inp&&document.activeElement!==inp){try{inp.focus({preventScroll:true});}catch(err){inp.focus();}}},reduce?60:750);
   });
   if("IntersectionObserver" in window){
     new IntersectionObserver(function(en){bar.classList.toggle("merged",en[0].isIntersecting);},{threshold:0.12}).observe(sec);
