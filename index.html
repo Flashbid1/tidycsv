@@ -622,7 +622,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
       <a class="btn secondary" data-checkout="yearly" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener">$49/year</a>
     </div>
     <div class="paymethods" aria-label="Payment methods">
-      <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod soon" id="paypalBadge">PayPal — coming soon</span>
+      <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod soon" id="paypalBadge">PayPal</span>
     </div>
     <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Your license key is emailed after payment — paste it into the tool above to unlock Premium. Cancel anytime.</p>
     <div id="paypalArea" class="hidden">
@@ -1184,9 +1184,9 @@ var EMAIL_ENDPOINT="https://csvsweep-license.reinis-kuzmanis.workers.dev/subscri
    While PAYPAL_CLIENT_ID is empty the PayPal area stays hidden and the
    badge says "coming soon". License keys for PayPal buyers are emailed
    manually until a PayPal webhook is wired into the worker. */
-var PAYPAL_CLIENT_ID="";
-var PAYPAL_PLAN_MONTHLY="";
-var PAYPAL_PLAN_YEARLY="";
+var PAYPAL_CLIENT_ID="BAA5zjTPXUdoolI40-ETx9ku9euwirr7sfqPlv5lMrnXFTkLb44QSCvL3fh-4GDiV3U1sQSsOxlHC-QikI";
+var PAYPAL_PLAN_MONTHLY="P-3FX42788U1152574UNMU32CY";
+var PAYPAL_PLAN_YEARLY="P-2L338628M4972141BNMU32UA";
 var state={datasets:[],fileNames:[],cleaned:null,stats:null,premium:false};
 var SAMPLE=[
 "Order ID,Customer,Email,Order date,Product,Qty,Price",
