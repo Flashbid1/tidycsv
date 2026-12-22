@@ -649,6 +649,24 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 .livebar .sep{opacity:.35}
 @media(prefers-reduced-motion:reduce){.livebar .dot{animation:none}.livebar-track{animation:none;width:auto;flex-wrap:wrap}.livebar-group{flex-wrap:wrap;white-space:normal}.livebar-group[aria-hidden="true"]{display:none}}
 </style>
+<style id="faq-compact-v1">
+#faq{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+#faq>h2{grid-column:1/-1;margin:0 0 4px}
+#faq>details{margin:0!important;padding:0 14px!important;border-radius:12px!important}
+#faq>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;font-weight:700;font-size:15.5px;line-height:1.25;min-height:44px;box-sizing:border-box}
+#faq>details>summary::-webkit-details-marker{display:none}
+#faq>details>summary::after{content:"+";flex:0 0 auto;color:#C2410C;font-weight:800;font-size:18px;line-height:1;transition:transform .2s ease}
+#faq>details[open]>summary::after{transform:rotate(45deg)}
+#faq>details>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}
+.faq-compact .card{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.faq-compact .card>h2{grid-column:1/-1;margin:0 0 4px}
+.faq-compact details.acc{margin:0!important;padding:0 14px!important;border-radius:12px!important}
+.faq-compact details.acc>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0!important;font-size:15.5px;line-height:1.25;min-height:44px;box-sizing:border-box}
+.faq-compact details.acc>summary::after{float:none;flex:0 0 auto;font-size:18px}
+.faq-compact details.acc>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}
+@media(max-width:700px){#faq,.faq-compact .card{grid-template-columns:1fr;gap:6px}#faq>details,.faq-compact details.acc{padding:0 12px!important}#faq>details>summary,.faq-compact details.acc>summary{padding:9px 0;font-size:15px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){#faq>details>summary::after{transition:none}}
+</style>
 </head>
 <body>
 <div class="livebar" role="status" aria-label="ВЖИВУЮ"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>ВЖИВУЮ</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Рига <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Лондон <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Нью-Йорк <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Токио <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Мы здесь недавно — станьте одним из первых, кто очистит файл</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>ВЖИВУЮ</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Рига <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>Лондон <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>Нью-Йорк <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Токио <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">Мы здесь недавно — станьте одним из первых, кто очистит файл</span><span class="sep">·</span></div></div></div>

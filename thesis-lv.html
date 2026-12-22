@@ -385,6 +385,24 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 }
 </style>
 <meta name="csvsweep-motion" content="v5-20261222">
+<style id="faq-compact-v1">
+#faq{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+#faq>h2{grid-column:1/-1;margin:0 0 4px}
+#faq>details{margin:0!important;padding:0 14px!important;border-radius:12px!important}
+#faq>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;font-weight:700;font-size:15.5px;line-height:1.25;min-height:44px;box-sizing:border-box}
+#faq>details>summary::-webkit-details-marker{display:none}
+#faq>details>summary::after{content:"+";flex:0 0 auto;color:#C2410C;font-weight:800;font-size:18px;line-height:1;transition:transform .2s ease}
+#faq>details[open]>summary::after{transform:rotate(45deg)}
+#faq>details>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}
+.faq-compact .card{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.faq-compact .card>h2{grid-column:1/-1;margin:0 0 4px}
+.faq-compact details.acc{margin:0!important;padding:0 14px!important;border-radius:12px!important}
+.faq-compact details.acc>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0!important;font-size:15.5px;line-height:1.25;min-height:44px;box-sizing:border-box}
+.faq-compact details.acc>summary::after{float:none;flex:0 0 auto;font-size:18px}
+.faq-compact details.acc>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}
+@media(max-width:700px){#faq,.faq-compact .card{grid-template-columns:1fr;gap:6px}#faq>details,.faq-compact details.acc{padding:0 12px!important}#faq>details>summary,.faq-compact details.acc>summary{padding:9px 0;font-size:15px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){#faq>details>summary::after{transition:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -453,7 +471,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </div>
 </div></section>
 
-<section><div class="card">
+<section class="faq-compact"><div class="card">
 <h2>Ko tas dara</h2>
 <details class="acc"><summary>Dublētas atbildes</summary><p class="muted">Viens un tas pats cilvēks, kas iesniedz divreiz, ir klasiska aptaujas nekārtība. Rindas, kas sakrīt visās atbildēs, tiek izņemtas — laikspiedols netiek ņemts vērā, tāpēc atkārtota iesniegšana pēc piecām minūtēm joprojām ir dublikāts. Tavs sākotnējais fails nekad netiek mainīts.</p></details>
 <details class="acc"><summary>Likerta skalas → skaitļi 1–5</summary><p class="muted">“Strongly agree” līdz “Strongly disagree” un “Pilnībā piekrītu” līdz “Pilnībā nepiekrītu” kļūst par 5 līdz 1 jaunā kolonnā blakus sākotnējām atbildēm, lai vidējie lielumi un korelācijas darbotos Excel, SPSS vai tur, kur analizē. Sākotnējie vārdi paliek neskarti.</p></details>
