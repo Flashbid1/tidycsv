@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CsvSweep — clean messy CSV files in seconds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' rx='12' fill='%231E293B'/%3E%3Crect x='17' y='20' width='29' height='5' rx='2.5' fill='white'/%3E%3Crect x='17' y='28' width='23' height='5' rx='2.5' fill='white'/%3E%3Cpath d='M17 43 L47 37' stroke='%23FF6B4A' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://csvsweep.com/lv">
+<link rel="preconnect" href="https://csvsweep-license.reinis-kuzmanis.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://csvsweep-license.reinis-kuzmanis.workers.dev">
+<meta property="og:title" content="CsvSweep — clean messy CSV files in seconds">
+<meta property="og:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
+<meta property="og:image" content="https://csvsweep.com/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://csvsweep.com/">
+<meta name="robots" content="index,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://www.paypal.com https://www.sandbox.paypal.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev https://www.paypal.com https://www.sandbox.paypal.com; frame-src https://www.paypal.com https://www.sandbox.paypal.com; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1E293B">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CsvSweep — clean messy CSV files in seconds">
+<meta name="twitter:description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser.">
+<meta name="description" content="Remove duplicates, trim spaces and fix dates in your CSV file. Everything runs in your browser — your data never leaves your computer.">
+<style>
+:root{--ink:#1E293B;--muted:#475569;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--amber:#fff7e6;--amber-line:#f0d48a;--green:#EAF7EE;--coral:#FF6B4A}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--brand-dark)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:var(--deep)}
+.logo span{color:#C2410C}
+nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav a:hover{color:var(--ink)}
+.hero{padding:44px 0 26px;text-align:center}
+.hero h1{font-size:42px;line-height:1.12;margin:0 0 14px;color:var(--deep)}
+.hero p{font-size:19px;color:var(--muted);max-width:680px;margin:0 auto}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
+section{padding:26px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+h2{color:var(--deep);margin:0 0 14px;font-size:28px}
+h3{color:var(--deep);margin:0 0 8px}
+.drop{border:2px dashed #94A3B8;border-radius:14px;padding:36px 20px;text-align:center;background:#FAFCFE;transition:.15s}
+.drop.over{border-color:var(--brand);background:var(--green)}
+.drop p{margin:6px 0;color:var(--muted)}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700;text-decoration:none;background:var(--brand);color:#fff}
+.btn:hover{background:var(--brand-dark)}
+.btn.secondary{background:#E8EEF4;color:var(--deep)}
+.btn.secondary:hover{background:#DCE6F0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;background:#FAFCFE}
+.opts input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand)}
+.opts small{display:block;color:var(--muted)}
+.lock{font-size:12px;font-weight:800;color:#9A3412;background:#FFF1E8;border:1px solid #FFC9B3;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.notice{display:none;border-radius:12px;padding:14px 16px;margin:16px 0;font-size:15px}
+.notice.show{display:block}
+.notice.warn{background:var(--amber);border:1px solid var(--amber-line)}
+.notice.ok{background:var(--green);border:1px solid #BFE3CC}
+.notice.err{background:#fdeeee;border:1px solid #f3c2c2}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.stat{background:#EEF2F7;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px}
+.stat b{display:block;font-size:22px;color:var(--deep)}
+.stat span{font-size:13px;color:var(--muted)}
+.tablebox{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:340px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #E8EEF4;text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+th{background:#EEF2F7;color:var(--deep);position:sticky;top:0}
+.summary li{margin:5px 0}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.pricing{grid-template-columns:1fr}}
+.price{font-size:40px;font-weight:800;color:var(--deep)}
+.price small{font-size:16px;color:var(--muted);font-weight:600}
+.plan ul{padding-left:20px}
+.plan.featured{border:2px solid var(--brand)}
+.paymethods{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.paymethod{border:1px solid var(--line);background:#F8FAFC;border-radius:8px;padding:5px 11px;font-size:13px;font-weight:700;color:var(--deep)}
+.paymethod.soon{color:var(--muted);border-style:dashed}
+#paypalArea{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#paypalArea h4{margin:0 0 4px;color:var(--deep)}
+.paypal-btn{min-height:48px;margin:10px 0}
+input[type=text]{padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;min-width:240px;text-transform:uppercase}
+select{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff}
+summary{font-weight:700;cursor:pointer;color:var(--deep)}
+footer{padding:34px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.muted{color:var(--muted)}
+.formcard label{display:block;font-weight:600;color:var(--deep);margin:14px 0 6px}
+.formcard input[type=text],.formcard input[type=email]{text-transform:none;width:100%;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.formcard textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;resize:vertical}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:#CBD5E1;padding:2px}
+.stars button.on{color:#E8590C}
+.hp{position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden}
+.formmsg{display:none;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:15px}
+.formmsg.show{display:block}
+.formmsg.ok{background:var(--green);border:1px solid #BFE3CC}
+.formmsg.warn{background:var(--amber);border:1px solid var(--amber-line)}
+.formmsg.err{background:#fdeeee;border:1px solid #f3c2c2}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:#FAFCFE}
+.review-list{display:grid;gap:14px}
+.review-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.review-stars{color:#E8590C;font-size:20px;letter-spacing:2px;line-height:1}
+.review-stars .off{color:#CBD5E1}
+.review-card p{margin:10px 0 8px;overflow-wrap:anywhere}
+.review-name{font-weight:700;color:var(--deep);overflow-wrap:anywhere}
+
+
+/* Responsive polish */
+html{scroll-behavior:smooth}
+body{-webkit-text-size-adjust:100%;overflow-x:hidden}
+img,svg{max-width:100%}
+.wrap{width:100%;max-width:1120px;padding-left:24px;padding-right:24px}
+header{position:sticky;top:0;z-index:20;background:rgba(248,247,252,.92);backdrop-filter:blur(10px);padding-top:14px;padding-bottom:12px}
+.logo{font-size:22px;letter-spacing:-.02em}
+nav{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
+nav a{margin-left:0;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+nav a:hover{background:#E8EEF4}
+.hero{padding:56px 0 30px}
+.hero h1{font-size:clamp(34px,5.2vw,56px);letter-spacing:-.03em;text-wrap:balance}
+.hero p{font-size:clamp(17px,2vw,20px);text-wrap:pretty}
+.badge{padding:9px 15px;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+section{padding:30px 0}
+.card{border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(15,23,42,.07)}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
+h3{font-size:19px}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 24px;text-align:center;box-shadow:0 4px 14px rgba(59,20,112,.18)}
+.btn.secondary{box-shadow:none}
+.drop{border-radius:16px;padding:42px 24px}
+.opts label{min-height:52px;border-radius:12px}
+.opts input{width:20px;height:20px;flex:0 0 auto}
+input[type=text],input[type=email],select,textarea{min-height:48px;max-width:100%}
+.row>*{min-width:0}
+.row input[type=text]{flex:1 1 180px;min-width:0}
+.row select{flex:1 1 160px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stat{min-width:0}
+.tablebox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.plan{display:flex;flex-direction:column}
+.plan ul{flex:1;line-height:1.9}
+.plan .row .btn{flex:1 1 200px}
+details{border-radius:14px}
+summary{min-height:44px;display:flex;align-items:center}
+.stars button{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
+.stars button:hover{background:#fff7e6}
+.formcard .btn{margin-top:18px}
+@media(max-width:760px){
+  .wrap{padding-left:16px;padding-right:16px}
+  header{justify-content:center;text-align:center;padding-top:12px}
+  nav{justify-content:center;width:100%}
+  nav a{padding:9px 10px;font-size:14px}
+  .hero{padding:34px 0 18px}
+  section{padding:20px 0}
+  .card{padding:22px 18px;border-radius:16px}
+  .drop{padding:30px 16px}
+  .drop .row .btn{flex:1 1 100%}
+  .badges{gap:8px}
+  .badge{font-size:13px;padding:8px 12px}
+  .stats{grid-template-columns:1fr 1fr}
+  .price{font-size:36px}
+  #resultArea .row .btn,#cleanBtn{flex:1 1 100%}
+  .formcard .btn{width:100%}
+}
+@media(max-width:420px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .hero h1{font-size:32px}
+  .card{padding:20px 14px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:9px 12px}
+  .stat b{font-size:19px}
+  nav a{padding:8px 7px}
+  .lock{margin-left:0}
+}
+@media(min-width:1100px){.hero{padding-top:72px}.card{padding:34px}}
+
+.pastebox{margin-top:14px;text-align:left}
+.pastebox textarea{width:100%;min-height:96px;box-sizing:border-box}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.toolgrid .field label{display:block;font-weight:600;margin-bottom:6px}
+.toolgrid input,.toolgrid select{width:100%;box-sizing:border-box;min-height:44px}
+.progress{height:10px;background:var(--border,#E2E8F0);border-radius:99px;overflow:hidden;display:none;margin-top:14px}
+.progress.show{display:block}
+.progress i{display:block;height:100%;width:0;background:var(--accent,#1E293B);transition:width .2s}
+@media(max-width:760px){.toolgrid{grid-template-columns:1fr}}
+
+/* Before/after demo + trust row */
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.trust span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--deep)}
+.trust svg{flex:0 0 auto}
+.demo{padding-top:8px}
+.demo-card{padding:26px}
+.demo-head{text-align:center;max-width:640px;margin:0 auto 20px}
+.demo-head p{color:var(--muted);margin:0}
+.demo-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.demo-label{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.demo-label.bad{color:#b3541e}.demo-label.good{color:var(--brand-dark)}
+.demo-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.demo-table table{font-size:13.5px;min-width:340px}
+.demo-table th{position:static}
+.demo-table td{white-space:nowrap}
+.demo-table .dup td{background:#fdeeee;color:#8a4a4a;text-decoration:line-through}
+.demo-table .fixed{background:var(--green);font-weight:600}
+.demo-arrow{font-size:30px;color:var(--brand);font-weight:800;line-height:1}
+.demo-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.demo-chips span{background:#EEF2F7;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;color:var(--deep)}
+.demo-cta{text-align:center;margin-top:20px}
+#deadlines,#pricing,#privacy,#faq,#reviews,#updates{content-visibility:auto;contain-intrinsic-size:auto 600px}
+@media(max-width:860px){.demo-grid{grid-template-columns:1fr}.demo-arrow{transform:rotate(90deg);justify-self:center}}
+@media(max-width:760px){.demo-card{padding:20px 14px}.trust{gap:6px 14px}.trust span{font-size:13px}}
+
+/* Centering fix */
+html,body{width:100%;overflow-x:clip}
+body{margin:0 auto}
+.wrap{margin-left:auto;margin-right:auto;box-sizing:border-box}
+.wrap>header,.wrap>.hero,.wrap>section,.wrap>footer{width:100%;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.card,details,.drop,.tablebox,.demo-table{max-width:100%;box-sizing:border-box}
+.grid>*,.pricing>*,.demo-grid>*,.toolgrid>*{min-width:0}
+.demo-table table{min-width:0}
+section>h2,section>.muted{text-align:center}
+.freebadge{font-size:12px;font-weight:800;color:#0F172A;background:var(--green);border:1px solid #BFE3CC;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.field small{display:block;color:var(--muted);margin-top:6px;line-height:1.45}
+.checkline{display:flex;gap:9px;align-items:flex-start;margin-top:10px;cursor:pointer}
+.checkline input{width:20px;height:20px;accent-color:var(--brand);flex:0 0 auto;margin-top:2px}
+.checkline small{margin-top:2px}
+.colchecks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.colchecks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#FAFCFE;cursor:pointer;overflow-wrap:anywhere}
+.colchecks input{width:19px;height:19px;accent-color:var(--brand);flex:0 0 auto}
+.compare{width:100%;border-collapse:collapse;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.compare th,.compare td{white-space:normal;max-width:none;padding:12px 14px}
+.compare td:first-child{font-weight:600;color:var(--deep)}
+.compare .yes{color:var(--brand-dark);font-weight:700}
+@media(max-width:520px){.colchecks{grid-template-columns:1fr}.compare th,.compare td{padding:10px 8px;font-size:13px}}
+.hero,.demo-head,footer{text-align:center}
+@media(max-width:760px){.wrap{padding-left:16px;padding-right:16px}header{justify-content:center}}
+
+/* Radīts termiņiem */
+.deadlines-head{text-align:center;max-width:700px;margin:0 auto 22px}
+.deadlines-head p{color:var(--muted);margin:0}
+.deadline-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.deadline-card{display:flex;flex-direction:column;height:100%}
+.deadline-icon{width:52px;height:52px;border-radius:14px;background:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.deadline-card h3{font-size:21px;margin-bottom:8px}
+.deadline-card>p{color:var(--muted);margin:0 0 14px}
+.deadline-card ul{margin:0 0 18px;padding-left:20px;color:var(--ink)}
+.deadline-card li{margin:7px 0}
+.deadline-card li::marker{color:var(--brand)}
+.deadline-note{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--deep);font-weight:700}
+.deadlines-cta{text-align:center;margin-top:24px}
+@media(max-width:900px){.deadline-grid{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}}
+.logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+
+/* motion + condense */
+html{scroll-behavior:smooth}
+.card,.btn,.badge,.plan,.deadline-card{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}.btn:hover{transform:translateY(-2px)}.badge:hover{transform:translateY(-2px)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px;background:#fff;text-align:left}
+details.acc summary{cursor:pointer;font-weight:700;color:var(--deep);padding:10px 0;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";float:right;color:#C2410C;font-weight:800;transition:transform .25s ease}
+details.acc[open ] summary::after{transform:rotate(45deg)}
+.counters{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:26px auto 0}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:140px;text-align:center}
+.counter b{display:block;font-size:28px;color:var(--deep);line-height:1.1}
+.counter span{font-size:13px;color:var(--muted);font-weight:600}
+.demo .dup td,.demo .emptyrow td{transition:opacity .7s ease,transform .7s ease}
+.demo.in .dup td{opacity:.35;text-decoration:line-through;transform:translateX(14px)}
+.demo.in .emptyrow td{opacity:.3;transform:translateX(14px)}
+.demo .demo-chips span{opacity:0;transform:translateY(8px) scale(.96);transition:opacity .45s ease,transform .45s ease}
+.demo.in .demo-chips span{opacity:1;transform:none}
+.demo.in .demo-chips span:nth-child(2){transition-delay:.12s}.demo.in .demo-chips span:nth-child(3){transition-delay:.24s}
+.demo.in .demo-chips span:nth-child(4){transition-delay:.36s}.demo.in .demo-chips span:nth-child(5){transition-delay:.48s}
+.demo.in .demo-arrow{animation:nudge 1.6s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.demo .demo-chips span{opacity:1;transform:none}.demo.in .dup td,.demo.in .emptyrow td{transform:none}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What file types work?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is my data uploaded anywhere?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What happens with files over 1,000 rows on the free plan?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I unlock Premium after paying?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "You'll get a license key by email (it looks like MCC-XXXX-XXXX). Paste it into the license field in the tool and Premium unlocks on that browser."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can it merge several files?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What if a date could be read two ways?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone."
+   }
+  }
+ ]
+}
+</script>
+
+<style id="remake-v2">
+:root{--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:radial-gradient(900px 480px at 85% -80px,rgba(255,107,74,.16),transparent 60%),radial-gradient(800px 500px at 5% 0,rgba(30,41,59,.10),transparent 55%),#F8FAFC!important;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px!important;margin:0 auto!important;padding:0 24px!important}
+header{position:sticky!important;top:14px;z-index:60;margin:14px 0 8px;padding:14px 20px!important;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:23px!important;letter-spacing:-.02em}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav a{margin:0!important;padding:9px 13px;border-radius:999px;transition:.2s}
+nav a:hover{background:#FFF1E8;color:var(--coral-dark)!important;transform:translateY(-1px)}
+.hero{padding:72px 0 40px!important;text-align:center}
+.hero h1{font-size:clamp(40px,6.2vw,68px)!important;line-height:1.04!important;letter-spacing:-.035em;max-width:920px;margin:0 auto 20px!important}
+.hero p{font-size:clamp(17px,2vw,21px)!important;max-width:720px!important}
+section{padding:44px 0!important}
+section>h2,h2{font-size:clamp(28px,3.6vw,40px)!important;letter-spacing:-.025em;text-align:center;margin-bottom:18px!important}
+.card{background:rgba(255,255,255,.94)!important;border:1px solid var(--line)!important;border-radius:26px!important;padding:34px!important;box-shadow:0 18px 44px rgba(15,23,42,.07)!important;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 54px rgba(15,23,42,.11)!important}
+.btn{border-radius:999px!important;padding:14px 28px!important;background:linear-gradient(135deg,#1E293B,#0F172A)!important;box-shadow:0 10px 24px rgba(15,23,42,.22);transition:transform .2s,box-shadow .2s!important}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(255,107,74,.28)}
+.btn.secondary{background:#EEF2F7!important;box-shadow:none;color:var(--deep)!important}
+.badge,.paymethod{border-radius:999px!important;padding:8px 15px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.drop{border:2.5px dashed #CBD5E1!important;border-radius:24px!important;padding:52px 24px!important;background:linear-gradient(180deg,#fff,#FFF7F3)!important}
+.drop.over{border-color:var(--coral)!important;background:#FFF1E8!important;transform:scale(1.01)}
+input,textarea,select{border-radius:14px!important}
+.opts label{border-radius:16px!important;padding:14px 16px!important;transition:.2s}
+.opts label:hover{border-color:#FFC9B3;background:#FFF7F3!important}
+.grid,.pricing,.toolgrid{gap:26px!important}
+.plan.featured{border:2.5px solid var(--coral)!important;position:relative}
+.price{font-size:48px!important;letter-spacing:-.03em}
+.acc,details{border-radius:18px!important}
+footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+.tablebox{border-radius:18px!important}
+.stat{border-radius:18px!important;background:#F8FAFC!important}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:760px){.wrap{padding:0 16px!important}header{top:8px;justify-content:center;text-align:center}.hero{padding:44px 0 24px!important}section{padding:30px 0!important}.card{padding:24px!important;border-radius:22px!important}nav a{padding:8px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
+</style>
+<script id="remake-v2-js">document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var els=document.querySelectorAll('section,.card');els.forEach(function(e){e.classList.add('reveal')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)});</script>
+<style id="footer-v1">
+.sitefoot{margin-top:64px;border-top:1px solid #E2E8F0;padding:36px 0 44px;text-align:left;color:#475569}
+.sitefoot .frow{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:18px}
+.sitefoot a{color:#1E293B;text-decoration:none;font-weight:600;font-size:15px}
+.sitefoot a:hover{color:#C2410C;text-decoration:underline}
+.sitefoot .lang{margin-left:auto;font-weight:600}
+.sitefoot .lang a{margin-left:14px;color:#64748B}
+.sitefoot .lang a.on{color:#0F172A;text-decoration:underline}
+.sitefoot .legal{border-top:1px solid #E2E8F0;padding-top:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.sitefoot .legal a{font-size:14px;color:#475569}
+.paybadges{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.paybadge{display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06);font-weight:800;font-size:15px;transition:transform .2s,box-shadow .2s}
+.paybadge:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+.pb-visa{color:#1A1F71;font-style:italic;letter-spacing:.04em}
+.pb-mc{color:#EB001B}.pb-mc i{color:#F79E1B;font-style:normal}
+.pb-amex{background:#2E77BC;color:#fff;border-color:#2E77BC}
+.pb-apple{background:#000;color:#fff;border-color:#000}
+.pb-gpay{color:#4285F4}.pb-gpay i{color:#34A853;font-style:normal}
+.pb-paypal{color:#003087;font-style:italic}.pb-paypal i{color:#0079C1;font-style:italic}
+.paymethod{transition:transform .2s,box-shadow .2s!important}
+.paymethod:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+@media(max-width:760px){.sitefoot .lang{margin-left:0}}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
+  <nav><a href="#tool">Tool</a><a href="/thesis">Thesis survey</a><a href="#pricing">Pricing</a><a href="#reviews">Reviews</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+</header>
+
+<div class="hero">
+  <h1>Notīri nekārtīgus CSV failus dažu sekunžu laikā</h1>
+  <p>Duplicates, stray spaces, dates in five formats — drop the file in, pick what to fix, download it clean. Built for deadline days.</p>
+  <div class="trust" aria-label="Why people use CsvSweep">
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Runs in your browser</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No uploads, ever</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1E293B"/><path d="M4.8 8.4l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</span>
+  </div>
+  <div class="counters" aria-label="CsvSweep in numbers">
+    <div class="counter"><b data-count="1000">1,000</b><span>free rows</span></div>
+    <div class="counter"><b data-count="2">2</b><span>files merged free</span></div>
+    <div class="counter"><b data-count="0">0</b><span>uploads, ever</span></div>
+    <div class="counter"><b data-count="100" data-suffix="%">100%</b><span>in your browser</span></div>
+  </div>
+</div>
+
+<section id="tool">
+<div class="card">
+  <h2>Clean your file</h2>
+  <div class="drop" id="drop">
+    <p><strong>Drag &amp; drop your CSV here</strong></p>
+    <p>or</p>
+    <div class="row" style="justify-content:center">
+      <label class="btn" for="fileInput">Choose a file</label>
+      <input class="hidden" type="file" id="fileInput" aria-label="Choose CSV files" accept=".csv,.txt,text/csv" multiple>
+      <button class="btn secondary" id="sampleBtn" type="button">Load sample messy data</button>
+    </div>
+    <p class="muted" id="fileInfo">Comma, semicolon and tab separated files all work. Free merges up to 2 files; Premium merges as many as you like.</p>
+  </div>
+
+  <details class="pastebox"><summary><strong>No file? Paste CSV text instead</strong></summary>
+    <p class="muted">Copy rows from Excel or Google Sheets and paste them here.</p>
+    <textarea id="pasteInput" aria-label="Paste CSV text" placeholder="Paste your CSV rows here…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn secondary" id="pasteBtn" type="button">Use pasted data</button></div>
+  </details>
+  <div class="notice warn" id="limitNotice" role="status" aria-live="polite"></div>
+  <div class="notice err" id="errorNotice" role="alert" aria-live="assertive"></div>
+  <div class="notice ok" id="okNotice" role="status" aria-live="polite"></div>
+
+  <div id="workArea" class="hidden">
+    <div class="stats" id="rawStats"></div>
+    <h3>Your data (first rows)</h3>
+    <div class="tablebox" id="rawTable"></div>
+
+    <div class="grid" style="margin-top:24px">
+      <div class="opts">
+        <h3>What should we fix?</h3>
+        <label><input type="checkbox" id="optDuplicates" checked><span><strong>Remove duplicate rows</strong><small>Exact copies of a row are kept only once.</small></span></label>
+        <label><input type="checkbox" id="optTrim" checked><span><strong>Trim spaces</strong><small>Removes leading and trailing spaces in every cell.</small></span></label>
+        <label><input type="checkbox" id="optDates" checked><span><strong>Standardize dates</strong><small>Turns 03/04/2026, 3.4.2026 and similar into 2026-04-03.</small></span></label>
+        <label><input type="checkbox" id="optEmpty" checked><span><strong>Remove empty rows</strong><small>Rows with nothing in them are dropped.</small></span></label>
+        <label><input type="checkbox" id="optEmptyCols"><span><strong>Remove empty columns</strong><small>Columns with nothing in any row are dropped.</small></span></label>
+        <label><input type="checkbox" id="optLowerEmails" checked><span><strong>Lowercase emails</strong><small>ANNA@Example.com becomes anna@example.com.</small></span></label>
+        <label><input type="checkbox" id="optNear"><span><strong>Remove near-duplicates</strong><span class="freebadge">FREE</span><small>Rows that are almost the same — say, a name with one letter wrong. Free up to 1,000 rows; Premium checks bigger files too.</small></span></label>
+        <label><input type="checkbox" id="optValidateEmails"><span><strong>Check email addresses</strong><span class="lock">PREMIUM</span><small>Adds an “Email check” column so you can spot addresses that look wrong.</small></span></label>
+      </div>
+      <div>
+        <h3>Saved settings <span class="freebadge">1 FREE</span></h3>
+        <p class="muted">Save the choices you use often, then load them in one click next time. Free includes 1 saved set; Premium saves as many as you like.</p>
+        <div class="row">
+          <input type="text" id="presetName" maxlength="60" aria-label="Preset name" placeholder="Preset name" style="text-transform:none;min-width:160px">
+          <button class="btn secondary" id="savePreset" type="button">Save preset</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="presetList" aria-label="Saved presets"><option value="">Choose a preset…</option></select>
+          <button class="btn secondary" id="loadPreset" type="button">Load</button>
+          <button class="btn secondary" id="deletePreset" type="button">Delete</button>
+        </div>
+        <h3 style="margin-top:22px">License key</h3>
+        <p class="muted" id="licenseStatus">Free plan. Enter your Premium key to unlock everything.</p>
+        <div class="row">
+          <input type="text" id="licenseInput" maxlength="20" aria-label="Premium license key" placeholder="MCC-XXXX-XXXX" autocomplete="off" spellcheck="false">
+          <button class="btn secondary" id="activateBtn" type="button">Activate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolgrid">
+      <div class="field"><label for="findInput">Find &amp; replace <span class="freebadge">FREE</span></label>
+        <input type="text" id="findInput" maxlength="500" placeholder="Find this text" style="text-transform:none">
+        <input type="text" id="replaceInput" maxlength="500" placeholder="Replace with (leave empty to delete)" style="text-transform:none;margin-top:8px">
+        <small>Swap one piece of text for another everywhere — for example, an old product name for the new one.</small>
+        <label class="checkline"><input type="checkbox" id="optRegex"><span><strong>Advanced find &amp; replace (pattern)</strong><span class="lock">PREMIUM</span><small>Find text by a pattern instead of exact words. Example: <code>\d+</code> finds any number. If you are not sure, leave this off.</small></span></label>
+      </div>
+      <div class="field"><label for="sortCol">Sort rows by <span class="freebadge">FREE</span></label>
+        <select id="sortCol"><option value="">Keep original order</option></select>
+        <select id="sortDir" aria-label="Sort direction" style="margin-top:8px"><option value="asc">A to Z / smallest first</option><option value="desc">Z to A / largest first</option></select>
+        <small>Put rows in order — by name, date, price, or any other column.</small>
+      </div>
+      <div class="field"><label for="splitCol">Split a column <span class="freebadge">FREE</span></label>
+        <select id="splitCol"><option value="">Do not split</option></select>
+        <input type="text" id="splitDelim" placeholder="Split on, e.g. space, comma, -" maxlength="3" style="text-transform:none;margin-top:8px">
+        <small>Turn one column into two or more — for example, “Anna Smith” into first name and last name.</small>
+      </div>
+      <div class="field"><label for="colSelect">Rename or move a column <span class="freebadge">FREE</span></label>
+        <select id="colSelect"></select>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="renameInput" maxlength="200" placeholder="New name" style="text-transform:none;flex:1;min-width:120px">
+          <button class="btn secondary" id="renameBtn" type="button">Rename</button>
+          <button class="btn secondary" id="moveLeftBtn" type="button" aria-label="Move column left">←</button>
+          <button class="btn secondary" id="moveRightBtn" type="button" aria-label="Move column right">→</button>
+        </div>
+        <small>Give a column a clearer name, or move it left or right.</small>
+      </div>
+      <div class="field"><label for="keyCol">Remove duplicates by one column <span class="lock">PREMIUM</span></label>
+        <select id="keyCol"><option value="">Do not use</option></select>
+        <small>Keep only the first row for each value in this column — for example, one row per email address. Rows where this column is empty are always kept.</small>
+      </div>
+      <div class="field"><label>Remove columns <span class="lock">PREMIUM</span></label>
+        <div class="colchecks" id="removeCols"></div>
+        <small>Tick every column you do not need, and they will all be left out of the cleaned file.</small>
+      </div>
+    </div>
+    <div class="progress" id="cleanProgress" role="progressbar" aria-label="Cleaning progress"><i></i></div>
+    <div class="row" style="margin-top:22px">
+      <button class="btn" id="cleanBtn" type="button">Clean data</button>
+      <button class="btn secondary" id="undoBtn" type="button">Undo</button>
+      <button class="btn secondary" id="resetBtn" type="button">Start over</button>
+      <span class="muted">Tip: Ctrl+Enter cleans.</span>
+    </div>
+
+    <div id="resultArea" class="hidden">
+      <h3 style="margin-top:26px">Cleaned data (first rows)</h3>
+      <div class="tablebox" id="cleanTable"></div>
+      <h3 style="margin-top:20px">What changed</h3>
+      <ul class="summary" id="summaryList"></ul>
+      <div class="row">
+        <button class="btn" id="downloadCsv" type="button">Download cleaned CSV</button>
+        <button class="btn secondary" id="downloadExcel" type="button">Download Excel file <span class="lock">PREMIUM</span></button>
+        <button class="btn secondary" id="downloadJson" type="button">Download JSON file <span class="lock">PREMIUM</span></button>
+        <button class="btn secondary" id="statsBtn" type="button">Show column numbers <span class="lock">PREMIUM</span></button>
+        <button class="btn secondary" id="copyResult" type="button">Copy result</button>
+        <button class="btn secondary" id="downloadSummary" type="button">Download change summary</button>
+      </div>
+      <p class="muted" style="font-size:14px">JSON is a file format other tools and websites can read. “Column numbers” shows, for each column, how many values it has, how many are different, and the smallest, largest and average number.</p>
+      <div id="statsArea" class="hidden">
+        <h3 style="margin-top:22px">Column numbers</h3>
+        <div class="tablebox" id="statsTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="demoTitle">
+<div class="card demo-card">
+  <div class="demo-head">
+    <h2 id="demoTitle">Messy in, clean out</h2>
+    <p>Watch the duplicate and empty rows get swept away.</p>
+  </div>
+  <div class="demo-grid">
+    <div>
+      <p class="demo-label bad">Before</p>
+      <div class="demo-table"><table>
+        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
+        <tbody>
+          <tr><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr class="dup"><td>&nbsp;Anna Liepa&nbsp;</td><td>ANNA@Example.com</td><td>03/04/2026</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@example.com</td><td>5.4.2026</td><td>&nbsp;8.00&nbsp;</td></tr>
+          <tr class="emptyrow"><td colspan="4" style="color:var(--muted)">(empty row)</td></tr>
+          <tr><td>Marta Kalna</td><td>MARTA@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="demo-arrow" aria-hidden="true">&#8594;</div>
+    <div>
+      <p class="demo-label good">After CsvSweep</p>
+      <div class="demo-table"><table>
+        <thead><tr><th>name</th><th>email</th><th>joined</th><th>amount</th></tr></thead>
+        <tbody>
+          <tr><td class="fixed">Anna Liepa</td><td class="fixed">anna@example.com</td><td class="fixed">2026-04-03</td><td>12.50</td></tr>
+          <tr><td>Janis Ozols</td><td>janis@example.com</td><td class="fixed">2026-04-05</td><td class="fixed">8.00</td></tr>
+          <tr><td>Marta Kalna</td><td class="fixed">marta@example.com</td><td>2026-04-06</td><td>20.00</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="demo-chips" aria-label="Changes in this example">
+    <span>1 duplicate removed</span><span>Spaces trimmed</span><span>Emails lowercased</span><span>Dates standardized</span><span>1 empty row dropped</span>
+  </div>
+  <div class="demo-cta"><a class="btn" href="#tool">Try it on your file</a></div>
+</div>
+</section>
+
+<section>
+<div class="grid">
+  <div class="card"><h3>1. Drop the file in</h3><p class="muted">Exports from Excel, Google Sheets, Shopify, your bank — if it's CSV, it works here.</p></div>
+  <div class="card"><h3>2. Pick what to fix</h3><p class="muted">Duplicates, spaces, date formats, empty rows. You see exactly what will change.</p></div>
+  <div class="card"><h3>3. Download and carry on</h3><p class="muted">Clean file plus a plain summary of every change, so you can trust the result.</p></div>
+  <div class="card"><h3>Built for real files</h3><p class="muted">Quoted fields, commas inside text, semicolons from European Excel — handled.</p></div>
+</div>
+</section>
+
+
+<section id="deadlines" aria-labelledby="deadlinesTitle">
+  <div class="deadlines-head">
+    <h2 id="deadlinesTitle">Made for deadlines</h2>
+    <p>The file has to be right, and there is no time to fix it row by row. CsvSweep does the boring part in seconds — and shows exactly what changed.</p>
+  </div>
+  <div class="deadline-grid">
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.5 12 13l9.5-4.5L12 4Z"/><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"/><path d="M21.5 8.5V15"/></svg></div>
+      <h3>Students, the night before</h3>
+      <p>Thesis, finals, group project due in the morning — and the survey export is a mess.</p>
+      <details class="acc"><summary>See examples</summary><ul>
+        <li>Survey and questionnaire exports with duplicate answers</li>
+        <li>Research data with dates in three different formats</li>
+        <li>Names and emails with stray spaces and capitals everywhere</li>
+      </ul>
+      <div class="deadline-note">Clean it in minutes, keep the change summary for your notes.</div></details>
+    </article>
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M12 12v3"/></svg></div>
+      <h3>Office workers, every week</h3>
+      <p>The weekly report, the CRM export, the list needed by lunch. Same cleanup, every time.</p>
+      <details class="acc"><summary>See examples</summary><ul>
+        <li>Merge exports from two systems into one tidy file</li>
+        <li>Remove duplicate contacts before the mail-out</li>
+        <li>Save your usual settings and reuse them next week</li>
+      </ul>
+      <div class="deadline-note">Drop it in, clean it, send it. Your data never leaves your browser.</div></details>
+    </article>
+    <article class="card deadline-card">
+      <div class="deadline-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6.3 1 3.4 3.4 0 0 1-5.4 0 3.2 3.2 0 0 1-6.3-1Z"/><path d="M9.5 20v-5h5v5"/></svg></div>
+      <h3>Small business, before import</h3>
+      <p>Product, order and customer files must be clean before import — one duplicate can fail it all.</p>
+      <details class="acc"><summary>See examples</summary><ul>
+        <li>Product and price lists with duplicates and messy prices</li>
+        <li>Customer lists with the same person entered three ways</li>
+        <li>Order exports that need one consistent date format</li>
+      </ul>
+      <div class="deadline-note">Fix the file first, import once, get on with selling.</div></details>
+    </article>
+  </div>
+  <div class="deadlines-cta"><a class="btn" href="#tool">Clean your file now</a></div>
+</section>
+
+<section id="pricing">
+<h2 style="text-align:center">Simple pricing</h2>
+<p class="muted" style="text-align:center">Start free — it does a lot. Upgrade when you need bigger files or the extra tools.</p>
+<div class="pricing">
+  <div class="card plan">
+    <h3>Free</h3>
+    <div class="price">$0</div>
+    <ul>
+      <li>Up to 1,000 rows</li>
+      <li>Merge up to 2 files into one</li>
+      <li>Remove duplicates and near-duplicates (typos and all)</li>
+      <li>Fix spaces and dates, remove empty rows and columns</li>
+      <li>Split a column, sort rows, find &amp; replace</li>
+      <li>1 saved set of settings</li>
+      <li>CSV download + change summary</li>
+      <li>No sign-up</li>
+    </ul>
+    <a class="btn secondary" href="#tool">Clean a file now</a>
+  </div>
+  <div class="card plan featured">
+    <h3>Premium</h3>
+    <div class="price">$6<small>/month</small></div>
+    <p class="muted">or $49/year — about two months free.</p>
+    <ul>
+      <li>Everything in Free, with no row limit</li>
+      <li>Merge as many files as you like</li>
+      <li>Remove duplicates by one column (e.g. one row per email)</li>
+      <li>Advanced find &amp; replace using patterns</li>
+      <li>Check email addresses and flag ones that look wrong</li>
+      <li>Remove many columns at once</li>
+      <li>Column numbers: counts, smallest, largest, average</li>
+      <li>Excel and JSON downloads</li>
+      <li>As many saved settings as you like</li>
+    </ul>
+    <div class="row">
+      <a class="btn" data-checkout="monthly" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
+      <a class="btn secondary" data-checkout="yearly" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener">$49/year</a>
+    </div>
+    <div class="paymethods" aria-label="Payment methods">
+      <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod soon" id="paypalBadge">PayPal</span>
+    </div>
+    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Your license key is emailed after payment — paste it into the tool above to unlock Premium. Cancel anytime.</p>
+    <div id="paypalArea" class="hidden">
+      <h4>Or pay with PayPal</h4>
+      <p class="muted" style="font-size:14px;margin:0">Same Premium, paid through your PayPal account. Your license key is emailed after payment — if it has not arrived within a day, reply to your PayPal receipt and we will sort it out.</p>
+      <div class="paypal-btn" id="paypalMonthly" aria-label="PayPal monthly subscription"></div>
+      <div class="paypal-btn" id="paypalYearly" aria-label="PayPal yearly subscription"></div>
+      <p class="muted" id="paypalStatus" style="font-size:14px" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<details class="acc"><summary>Compare Free and Premium in detail</summary><table class="compare" aria-label="Free and Premium compared">
+  <thead><tr><th>What you get</th><th>Free</th><th>Premium</th></tr></thead>
+  <tbody>
+    <tr><td>Rows cleaned</td><td>Up to 1,000</td><td class="yes">Unlimited</td></tr>
+    <tr><td>Files merged at once</td><td>Up to 2</td><td class="yes">Unlimited</td></tr>
+    <tr><td>Duplicates, spaces, dates, empty rows</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Near-duplicates (small typos)</td><td class="yes">Yes, up to 1,000 rows</td><td class="yes">Yes, bigger files too</td></tr>
+    <tr><td>Split a column, sort, find &amp; replace</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Saved settings</td><td>1 set</td><td class="yes">Unlimited</td></tr>
+    <tr><td>Duplicates by one column (e.g. email)</td><td>—</td><td class="yes">Yes</td></tr>
+    <tr><td>Advanced find &amp; replace (patterns)</td><td>—</td><td class="yes">Yes</td></tr>
+    <tr><td>Email address check</td><td>—</td><td class="yes">Yes</td></tr>
+    <tr><td>Remove many columns at once</td><td>—</td><td class="yes">Yes</td></tr>
+    <tr><td>Column numbers (counts and averages)</td><td>—</td><td class="yes">Yes</td></tr>
+    <tr><td>Downloads</td><td>CSV + summary</td><td class="yes">CSV, Excel, JSON + summary</td></tr>
+  </tbody>
+</table></details>
+</section>
+
+<section id="privacy">
+<div class="card">
+  <h2>Your data stays yours</h2>
+  <p>Everything happens in your browser. Your file is never uploaded or stored. Close the tab and it's gone.</p>
+  <details class="acc"><summary>How can I be sure?</summary><p class="muted">Load the page, disconnect from the internet, and clean a file — it still works. There is simply nowhere for your data to go.</p></details>
+</div>
+</section>
+
+<section id="faq">
+<h2>Questions</h2>
+<details><summary>What file types work?</summary><p>CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons.</p></details>
+<details><summary>Is my data uploaded anywhere?</summary><p>No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works.</p></details>
+<details><summary>What happens with files over 1,000 rows on the free plan?</summary><p>The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely.</p></details>
+<details><summary>How do I unlock Premium after paying?</summary><p>You'll get a license key by email (it looks like MCC-XXXX-XXXX). Paste it into the license field in the tool and Premium unlocks on that browser.</p></details>
+<details><summary>Can it merge several files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
+<details><summary>What if a date could be read two ways?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
+</section>
+
+<section id="reviews">
+<h2>Reviews</h2>
+<div class="grid">
+<div id="reviewsList" aria-live="polite">
+  <div class="empty">
+    <p style="margin:0"><strong>No reviews yet — be the first.</strong></p>
+    <p style="margin:8px 0 0">CsvSweep is new. If it saved you a headache, a short honest review helps the next person decide.</p>
+  </div>
+</div>
+<div class="card formcard">
+  <h3>Leave a review</h3>
+  <form id="reviewForm" novalidate>
+    <label for="reviewName">Your name</label>
+    <input type="text" id="reviewName" name="name" maxlength="60" autocomplete="name" placeholder="e.g. Anna">
+    <label id="starsLabel">Your rating</label>
+    <div class="stars" role="radiogroup" aria-labelledby="starsLabel" id="stars">
+      <button type="button" data-star="1" role="radio" aria-checked="false" aria-label="1 star">&#9733;</button>
+      <button type="button" data-star="2" role="radio" aria-checked="false" aria-label="2 stars">&#9733;</button>
+      <button type="button" data-star="3" role="radio" aria-checked="false" aria-label="3 stars">&#9733;</button>
+      <button type="button" data-star="4" role="radio" aria-checked="false" aria-label="4 stars">&#9733;</button>
+      <button type="button" data-star="5" role="radio" aria-checked="false" aria-label="5 stars">&#9733;</button>
+    </div>
+    <label for="reviewText">What did you use it for?</label>
+    <textarea id="reviewText" name="review" rows="4" maxlength="1000" placeholder="Cleaned a Shopify export with duplicate rows..."></textarea>
+    <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="reviewHp" name="company" tabindex="-1" autocomplete="off"></label></div>
+    <p style="margin-top:16px"><button class="btn" type="submit" id="reviewBtn">Send review</button></p>
+    <div class="formmsg" id="reviewMsg" role="status" aria-live="polite"></div>
+  </form>
+</div>
+</div>
+</section>
+
+<section id="updates">
+<div class="card formcard">
+  <h2 style="font-size:24px">Get product updates</h2>
+  <p class="muted">Occasional emails when something genuinely useful ships — new features, not noise. No spam, unsubscribe any time.</p>
+  <form id="emailForm" novalidate>
+    <div class="row">
+      <input type="email" id="emailInput" maxlength="254" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:240px">
+      <button class="btn" type="submit" id="emailBtn">Sign me up</button>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="emailHp" name="company" tabindex="-1" autocomplete="off"></label></div>
+    <div class="formmsg" id="emailMsg" role="status" aria-live="polite"></div>
+  </form>
+  <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> there is no separate sign-in. If you go Premium, your license key is your sign-in — paste it into the tool and Premium unlocks on that browser. Keep the key somewhere safe, like your email.</p>
+</div>
+</section>
+
+<footer class="sitefoot"><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc">Master<i>card</i></span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">Apple&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div>
+<div class="frow"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/sitemap.xml">Sitemap</a><a href="/fees">Fees</a><a href="/security">Security</a><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a><span class="lang"><a href="/lv" class="on">Latviešu</a><a href="/">English</a><a href="/ru">Русский</a></span></div>
+<div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- core logic (pure functions) ---------- */
+function detectDelimiter(text){
+  var lines=text.split(/\r\n|\r|\n/);
+  var firstLine=lines[0]||"";
+  if(!/[,;\t]/.test(firstLine)){
+    for(var li=1;li<Math.min(lines.length,10);li++){
+      if(/[,;\t]/.test(lines[li])){firstLine=lines[li];break;}
+    }
+  }
+  var counts={",":0,";":0,"\t":0},inQ=false;
+  for(var i=0;i<firstLine.length;i++){
+    var c=firstLine[i];
+    if(c==='"')inQ=!inQ;
+    else if(!inQ&&counts.hasOwnProperty(c))counts[c]++;
+  }
+  var best=",",bestN=-1;
+  for(var k in counts){if(counts[k]>bestN){bestN=counts[k];best=k;}}
+  return best;
+}
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  var delim=detectDelimiter(text);
+  var rows=[],row=[],cell="",inQ=false,i,c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text[i+1]==='"'){cell+='"';i++;}
+        else inQ=false;
+      }else cell+=c;
+    }else if(c==='"'&&cell===""){inQ=true;}
+    else if(c===delim){row.push(cell);cell="";}
+    else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+    else if(c==="\r"){
+      if(text[i+1]==="\n")i++;
+      row.push(cell);rows.push(row);row=[];cell="";
+    }
+    else cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+function escapeCSVCell(v){
+  v=String(v==null?"":v);
+  /* Spreadsheet formula guard: a cell starting with = + - @ would run as a
+     formula when the download is opened in Excel/Sheets. Prefixing with an
+     apostrophe keeps it as plain text. Plain negative numbers stay numeric. */
+  var probe=v.replace(/^[\s\u0000-\u001f\ufeff]+/,"");
+  if(/^[=+@|%]/.test(probe)||(/^-/.test(probe)&&!/^-\d+(\.\d+)?$/.test(probe.trim())))v="'"+v;
+  if(/[",\n\r]/.test(v)||/^\s|\s$/.test(v))return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function toCSV(rows){
+  /* UTF-8 BOM so Excel on Windows shows accented characters correctly. */
+  return "\uFEFF"+rows.map(function(r){return r.map(escapeCSVCell).join(",");}).join("\r\n")+"\r\n";
+}
+function pad2(n){return (n<10?"0":"")+n;}
+function isRealDate(y,mo,d){
+  y=+y;mo=+mo;d=+d;
+  if(mo<1||mo>12||d<1)return false;
+  var leap=(y%4===0&&y%100!==0)||y%400===0;
+  var days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return d<=days[mo-1];
+}
+function standardizeDate(value){
+  var v=String(value).trim(),m;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  m=v.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/);
+  if(m){
+    if(!isRealDate(m[1],m[2],m[3]))return value;
+    return m[1]+"-"+pad2(+m[2])+"-"+pad2(+m[3]);
+  }
+  m=v.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
+  if(m){
+    var a=+m[1],b=+m[2],y=m[3],d,mo;
+    if(a>12&&b<=12){d=a;mo=b;}
+    else if(b>12&&a<=12){mo=a;d=b;}
+    else{d=a;mo=b;} /* default day/month/year */
+    if(!isRealDate(y,mo,d))return value;
+    return y+"-"+pad2(mo)+"-"+pad2(d);
+  }
+  m=v.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if(m){
+    var a2=+m[1],b2=+m[2],d2,mo2;
+    if(a2>12){d2=a2;mo2=b2;}
+    else if(b2>12){mo2=a2;d2=b2;}
+    else{d2=a2;mo2=b2;}
+    if(!isRealDate(m[3],mo2,d2))return value;
+    return m[3]+"-"+pad2(mo2)+"-"+pad2(d2);
+  }
+  return value;
+}
+function levenshtein(a,b){
+  var m=a.length,n=b.length;
+  if(!m)return n;if(!n)return m;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    var t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function similarity(a,b){
+  if(a===b)return 1;
+  var max=Math.max(a.length,b.length);
+  if(!max)return 1;
+  return 1-levenshtein(a,b)/max;
+}
+function cleanData(rows,opts){
+  var stats={rowsBefore:0,rowsAfter:0,duplicatesRemoved:0,nearDuplicatesRemoved:0,nearDuplicatesSkipped:false,cellsTrimmed:0,datesStandardized:0,emptyRowsRemoved:0,truncatedRows:0,emptyColumnsRemoved:0,emailsLowercased:0,replacements:0,sortedBy:'',columnsSplit:0,keyDuplicatesRemoved:0,columnsRemoved:0,invalidEmails:0,regexError:false};
+  if(!rows.length)return{rows:[],stats:stats};
+  var header=rows[0].slice();
+  if(opts.trim)header=header.map(function(c){return String(c).trim();});
+  var body=rows.slice(1);
+  var maxWidth=header.length;
+  body.forEach(function(r){if(r.length>maxWidth)maxWidth=r.length;});
+  while(header.length<maxWidth)header.push("");
+  stats.rowsBefore=body.length;
+  if(opts.removeColumns&&opts.removeColumns.length){
+    var dropCols=Object.create(null);
+    opts.removeColumns.forEach(function(ci){if(ci>=0&&ci<header.length)dropCols[ci]=1;});
+    var dropCount=Object.keys(dropCols).length;
+    if(dropCount&&dropCount<header.length){
+      function remapIndex(idx){
+        if(idx==null||idx<0||dropCols[idx])return -1;
+        var shift=0;Object.keys(dropCols).forEach(function(d){if(+d<idx)shift++;});
+        return idx-shift;
+      }
+      opts=Object.assign({},opts,{sortCol:remapIndex(opts.sortCol),keyDedupeCol:remapIndex(opts.keyDedupeCol),
+        split:(opts.split&&remapIndex(opts.split.col)>=0)?{col:remapIndex(opts.split.col),delim:opts.split.delim}:null});
+      var keepIdx=[];
+      header.forEach(function(h,ci){if(!dropCols[ci])keepIdx.push(ci);});
+      header=keepIdx.map(function(ci){return header[ci];});
+      body=body.map(function(r){return keepIdx.map(function(ci){return r[ci]==null?"":r[ci];});});
+      stats.columnsRemoved=dropCount;
+    }
+  }
+  var out=[];
+  body.forEach(function(r){
+    var cells=r.slice();
+    while(cells.length<header.length)cells.push("");
+    if(opts.trim){
+      cells=cells.map(function(c){
+        var t=String(c).trim();
+        if(t!==c)stats.cellsTrimmed++;
+        return t;
+      });
+    }
+    if(opts.dates){
+      cells=cells.map(function(c){
+        var d=standardizeDate(c);
+        if(d!==c)stats.datesStandardized++;
+        return d;
+      });
+    }
+    if(opts.empty&&cells.every(function(c){return String(c).trim()==="";})){
+      stats.emptyRowsRemoved++;return;
+    }
+    out.push(cells);
+  });
+  if(opts.duplicates){
+    var seen=Object.create(null),deduped=[];
+    out.forEach(function(r){
+      var key=r.join("\u0001");
+      if(seen[key]){stats.duplicatesRemoved++;}
+      else{seen[key]=1;deduped.push(r);}
+    });
+    out=deduped;
+  }
+  if(opts.keyDedupeCol>=0&&opts.keyDedupeCol<header.length){
+    var seenKeys=Object.create(null),keyKept=[];
+    out.forEach(function(r){
+      var k=String(r[opts.keyDedupeCol]==null?"":r[opts.keyDedupeCol]).trim().toLowerCase();
+      if(k===""){keyKept.push(r);return;} /* blank key: never collapse */
+      if(seenKeys[k]){stats.keyDuplicatesRemoved++;}
+      else{seenKeys[k]=1;keyKept.push(r);}
+    });
+    out=keyKept;
+  }
+  if(opts.nearDuplicates&&out.length>3000){
+    /* Comparing every row with every other row gets very slow on big files,
+       so skip this step rather than freezing the page. */
+    stats.nearDuplicatesSkipped=true;
+  }else if(opts.nearDuplicates){
+    var kept=[];
+    function isNumericCell(v){return /^-?\d+([.,]\d+)?$/.test(String(v).trim());}
+    function rowsNear(a,b){
+      var diffs=0;
+      var len=Math.max(a.length,b.length);
+      for(var i=0;i<len;i++){
+        var x=String(a[i]==null?"":a[i]),y=String(b[i]==null?"":b[i]);
+        if(x===y)continue;
+        /* A different number (order id, amount, date) means a different
+           record, not a typo — never merge those. */
+        if(isNumericCell(x)||isNumericCell(y))return false;
+        if(similarity(x.toLowerCase(),y.toLowerCase())<0.75)return false;
+        if(++diffs>2)return false;
+      }
+      return diffs>0;
+    }
+    out.forEach(function(r){
+      var isNear=false;
+      for(var i=0;i<kept.length;i++){
+        if(rowsNear(r,kept[i])){isNear=true;break;}
+      }
+      if(isNear)stats.nearDuplicatesRemoved++;
+      else kept.push(r);
+    });
+    out=kept;
+  }
+  if(opts.sortCol>=0&&opts.sortCol<header.length){
+    var dir=opts.sortDir==="desc"?-1:1,si=opts.sortCol;
+    out=out.slice().sort(function(a,b){
+      var x=String(a[si]==null?"":a[si]),y=String(b[si]==null?"":b[si]);
+      var nx=parseFloat(x.replace(",",".")),ny=parseFloat(y.replace(",","."));
+      if(x.trim()!==""&&y.trim()!==""&&!isNaN(nx)&&!isNaN(ny)&&/^-?[\d.,]+$/.test(x.trim())&&/^-?[\d.,]+$/.test(y.trim()))return (nx-ny)*dir;
+      return x.localeCompare(y,undefined,{numeric:true,sensitivity:"base"})*dir;
+    });
+    stats.sortedBy=header[si];
+  }
+  if(opts.lowerEmails){
+    out=out.map(function(r){return r.map(function(c){
+      var t=String(c);
+      if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.trim())&&t!==t.toLowerCase()){stats.emailsLowercased++;return t.toLowerCase();}
+      return c;});});
+  }
+  if(opts.find&&opts.regex){
+    var pattern=null;
+    try{pattern=new RegExp(opts.find,"g");}catch(e){stats.regexError=true;}
+    if(pattern){
+      out=out.map(function(r){return r.map(function(c){
+        var t=String(c),matches=t.match(pattern);
+        if(!matches)return c;
+        stats.replacements+=matches.length;
+        return t.replace(pattern,opts.replace||"");});});
+    }
+  }else if(opts.find){
+    out=out.map(function(r){return r.map(function(c){
+      var t=String(c);if(t.indexOf(opts.find)===-1)return c;
+      stats.replacements+=t.split(opts.find).length-1;
+      return t.split(opts.find).join(opts.replace||"");});});
+  }
+  if(opts.split&&opts.split.delim&&opts.split.col>=0&&opts.split.col<header.length){
+    var sc=opts.split.col,parts=1;
+    out.forEach(function(r){parts=Math.max(parts,String(r[sc]==null?"":r[sc]).split(opts.split.delim).length);});
+    if(parts>1){
+      var base=header[sc]||("Column "+(sc+1));
+      var newHeader=header.slice(0,sc);
+      for(var pi=0;pi<parts;pi++)newHeader.push(base+" "+(pi+1));
+      header=newHeader.concat(header.slice(sc+1));
+      out=out.map(function(r){
+        var ps=String(r[sc]==null?"":r[sc]).split(opts.split.delim);
+        while(ps.length<parts)ps.push("");
+        return r.slice(0,sc).concat(ps.map(function(x){return x.trim();})).concat(r.slice(sc+1));});
+      stats.columnsSplit=parts;
+    }
+  }
+  if(opts.validateEmails){
+    var emailCols=[];
+    header.forEach(function(h,ci){if(/e-?mail/i.test(String(h)))emailCols.push(ci);});
+    if(!emailCols.length){
+      header.forEach(function(h,ci){
+        if(out.some(function(r){return String(r[ci]==null?"":r[ci]).indexOf("@")!==-1;}))emailCols.push(ci);
+      });
+    }
+    if(emailCols.length){
+      header=header.concat(["Email check"]);
+      out=out.map(function(r){
+        var verdict="";
+        emailCols.forEach(function(ci){
+          var v=String(r[ci]==null?"":r[ci]).trim();
+          if(!v)return;
+          if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){if(verdict==="")verdict="OK";}
+          else verdict="Check this";
+        });
+        if(verdict==="Check this")stats.invalidEmails++;
+        return r.concat([verdict]);
+      });
+    }
+  }
+  if(opts.emptyColumns){
+    var keep=[];
+    for(var ci=0;ci<header.length;ci++){
+      var any=out.some(function(r){return String(r[ci]==null?"":r[ci]).trim()!=="";});
+      if(any)keep.push(ci);else stats.emptyColumnsRemoved++;
+    }
+    if(keep.length&&keep.length<header.length){
+      header=keep.map(function(i){return header[i];});
+      out=out.map(function(r){return keep.map(function(i){return r[i];});});
+    }
+  }
+  stats.rowsAfter=out.length;
+  return{rows:[header].concat(out),stats:stats};
+}
+function toJSON(rows){
+  if(!rows.length)return "[]";
+  var header=rows[0],names=[],used=Object.create(null);
+  header.forEach(function(h,i){
+    var name=String(h==null?"":h).trim()||("column_"+(i+1));
+    if(used[name]){var n=2;while(used[name+"_"+n])n++;name=name+"_"+n;}
+    used[name]=1;names.push(name);
+  });
+  var objects=rows.slice(1).map(function(r){
+    var o={};
+    names.forEach(function(name,i){
+      var v=r[i]==null?"":String(r[i]),t=v.trim();
+      if(/^-?(0|[1-9]\d*)(\.\d+)?$/.test(t)&&t.replace(/[-.]/g,"").length<=15)o[name]=Number(t);
+      else if(/^-?(0|[1-9]\d*),\d{1,2}$/.test(t))o[name]=Number(t.replace(",","."));
+      else o[name]=v;
+    });
+    return o;
+  });
+  return JSON.stringify(objects,null,2);
+}
+function columnStats(rows){
+  if(!rows.length)return [];
+  var header=rows[0],body=rows.slice(1);
+  return header.map(function(h,ci){
+    var count=0,unique=Object.create(null),uniqueCount=0,nums=[];
+    body.forEach(function(r){
+      var v=String(r[ci]==null?"":r[ci]).trim();
+      if(v==="")return;
+      count++;
+      if(!(v in unique)){unique[v]=1;uniqueCount++;}
+      var num=null;
+      if(/^-?(0|[1-9]\d*)(\.\d+)?$/.test(v))num=Number(v);
+      else if(/^-?(0|[1-9]\d*),\d+$/.test(v))num=Number(v.replace(",","."));
+      if(num!==null&&isFinite(num))nums.push(num);
+    });
+    var result={column:String(h==null?"":h)||("Column "+(ci+1)),count:count,unique:uniqueCount,
+      numericCount:nums.length,min:null,max:null,average:null};
+    if(nums.length){
+      result.min=Math.min.apply(null,nums);
+      result.max=Math.max.apply(null,nums);
+      result.average=nums.reduce(function(a,b){return a+b;},0)/nums.length;
+    }
+    return result;
+  });
+}
+function validLicenseKey(key){
+  return /^MCC-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(String(key||"").trim().toUpperCase());
+}
+function mergeDatasets(datasets){
+  if(!datasets.length)return[];
+  /* Align columns by header name (files may order columns differently or
+     have an extra column) instead of blindly stacking rows. */
+  var header=[],seen=Object.create(null);
+  datasets.forEach(function(ds){
+    (ds[0]||[]).forEach(function(h){
+      var key=String(h).trim().toLowerCase();
+      if(!(key in seen)){seen[key]=header.length;header.push(String(h).trim());}
+    });
+  });
+  var out=[header];
+  datasets.forEach(function(ds){
+    var cols=(ds[0]||[]).map(function(h){return seen[String(h).trim().toLowerCase()];});
+    for(var i=1;i<ds.length;i++){
+      var row=new Array(header.length).fill("");
+      ds[i].forEach(function(v,ci){if(cols[ci]!=null)row[cols[ci]]=v;});
+      out.push(row);
+    }
+  });
+  return out;
+}
+/* Real .xlsx writer: an xlsx file is a ZIP of XML parts. Entries are stored
+   uncompressed (method 0), which Excel, LibreOffice and Google Sheets all
+   accept, so no compression library is needed. */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_TABLE[n]=c>>>0;}
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  /* files: [{name, data:Uint8Array}] -> Uint8Array (ZIP, stored entries) */
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  function u16(v){return new Uint8Array([v&255,(v>>8)&255]);}
+  function u32(v){return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);}
+  function push(b){chunks.push(b);offset+=b.length;}
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data),start=offset;
+    push(u32(0x04034b50));push(u16(20));push(u16(0x0800));push(u16(0));
+    push(u16(0));push(u16(0x21));push(u32(crc));push(u32(f.data.length));push(u32(f.data.length));
+    push(u16(name.length));push(u16(0));push(name);push(f.data);
+    central.push({name:name,crc:crc,size:f.data.length,start:start});
+  });
+  var centralStart=offset;
+  central.forEach(function(c){
+    push(u32(0x02014b50));push(u16(20));push(u16(20));push(u16(0x0800));push(u16(0));
+    push(u16(0));push(u16(0x21));push(u32(c.crc));push(u32(c.size));push(u32(c.size));
+    push(u16(c.name.length));push(u16(0));push(u16(0));push(u16(0));push(u16(0));
+    push(u32(0));push(u32(c.start));push(c.name);
+  });
+  var centralSize=offset-centralStart;
+  push(u32(0x06054b50));push(u16(0));push(u16(0));push(u16(central.length));push(u16(central.length));
+  push(u32(centralSize));push(u32(centralStart));push(u16(0));
+  var out=new Uint8Array(offset),pos=0;
+  chunks.forEach(function(c){out.set(c,pos);pos+=c.length;});
+  return out;
+}
+function colName(i){var s="";i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function toXLSX(rows){
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach(function(r,ri){
+    sheet+='<row r="'+(ri+1)+'">';
+    r.forEach(function(c,ci){
+      var ref=colName(ci)+(ri+1),v=String(c==null?"":c);
+      var t=v.trim();
+      /* Numeric only when safe: leading-zero ids (00123) and very long
+         numbers stay text so Excel does not mangle them. A decimal comma
+         (12,50 from European files) becomes a real number. */
+      var num=null;
+      if(/^-?(0|[1-9]\d*)(\.\d+)?$/.test(t)&&t.replace(/[-.]/g,"").length<=15)num=t;
+      else if(/^-?(0|[1-9]\d*),\d{1,2}$/.test(t))num=t.replace(",",".");
+      if(num!==null)sheet+='<c r="'+ref+'"><v>'+esc(num)+'</v></c>';
+      else if(v!==""){
+        var clean=v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"");
+        sheet+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(clean)+'</t></is></c>';
+      }
+    });
+    sheet+='</row>';
+  });
+  sheet+='</sheetData></worksheet>';
+  var enc=new TextEncoder();
+  return zipStore([
+    {name:"[Content_Types].xml",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')},
+    {name:"_rels/.rels",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:"xl/workbook.xml",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Cleaned data" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+    {name:"xl/_rels/workbook.xml.rels",data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')},
+    {name:"xl/worksheets/sheet1.xml",data:enc.encode(sheet)}
+  ]);
+}
+/* ---------- app ---------- */
+var FREE_LIMIT=1000;
+/* License verification endpoint (Cloudflare Worker, see worker/README.md).
+   Set this to the deployed Worker URL, e.g. "https://csvsweep-license.<account>.workers.dev".
+   While empty, activation falls back to checking the key format only. */
+var WORKER_URL="https://csvsweep-license.reinis-kuzmanis.workers.dev";
+/* Reviews + email signup endpoints (see worker/reviews-email.md for free setup options).
+   Set these to the deployed endpoint URLs. While empty, the forms show an
+   "opening soon" message and store/send nothing. */
+var REVIEWS_ENDPOINT="https://csvsweep-license.reinis-kuzmanis.workers.dev/reviews";
+var EMAIL_ENDPOINT="https://csvsweep-license.reinis-kuzmanis.workers.dev/subscribe";
+/* PayPal subscriptions. Fill these in from the PayPal Developer dashboard
+   (Apps & Credentials + Subscriptions plans for $6/month and $49/year).
+   While PAYPAL_CLIENT_ID is empty the PayPal area stays hidden and the
+   badge says "coming soon". License keys for PayPal buyers are emailed
+   manually until a PayPal webhook is wired into the worker. */
+var PAYPAL_CLIENT_ID="BAA5zjTPXUdoolI40-ETx9ku9euwirr7sfqPlv5lMrnXFTkLb44QSCvL3fh-4GDiV3U1sQSsOxlHC-QikI";
+var PAYPAL_PLAN_MONTHLY="P-3FX42788U1152574UNMU32CY";
+var PAYPAL_PLAN_YEARLY="P-2L338628M4972141BNMU32UA";
+var state={datasets:[],fileNames:[],cleaned:null,stats:null,premium:false};
+var SAMPLE=[
+"Order ID,Customer,Email,Order date,Product,Qty,Price",
+"1001, Anna Smith ,anna@example.com,03/04/2026,Blue mug,2,12.50",
+"1002,Ben Carter,ben@example.com,2026-04-04,Green plate,1,18.00",
+"1001, Anna Smith ,anna@example.com,03/04/2026,Blue mug,2,12.50",
+"1003,Clara Diaz,clara@example.com,5.4.2026,\"Bowl, large\",4,9.99",
+",,,,,,",
+"1004,David Kim,david@example.com,04/06/2026,Blue mug,1,12.50",
+"1005,Emma Wilson,emma@example.com,2026/04/07,Tea pot,1,34.00",
+"1006,Frank Moore ,frank@example.com,08.04.2026,Green plate,3,18.00",
+"1007,Grace Lee,grace@example.com,09/04/2026,\"Bowl, large\",2,9.99"
+].join("\n");
+function $(id){return document.getElementById(id);}
+function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function storeRemove(k){try{localStorage.removeItem(k);}catch(e){}}
+function loadPresets(){
+  var out=Object.create(null);
+  try{
+    var raw=JSON.parse(storeGet("mcc_presets")||"{}");
+    Object.keys(raw).forEach(function(k){out[k]=raw[k];});
+  }catch(e){}
+  return out;
+}
+function escHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function showNotice(id,html){var el=$(id);el.innerHTML=html;el.classList.add("show");}
+function hideNotice(id){$(id).classList.remove("show");}
+function renderTable(el,rows){
+  if(!rows.length){el.innerHTML="<p class='muted' style='padding:14px'>Nothing to show.</p>";return;}
+  var html="<table><thead><tr>"+rows[0].map(function(h){return "<th>"+escHtml(h)+"</th>";}).join("")+"</tr></thead><tbody>";
+  rows.slice(1,21).forEach(function(r){
+    html+="<tr>"+r.map(function(c){return "<td>"+escHtml(c)+"</td>";}).join("")+"</tr>";
+  });
+  html+="</tbody></table>";
+  el.innerHTML=html;
+}
+function currentRows(){
+  if(state.datasets.length===1)return state.datasets[0];
+  return mergeDatasets(state.datasets);
+}
+
+function verifyLicense(key){
+  /* Resolves true/false. With WORKER_URL set, the Worker checks the key's
+     signature server-side; without it, only the format is checked. */
+  if(!validLicenseKey(key))return Promise.resolve(false);
+  if(!WORKER_URL)return Promise.resolve(true);
+  return fetch(WORKER_URL.replace(/\/$/,"")+"/verify",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({key:key})
+  }).then(function(r){return r.json();})
+    .then(function(d){return !!(d&&d.valid);})
+    .catch(function(){return null;}); /* null = could not check (offline) */
+}
+function initPayPal(){
+  if(!PAYPAL_CLIENT_ID||(!PAYPAL_PLAN_MONTHLY&&!PAYPAL_PLAN_YEARLY))return;
+  var area=$("paypalArea"),badge=$("paypalBadge"),status=$("paypalStatus");
+  if(!area)return;
+  area.classList.remove("hidden");
+  if(badge){badge.textContent="PayPal";badge.classList.remove("soon");}
+  var script=document.createElement("script");
+  script.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL_CLIENT_ID)+"&vault=true&intent=subscription";
+  script.onload=function(){
+    if(!window.paypal){status.textContent="PayPal could not load — please use the card checkout above.";return;}
+    [["paypalMonthly",PAYPAL_PLAN_MONTHLY,"monthly"],["paypalYearly",PAYPAL_PLAN_YEARLY,"yearly"]].forEach(function(cfg){
+      var el=$(cfg[0]);
+      if(!el||!cfg[1]){if(el)el.style.display="none";return;}
+      window.paypal.Buttons({
+        style:{shape:"rect",color:"gold",layout:"vertical",label:"subscribe"},
+        createSubscription:function(data,actions){
+          return actions.subscription.create({plan_id:cfg[1]});
+        },
+        onApprove:function(data){
+          status.textContent="Thanks — your PayPal subscription ("+cfg[2]+") is active. Your license key will be emailed to your PayPal address; paste it into the tool above to unlock Premium. Keep your subscription ID safe: "+(data.subscriptionID||"");
+          try{localStorage.setItem("mcc_paypal_subscription",data.subscriptionID||"");}catch(e){}
+        },
+        onError:function(){
+          status.textContent="Something went wrong with PayPal — no payment was taken. Please try again or use the card checkout above.";
+        }
+      }).render(el);
+    });
+  };
+  script.onerror=function(){status.textContent="PayPal could not load — please use the card checkout above.";};
+  document.head.appendChild(script);
+}
+function refreshPremiumUI(){
+  $("licenseStatus").textContent=state.premium
+    ?"Premium is active on this browser. Unlimited rows and files, the extra tools, Excel and JSON downloads, and unlimited saved settings are unlocked."
+    :"Free plan. Enter your Premium key to unlock everything.";
+  if(state.premium)$("licenseInput").value=storeGet("mcc_license")||"";
+}
+function loadDatasets(datasets,names){
+  state.datasets=datasets;state.fileNames=names;state.cleaned=null;
+  hideNotice("errorNotice");hideNotice("okNotice");
+  var rows=currentRows();
+  var dataRows=Math.max(0,rows.length-1);
+  $("workArea").classList.remove("hidden");
+  $("resultArea").classList.add("hidden");
+  $("fileInfo").textContent=names.join(", ")+" loaded.";
+  $("rawStats").innerHTML=
+    "<div class='stat'><b>"+dataRows.toLocaleString()+"</b><span>rows</span></div>"+
+    "<div class='stat'><b>"+(rows[0]?rows[0].length:0)+"</b><span>columns</span></div>"+
+    "<div class='stat'><b>"+names.length+"</b><span>file"+(names.length>1?"s":"")+"</span></div>"+
+    "<div class='stat'><b>"+(state.premium?"Premium":"Free")+"</b><span>plan</span></div>";
+  renderTable($("rawTable"),rows);
+  ["sortCol","splitCol","colSelect","keyCol"].forEach(function(id){
+    var sel=$(id);var first=id==="sortCol"?"Keep original order":(id==="splitCol"?"Do not split":(id==="keyCol"?"Do not use":null));
+    sel.innerHTML=first?"<option value=''>"+first+"</option>":"";
+    (rows[0]||[]).forEach(function(h,i){var o=document.createElement("option");o.value=i;o.textContent=h||("Column "+(i+1));sel.appendChild(o);});
+  });
+  $("removeCols").innerHTML=(rows[0]||[]).map(function(h,i){
+    return "<label><input type='checkbox' class='removeColCheck' value='"+i+"'><span>"+escHtml(h||("Column "+(i+1)))+"</span></label>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".removeColCheck"),function(cb){
+    cb.addEventListener("change",function(){
+      if(cb.checked&&!state.premium){cb.checked=false;
+        showNotice("limitNotice","<strong>Removing many columns at once is a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock it.");}
+    });
+  });
+  $("statsArea").classList.add("hidden");
+  if(!state.premium&&dataRows>FREE_LIMIT){
+    showNotice("limitNotice","<strong>This file has "+dataRows.toLocaleString()+" rows.</strong> The free plan cleans the first "+FREE_LIMIT.toLocaleString()+". <a href='#pricing'>Go Premium</a> for unlimited rows.");
+  }else hideNotice("limitNotice");
+}
+function readFiles(fileList){
+  var files=Array.prototype.slice.call(fileList);
+  if(!files.length)return;
+  var notCsv=files.filter(function(f){return !/\.(csv|txt|tsv)$/i.test(f.name);});
+  if(notCsv.length){
+    showNotice("errorNotice","<strong>"+escHtml(notCsv[0].name)+"</strong> does not look like a CSV file. Please choose a .csv or .txt file — in Excel or Google Sheets, use \"Save as / Download as CSV\" first.");
+    files=files.filter(function(f){return /\.(csv|txt|tsv)$/i.test(f.name);});
+    if(!files.length)return;
+  }
+  if(files.length>2&&!state.premium){
+    showNotice("limitNotice","<strong>The free plan merges up to 2 files.</strong> Loading the first 2 — <a href='#pricing'>go Premium</a> to merge as many as you like.");
+    files=files.slice(0,2);
+  }
+  var MAX_BYTES=50*1024*1024;
+  var tooBig=files.filter(function(f){return f.size>MAX_BYTES;});
+  if(tooBig.length){
+    showNotice("errorNotice","<strong>"+escHtml(tooBig[0].name)+"</strong> is larger than 50 MB, which is too much for cleaning in the browser. Split it into smaller files and try again.");
+    files=files.filter(function(f){return f.size<=MAX_BYTES;});
+    if(!files.length)return;
+  }
+  var datasets=new Array(files.length),names=new Array(files.length),pending=files.length;
+  files.forEach(function(f,idx){
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var rows=parseCSV(String(reader.result||""));
+        if(rows.length<2)throw new Error("empty");
+        datasets[idx]=rows;names[idx]=f.name;
+      }catch(e){
+        showNotice("errorNotice","Sorry, we could not read <strong>"+escHtml(f.name)+"</strong>. It looks empty or has no data rows — please check it is a CSV file and try again.");
+      }
+      if(--pending===0){var ds=datasets.filter(Boolean);if(ds.length)loadDatasets(ds,names.filter(Boolean));}
+    };
+    reader.onerror=function(){
+      showNotice("errorNotice","Sorry, we could not read <strong>"+escHtml(f.name)+"</strong>.");
+      if(--pending===0){var ds=datasets.filter(Boolean);if(ds.length)loadDatasets(ds,names.filter(Boolean));}
+    };
+    reader.readAsText(f);
+  });
+}
+function getOptions(){
+  return{
+    duplicates:$("optDuplicates").checked,
+    trim:$("optTrim").checked,
+    dates:$("optDates").checked,
+    empty:$("optEmpty").checked,
+    nearDuplicates:$("optNear").checked,
+    emptyColumns:$("optEmptyCols").checked,
+    lowerEmails:$("optLowerEmails").checked,
+    find:$("findInput").value,
+    replace:$("replaceInput").value,
+    sortCol:$("sortCol").value===""?-1:Number($("sortCol").value),
+    sortDir:$("sortDir").value,
+    split:($("splitCol").value!==""&&$("splitDelim").value)?{col:Number($("splitCol").value),delim:$("splitDelim").value}:null,
+    keyDedupeCol:(state.premium&&$("keyCol").value!=="")?Number($("keyCol").value):-1,
+    regex:$("optRegex").checked&&state.premium,
+    validateEmails:$("optValidateEmails").checked&&state.premium,
+    removeColumns:state.premium?Array.prototype.map.call(document.querySelectorAll(".removeColCheck:checked"),function(cb){return Number(cb.value);}):[]
+  };
+}
+function summaryLines(s){
+  var lines=[
+    "Rows before: "+s.rowsBefore.toLocaleString(),
+    "Rows after: "+s.rowsAfter.toLocaleString(),
+    "Duplicate rows removed: "+s.duplicatesRemoved.toLocaleString(),
+    "Near-duplicate rows removed: "+s.nearDuplicatesRemoved.toLocaleString(),
+    "Cells trimmed: "+s.cellsTrimmed.toLocaleString(),
+    "Dates standardized: "+s.datesStandardized.toLocaleString(),
+    "Empty rows removed: "+s.emptyRowsRemoved.toLocaleString()
+  ];
+  if(s.keyDuplicatesRemoved)lines.push("Rows removed as duplicates by the chosen column: "+s.keyDuplicatesRemoved.toLocaleString());
+  if(s.columnsRemoved)lines.push("Columns removed: "+s.columnsRemoved.toLocaleString());
+  if(s.invalidEmails)lines.push("Email addresses that look wrong: "+s.invalidEmails.toLocaleString()+" (see the Email check column)");
+  if(s.regexError)lines.push("The advanced find pattern did not make sense, so that step was skipped. Everything else was cleaned as normal.");
+  if(s.emptyColumnsRemoved)lines.push("Empty columns removed: "+s.emptyColumnsRemoved.toLocaleString());
+  if(s.emailsLowercased)lines.push("Emails lowercased: "+s.emailsLowercased.toLocaleString());
+  if(s.replacements)lines.push("Find & replace changes: "+s.replacements.toLocaleString());
+  if(s.columnsSplit)lines.push("Column split into "+s.columnsSplit+" columns.");
+  if(s.sortedBy)lines.push("Rows sorted by: "+s.sortedBy);
+  if(s.truncatedRows)lines.push("Free plan limit: "+s.truncatedRows.toLocaleString()+" rows beyond the first 1,000 were not included. Premium cleans the full file.");
+  if(s.nearDuplicatesSkipped)lines.push("Near-duplicate check skipped: file has more than 3,000 rows, so it was left out to keep things fast. Everything else was cleaned as normal.");
+  return lines;
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function refreshPresetList(){
+  var presets=loadPresets();
+  var sel=$("presetList");
+  sel.innerHTML="<option value=''>Choose a preset…</option>";
+  Object.keys(presets).forEach(function(name){
+    var o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);
+  });
+}
+function init(){
+  state.premium=validLicenseKey(storeGet("mcc_license")||"");
+  refreshPremiumUI();refreshPresetList();initPayPal();
+  if(WORKER_URL&&state.premium){
+    verifyLicense(storeGet("mcc_license")||"").then(function(ok){
+      /* Only clear a stored key when the server actually says it is
+         invalid — not when the check could not run at all. */
+      if(ok===false){state.premium=false;storeRemove("mcc_license");refreshPremiumUI();}
+    });
+  }
+  var drop=$("drop");
+  ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
+  ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
+  drop.addEventListener("drop",function(e){readFiles(e.dataTransfer.files);});
+  $("fileInput").addEventListener("change",function(e){readFiles(e.target.files);e.target.value="";});
+  $("sampleBtn").addEventListener("click",function(){
+    loadDatasets([parseCSV(SAMPLE)],["sample-messy-data.csv"]);
+  });
+  $("pasteBtn").addEventListener("click",function(){
+    var text=$("pasteInput").value.trim();
+    if(!text){showNotice("errorNotice","Paste some CSV rows first.");return;}
+    if(text.length>10000000){showNotice("errorNotice","That pasted text is too large for the browser (over 10 MB). Save it as a CSV file and drop the file in instead.");return;}
+    try{var rows=parseCSV(text);if(rows.length<2)throw new Error("empty");
+      loadDatasets([rows],["pasted-data.csv"]);}
+    catch(e){showNotice("errorNotice","That pasted text does not look like CSV with a header row and data rows.");}
+  });
+  document.addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&state.datasets.length){e.preventDefault();$("cleanBtn").click();}
+  });
+  $("undoBtn").addEventListener("click",function(){
+    if(!state.undo){showNotice("okNotice","Nothing to undo yet.");return;}
+    state.datasets=state.undo.datasets;state.fileNames=state.undo.names;state.undo=null;
+    loadDatasets(state.datasets,state.fileNames);
+    showNotice("okNotice","Undone — back to the previous data.");
+  });
+  $("resetBtn").addEventListener("click",function(){
+    state.datasets=[];state.cleaned=null;state.stats=null;state.undo=null;
+    $("workArea").classList.add("hidden");$("pasteInput").value="";
+    $("fileInfo").textContent="Comma, semicolon and tab separated files all work. Free merges up to 2 files; Premium merges as many as you like.";
+    hideNotice("limitNotice");hideNotice("errorNotice");hideNotice("okNotice");
+  });
+  function columnOp(fn){
+    if(!state.datasets.length)return;
+    state.undo={datasets:JSON.parse(JSON.stringify(state.datasets)),names:state.fileNames.slice()};
+    var rows=currentRows();fn(rows);
+    loadDatasets([rows],state.fileNames);
+  }
+  $("renameBtn").addEventListener("click",function(){
+    var name=$("renameInput").value.trim();if(!name){showNotice("errorNotice","Type the new column name first.");return;}
+    var ci=Number($("colSelect").value);
+    columnOp(function(rows){rows[0][ci]=name;});
+  });
+  function moveCol(delta){
+    var ci=Number($("colSelect").value),ni=ci+delta;
+    columnOp(function(rows){
+      if(ni<0||ni>=rows[0].length)return;
+      rows.forEach(function(r){var t=r[ci];r[ci]=r[ni];r[ni]=t;});
+    });
+    $("colSelect").value=String(Math.max(0,ni));
+  }
+  $("moveLeftBtn").addEventListener("click",function(){moveCol(-1);});
+  $("moveRightBtn").addEventListener("click",function(){moveCol(1);});
+  $("copyResult").addEventListener("click",function(){
+    if(!state.cleaned)return;
+    var text=toCSV(state.cleaned);
+    function done(){showNotice("okNotice","Cleaned data copied — paste it into Excel or Google Sheets.");}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){showNotice("errorNotice","Copy was blocked by the browser — use the CSV download instead.");});
+    else showNotice("errorNotice","Copy is not available in this browser — use the CSV download instead.");
+  });
+  function premiumGate(el,what){
+    el.addEventListener("change",function(e){
+      var on=el.type==="checkbox"?el.checked:el.value!=="";
+      if(on&&!state.premium){
+        if(el.type==="checkbox")el.checked=false;else el.value="";
+        showNotice("limitNotice","<strong>"+what+" is a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock it.");
+      }
+    });
+  }
+  premiumGate($("optRegex"),"Advanced find & replace (patterns)");
+  premiumGate($("optValidateEmails"),"Checking email addresses");
+  premiumGate($("keyCol"),"Removing duplicates by one column");
+  $("activateBtn").addEventListener("click",function(){
+    var key=$("licenseInput").value.trim().toUpperCase();
+    var btn=$("activateBtn");btn.disabled=true;btn.textContent="Checking…";
+    verifyLicense(key).then(function(ok){
+    btn.disabled=false;btn.textContent="Activate";
+    if(ok){
+      storeSet("mcc_license",key);
+      state.premium=true;refreshPremiumUI();hideNotice("limitNotice");
+      showNotice("okNotice","<strong>Premium unlocked.</strong> Thanks for supporting the tool — everything is now available.");
+      if(state.datasets.length)loadDatasets(state.datasets,state.fileNames);
+    }else if(ok===null){
+      showNotice("errorNotice","Could not check the key right now — please check your connection and try again.");
+    }else{
+      showNotice("errorNotice","That key does not look right. It should look like <strong>MCC-XXXX-XXXX</strong> — please check the email you received after payment.");
+    }
+    });
+  });
+  $("cleanBtn").addEventListener("click",function(){
+    state.undo={datasets:JSON.parse(JSON.stringify(state.datasets)),names:state.fileNames.slice()};
+    var bar=$("cleanProgress");bar.classList.add("show");bar.querySelector("i").style.width="35%";
+    var rows=currentRows();
+    var truncated=0;
+    if(!state.premium&&rows.length-1>FREE_LIMIT){
+      truncated=(rows.length-1)-FREE_LIMIT;
+      rows=rows.slice(0,FREE_LIMIT+1);
+      showNotice("limitNotice","<strong>Free plan limit reached.</strong> Cleaned the first "+FREE_LIMIT.toLocaleString()+" rows. <a href='#pricing'>Go Premium</a> for the full file.");
+    }
+    var result=cleanData(rows,getOptions());
+    result.stats.truncatedRows=truncated;
+    state.cleaned=result.rows;state.stats=result.stats;
+    if(result.stats.regexError){
+      showNotice("errorNotice","<strong>That pattern did not make sense</strong>, so the advanced find &amp; replace step was skipped. Everything else was cleaned as normal — check the pattern and clean again.");
+    }
+    if(result.stats.nearDuplicatesSkipped){
+      showNotice("limitNotice","<strong>Near-duplicate check skipped.</strong> Your file has more than 3,000 rows, and comparing every row would take too long — so that one step was left out. Everything else was cleaned as normal.");
+    }
+    renderTable($("cleanTable"),result.rows);
+    $("summaryList").innerHTML=summaryLines(result.stats).map(function(l){return "<li>"+escHtml(l)+"</li>";}).join("");
+    $("resultArea").classList.remove("hidden");
+    bar.querySelector("i").style.width="100%";
+    setTimeout(function(){bar.classList.remove("show");bar.querySelector("i").style.width="0";},600);
+  });
+  $("downloadCsv").addEventListener("click",function(){
+    if(state.cleaned)download("cleaned-data.csv",toCSV(state.cleaned),"text/csv;charset=utf-8");
+  });
+  $("downloadExcel").addEventListener("click",function(){
+    if(!state.premium){
+      showNotice("limitNotice","<strong>Excel download is a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock it.");
+      return;
+    }
+    if(state.cleaned)download("cleaned-data.xlsx",toXLSX(state.cleaned),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+  $("downloadJson").addEventListener("click",function(){
+    if(!state.premium){
+      showNotice("limitNotice","<strong>JSON download is a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock it.");
+      return;
+    }
+    if(state.cleaned)download("cleaned-data.json",toJSON(state.cleaned),"application/json");
+  });
+  $("statsBtn").addEventListener("click",function(){
+    if(!state.premium){
+      showNotice("limitNotice","<strong>Column numbers are a Premium feature.</strong> <a href='#pricing'>Go Premium</a> to unlock them.");
+      return;
+    }
+    if(!state.cleaned)return;
+    function fmt(n){return n===null?"—":(Math.round(n*100)/100).toLocaleString();}
+    var html="<table><thead><tr><th>Column</th><th>Values</th><th>Different values</th><th>Smallest</th><th>Largest</th><th>Average</th></tr></thead><tbody>";
+    columnStats(state.cleaned).forEach(function(c){
+      html+="<tr><td>"+escHtml(c.column)+"</td><td>"+c.count.toLocaleString()+"</td><td>"+c.unique.toLocaleString()+"</td><td>"+fmt(c.min)+"</td><td>"+fmt(c.max)+"</td><td>"+fmt(c.average)+"</td></tr>";
+    });
+    $("statsTable").innerHTML=html+"</tbody></table>";
+    $("statsArea").classList.remove("hidden");
+  });
+  $("downloadSummary").addEventListener("click",function(){
+    if(state.stats)download("change-summary.txt","CsvSweep — change summary\n\n"+summaryLines(state.stats).join("\n")+"\n","text/plain");
+  });
+  $("savePreset").addEventListener("click",function(){
+    var name=$("presetName").value.trim();
+    if(!name){showNotice("errorNotice","Give the saved settings a name first.");return;}
+    var presets=loadPresets();
+    if(!state.premium&&!(name in presets)&&Object.keys(presets).length>=1){
+      showNotice("limitNotice","<strong>The free plan saves 1 set of settings.</strong> Save over the existing one, delete it first, or <a href='#pricing'>go Premium</a> for unlimited saved settings.");
+      return;
+    }
+    presets[name]=getOptions();
+    storeSet("mcc_presets",JSON.stringify(presets));
+    refreshPresetList();
+    showNotice("okNotice","Settings <strong>"+escHtml(name)+"</strong> saved.");
+  });
+  $("loadPreset").addEventListener("click",function(){
+    var name=$("presetList").value;if(!name)return;
+    var presets=loadPresets();
+    var o=presets[name];if(!o)return;
+    $("optDuplicates").checked=!!o.duplicates;
+    $("optTrim").checked=!!o.trim;
+    $("optDates").checked=!!o.dates;
+    $("optEmpty").checked=!!o.empty;
+    $("optNear").checked=!!o.nearDuplicates;
+    $("optEmptyCols").checked=!!o.emptyColumns;
+    $("optLowerEmails").checked=!!o.lowerEmails;
+    $("optRegex").checked=!!o.regex&&state.premium;
+    $("optValidateEmails").checked=!!o.validateEmails&&state.premium;
+    $("findInput").value=o.find||"";
+    $("replaceInput").value=o.replace||"";
+    if(o.sortCol>=0)$("sortCol").value=String(o.sortCol);
+    if(o.sortDir)$("sortDir").value=o.sortDir;
+    if(o.split){$("splitCol").value=String(o.split.col);$("splitDelim").value=o.split.delim||"";}
+    if(o.keyDedupeCol>=0&&state.premium)$("keyCol").value=String(o.keyDedupeCol);
+    showNotice("okNotice","Settings <strong>"+escHtml(name)+"</strong> loaded.");
+  });
+  $("deletePreset").addEventListener("click",function(){
+    var name=$("presetList").value;if(!name)return;
+    var presets=loadPresets();
+    delete presets[name];
+    storeSet("mcc_presets",JSON.stringify(presets));
+    refreshPresetList();
+  });
+}
+
+/* ---------- reviews + email signup ---------- */
+function showFormMsg(id,kind,html){var el=$(id);el.className="formmsg show "+kind;el.innerHTML=html;}
+function postJSON(url,data){
+  return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){
+      if(r.ok)return r;
+      return r.json().catch(function(){return null;}).then(function(d){
+        throw new Error((d&&d.error)||("HTTP "+r.status));
+      });
+    });
+}
+function escapeHTML(v){
+  return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function renderReviews(reviews){
+  var box=$("reviewsList");
+  if(!box||!Array.isArray(reviews)||!reviews.length)return;
+  var html=reviews.map(function(r){
+    if(!r||typeof r!=="object")return "";
+    var rating=Math.round(Number(r.rating));
+    if(!(rating>=1&&rating<=5))return "";
+    var name=String(r.name||"").trim(),text=String(r.review||r.text||"").trim();
+    if(!rating||!text)return "";
+    var stars="";
+    for(var i=1;i<=5;i++)stars+='<span class="'+(i<=rating?"on":"off")+'" aria-hidden="true">&#9733;</span>';
+    return '<article class="review-card"><div class="review-stars" role="img" aria-label="'+rating+' out of 5 stars">'+stars+'</div><p>'+escapeHTML(text)+'</p><div class="review-name">'+escapeHTML(name||"CsvSweep user")+'</div></article>';
+  }).filter(Boolean).join("");
+  if(html)box.innerHTML='<div class="review-list">'+html+'</div>';
+}
+function loadReviews(){
+  if(!REVIEWS_ENDPOINT||typeof fetch==="undefined")return;
+  fetch(REVIEWS_ENDPOINT,{headers:{"Accept":"application/json"}})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(data){renderReviews(Array.isArray(data)?data:(data&&data.reviews));})
+    .catch(function(){/* keep the empty state */});
+}
+var reviewRating=0;
+function initForms(){
+  var starBtns=document.querySelectorAll("#stars button");
+  starBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      reviewRating=parseInt(b.getAttribute("data-star"),10);
+      starBtns.forEach(function(x){
+        var on=parseInt(x.getAttribute("data-star"),10)<=reviewRating;
+        x.classList.toggle("on",on);
+        x.setAttribute("aria-checked",parseInt(x.getAttribute("data-star"),10)===reviewRating?"true":"false");
+      });
+    });
+  });
+  $("reviewForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if($("reviewHp").value)return; /* honeypot: silently drop bots */
+    var name=$("reviewName").value.trim(),text=$("reviewText").value.trim();
+    if(!name){showFormMsg("reviewMsg","warn","Please add your name.");return;}
+    if(!reviewRating){showFormMsg("reviewMsg","warn","Please pick a star rating first.");return;}
+    if(text.length<3){showFormMsg("reviewMsg","warn","Please write a line or two about how it went.");return;}
+    if(!REVIEWS_ENDPOINT){showFormMsg("reviewMsg","warn","Reviews are opening soon — thanks for wanting to be first. Nothing was sent or stored just yet.");return;}
+    $("reviewBtn").disabled=true;
+    postJSON(REVIEWS_ENDPOINT,{name:name,rating:reviewRating,review:text})
+      .then(function(){showFormMsg("reviewMsg","ok","Thanks — your review is in. It may take a little while to appear.");$("reviewForm").reset();reviewRating=0;starBtns.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-checked","false");});})
+      .catch(function(err){showFormMsg("reviewMsg","err",escapeHTML(err&&err.message?err.message:"That didn't go through — please try again in a bit."));})
+      .finally(function(){$("reviewBtn").disabled=false;});
+  });
+  $("emailForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if($("emailHp").value)return; /* honeypot */
+    var email=$("emailInput").value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showFormMsg("emailMsg","warn","That email doesn't look quite right — mind checking it?");return;}
+    if(!EMAIL_ENDPOINT){showFormMsg("emailMsg","warn","Email updates are opening soon — thanks for the interest. Nothing was sent or stored just yet.");return;}
+    $("emailBtn").disabled=true;
+    postJSON(EMAIL_ENDPOINT,{email:email})
+      .then(function(){showFormMsg("emailMsg","ok","You're on the list. First update when there's something worth sharing.");$("emailForm").reset();})
+      .catch(function(err){showFormMsg("emailMsg","err",escapeHTML(err&&err.message?err.message:"That didn't go through — please try again in a bit."));})
+      .finally(function(){$("emailBtn").disabled=false;});
+  });
+}
+if(typeof document!=="undefined"&&document.addEventListener){
+  document.addEventListener("DOMContentLoaded",function(){init();initForms();
+    var box=document.getElementById("reviews");
+    if(box&&"IntersectionObserver" in window){
+      var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();loadReviews();}},{rootMargin:"400px"});
+      io.observe(box);
+    }else if("requestIdleCallback" in window){requestIdleCallback(loadReviews,{timeout:3000});}
+    else{setTimeout(loadReviews,800);}
+  });
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={parseCSV:parseCSV,toCSV:toCSV,cleanData:cleanData,standardizeDate:standardizeDate,isRealDate:isRealDate,summaryLines:summaryLines,validLicenseKey:validLicenseKey,mergeDatasets:mergeDatasets,similarity:similarity,toXLSX:toXLSX,crc32:crc32,zipStore:zipStore,detectDelimiter:detectDelimiter,escHtml:escHtml,escapeHTML:escapeHTML,escapeCSVCell:escapeCSVCell,toJSON:toJSON,columnStats:columnStats};
+}
+</script>
+
+<script>
+(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // scroll reveal
+  var targets = document.querySelectorAll('section, .hero, footer');
+  if (!reduced && 'IntersectionObserver' in window) {
+    targets.forEach(function(el){ el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    targets.forEach(function(el){ io.observe(el); });
+  } else {
+    targets.forEach(function(el){ el.classList.add('in'); });
+  }
+  // animated counters
+  function runCounter(el){
+    var end = parseFloat(el.getAttribute('data-count')), suffix = el.getAttribute('data-suffix')||'';
+    if (reduced || !end) { el.textContent = end.toLocaleString('en-US') + suffix; return; }
+    var start = null, dur = 1100;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1), eased = 1-Math.pow(1-p,3);
+      el.textContent = Math.round(end*eased).toLocaleString('en-US') + suffix;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll('[data-count]');
+  if ('IntersectionObserver' in window && counters.length) {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ runCounter(e.target); cio.unobserve(e.target); } });
+    }, {threshold:.4});
+    counters.forEach(function(el){ cio.observe(el); });
+  } else { counters.forEach(runCounter); }
+  // smooth accordions
+  if (!reduced) {
+    document.querySelectorAll('details').forEach(function(d){
+      var summary = d.querySelector('summary'); if(!summary) return;
+      summary.addEventListener('click', function(ev){
+        if (d.dataset.animating) { ev.preventDefault(); return; }
+        ev.preventDefault(); d.dataset.animating = '1';
+        if (!d.open) {
+          d.open = true;
+          var h = d.scrollHeight;
+          d.style.height = summary.offsetHeight + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .35s ease'; d.style.height = h + 'px';
+            setTimeout(function(){ d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 380);
+          });
+        } else {
+          var h2 = d.scrollHeight;
+          d.style.height = h2 + 'px'; d.style.overflow = 'hidden';
+          requestAnimationFrame(function(){
+            d.style.transition = 'height .3s ease'; d.style.height = summary.offsetHeight + 'px';
+            setTimeout(function(){ d.open = false; d.style.height=''; d.style.overflow=''; d.style.transition=''; delete d.dataset.animating; }, 330);
+          });
+        }
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

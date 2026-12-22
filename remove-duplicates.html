@@ -103,7 +103,29 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
 </style>
 <script id="remake-v2-js">document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var els=document.querySelectorAll('section,.card');els.forEach(function(e){e.classList.add('reveal')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)});</script>
-</head>
+<style id="footer-v1">
+.sitefoot{margin-top:64px;border-top:1px solid #E2E8F0;padding:36px 0 44px;text-align:left;color:#475569}
+.sitefoot .frow{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:18px}
+.sitefoot a{color:#1E293B;text-decoration:none;font-weight:600;font-size:15px}
+.sitefoot a:hover{color:#C2410C;text-decoration:underline}
+.sitefoot .lang{margin-left:auto;font-weight:600}
+.sitefoot .lang a{margin-left:14px;color:#64748B}
+.sitefoot .lang a.on{color:#0F172A;text-decoration:underline}
+.sitefoot .legal{border-top:1px solid #E2E8F0;padding-top:18px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.sitefoot .legal a{font-size:14px;color:#475569}
+.paybadges{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.paybadge{display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06);font-weight:800;font-size:15px;transition:transform .2s,box-shadow .2s}
+.paybadge:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+.pb-visa{color:#1A1F71;font-style:italic;letter-spacing:.04em}
+.pb-mc{color:#EB001B}.pb-mc i{color:#F79E1B;font-style:normal}
+.pb-amex{background:#2E77BC;color:#fff;border-color:#2E77BC}
+.pb-apple{background:#000;color:#fff;border-color:#000}
+.pb-gpay{color:#4285F4}.pb-gpay i{color:#34A853;font-style:normal}
+.pb-paypal{color:#003087;font-style:italic}.pb-paypal i{color:#0079C1;font-style:italic}
+.paymethod{transition:transform .2s,box-shadow .2s!important}
+.paymethod:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+@media(max-width:760px){.sitefoot .lang{margin-left:0}}
+</style></head>
 <body>
 <div class="wrap">
 <header>
@@ -134,11 +156,9 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 <p class="muted">Drop the file in, click once, download the clean version. Most files take under ten seconds.</p>
 <a class="btn" href="/#tool">Open the free tool</a>
 </div></section>
-<footer>
-<p>More ways CsvSweep helps: <a href="/merge-csv-files.html">Merge CSV files</a> · <a href="/fix-csv-dates.html">Fix CSV dates</a> · <a href="/clean-csv-online.html">Clean a CSV online</a></p>
-<p><a href="/">CsvSweep home</a> · <a href="/#pricing">Premium</a> · <a href="/#faq">FAQ</a></p>
-<p>© CsvSweep — clean data, kept private.</p>
-</footer>
+<footer class="sitefoot"><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc">Master<i>card</i></span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">Apple&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div>
+<div class="frow"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/sitemap.xml">Sitemap</a><a href="/fees">Fees</a><a href="/security">Security</a><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a><span class="lang"><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></span></div>
+<div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer>
 </div>
 
 <script>
