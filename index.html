@@ -690,7 +690,7 @@ details.footdrop[open] .footmenu{animation:mvFoot .3s ease both}
 </style>
 </head>
 <body>
-<div class="livebar" role="status" aria-label="LIVE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>London <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>New York <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokyo <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span>London <b class="lt-london">--:--:--</b></span><span class="sep">·</span><span>New York <b class="lt-ny">--:--:--</b></span><span class="sep">·</span><span>Tokyo <b class="lt-tokyo">--:--:--</b></span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span></div></div></div>
+<div class="livebar" role="status" aria-label="LIVE"><div class="livebar-track" id="liveTrack"><div class="livebar-group"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Thesis deadline countdown: <b class="liveThesis">…</b></span><span class="sep">·</span><span>2 Fiverr gigs live — data cleaning from $15, PDF to Excel from $10</span><span class="sep">·</span><span>Premium $6/month or $49/year · 14-day money-back</span><span class="sep">·</span><span>Free: 1,000 rows, 2 files, no sign-up</span><span class="sep">·</span><span>3 languages · 24 pages</span><span class="sep">·</span><span>csvsweep.com online</span><span class="sep">·</span></div><div class="livebar-group" aria-hidden="true"><span><span class="dot"></span>LIVE</span><span class="sep">·</span><span class="liveDate"></span><span class="sep">·</span><span>Riga <b class="lt-riga">--:--:--</b></span><span class="sep">·</span><span class="liveStats">We're new here — be one of the first to clean a file</span><span class="sep">·</span><span class="liveFx" hidden>EUR/USD <b class="liveFxVal"></b></span><span class="sep">·</span><span>Thesis deadline countdown: <b class="liveThesis">…</b></span><span class="sep">·</span><span>2 Fiverr gigs live — data cleaning from $15, PDF to Excel from $10</span><span class="sep">·</span><span>Premium $6/month or $49/year · 14-day money-back</span><span class="sep">·</span><span>Free: 1,000 rows, 2 files, no sign-up</span><span class="sep">·</span><span>3 languages · 24 pages</span><span class="sep">·</span><span>csvsweep.com online</span><span class="sep">·</span></div></div></div>
 <div class="wrap">
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></div>
@@ -2198,7 +2198,7 @@ if(shield)io.observe(shield);
 <script>
 (function(){
   var LOCALE="en-GB", L={"accounts": "accounts", "premium": "Premium members", "sessions": "files cleaned", "rows": "rows cleaned", "reviews": "reviews", "fresh": "We're new here — be one of the first to clean a file"};
-  var zones=[["lt-riga","Europe/Riga"],["lt-london","Europe/London"],["lt-ny","America/New_York"],["lt-tokyo","Asia/Tokyo"]];
+  var zones=[["lt-riga","Europe/Riga"]];
   var fmts=zones.map(function(z){try{return new Intl.DateTimeFormat(LOCALE,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:z[1]});}catch(e){return null;}});
   var dateFmt=null; try{dateFmt=new Intl.DateTimeFormat(LOCALE,{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Riga"});}catch(e){}
   function tick(){
@@ -2210,6 +2210,11 @@ if(shield)io.observe(shield);
       document.querySelectorAll(".liveDate").forEach(function(el){el.textContent=d;});}
   }
   tick(); setInterval(tick,1000);
+  function thesis(){var now=new Date(),y=now.getFullYear(),c=[new Date(y,0,15),new Date(y,5,1),new Date(y+1,0,15),new Date(y+1,5,1)],t=c.filter(function(x){return x>now;})[0];
+   var days=Math.ceil((t-now)/86400000),lab=(t.getMonth()===0?"Jan 15":"Jun 1");
+   document.querySelectorAll(".liveThesis").forEach(function(el){el.textContent=days+" days to "+lab;});}
+  thesis(); setInterval(thesis,3600000);
+
   function fx(){
     fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD")
       .then(function(r){return r.ok?r.json():null;})
