@@ -2270,19 +2270,22 @@ if(shield)io.observe(shield);
 #stickySignup button{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex:none}
 @media (prefers-reduced-motion:reduce){#stickySignup{transition:none}#stickySignup .ss-dot{animation:none}}
 </style>
-<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#updates">Sign me up</a><button type="button" id="stickySignupClose" aria-label="Dismiss">×</button></div>
+<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#accountStatus">Create account</a><button type="button" id="stickySignupClose" aria-label="Dismiss">×</button></div>
 <script>
 (function(){
-  var bar=document.getElementById("stickySignup"),sec=document.getElementById("updates");
+  var bar=document.getElementById("stickySignup"),sec=document.getElementById("accountStatus");
   if(!bar||!sec){if(bar)bar.remove();return;}
   try{if(sessionStorage.getItem("ssDismissed")){bar.remove();return;}}catch(e){}
+  function signedIn(){try{return !!localStorage.getItem("cs_session")&&!!localStorage.getItem("cs_account");}catch(e){return false;}}
+  function syncBar(){bar.style.display=signedIn()?"none":"flex";} syncBar(); setInterval(syncBar,1000);
+  window.addEventListener("storage",syncBar);
   document.getElementById("stickySignupClose").addEventListener("click",function(){
     bar.classList.add("merged");try{sessionStorage.setItem("ssDismissed","1");}catch(e){}
     setTimeout(function(){bar.remove();},500);
   });
   bar.querySelector("a").addEventListener("click",function(e){
     e.preventDefault();sec.scrollIntoView({behavior:"smooth",block:"center"});
-    var inp=document.getElementById("emailInput");
+    var inp=document.getElementById("accountEmail");
     setTimeout(function(){if(inp)inp.focus({preventScroll:true});},650);
   });
   if("IntersectionObserver" in window){

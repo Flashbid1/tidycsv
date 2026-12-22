@@ -1121,5 +1121,37 @@ var shield=document.querySelector('.mv-shield');
 if(shield)io.observe(shield);
 })();
 </script>
+<style id="sticky-signup-css">
+#stickySignup{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,0);z-index:90;display:flex;align-items:center;gap:4px;background:#1E293B;color:#fff;border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 12px 32px rgba(15,23,42,.28);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;max-width:calc(100vw - 24px)}
+#stickySignup.merged{transform:translate(-50%,90px) scale(.85);opacity:0;pointer-events:none}
+#stickySignup a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:8px 4px}
+#stickySignup .ss-dot{width:8px;height:8px;border-radius:50%;background:#FF6B4A;flex:none;animation:ssPulse 1.8s ease-in-out infinite}
+@keyframes ssPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.65}}
+#stickySignup button{border:0;background:rgba(255,255,255,.14);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex:none}
+@media (prefers-reduced-motion:reduce){#stickySignup{transition:none}#stickySignup .ss-dot{animation:none}}
+</style>
+<div id="stickySignup" role="complementary"><span class="ss-dot" aria-hidden="true"></span><a href="#accountStatus">Create account</a><button type="button" id="stickySignupClose" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+  var bar=document.getElementById("stickySignup"),sec=document.getElementById("accountStatus");
+  if(!bar||!sec){if(bar)bar.remove();return;}
+  try{if(sessionStorage.getItem("ssDismissed")){bar.remove();return;}}catch(e){}
+  function signedIn(){try{return !!localStorage.getItem("cs_session")&&!!localStorage.getItem("cs_account");}catch(e){return false;}}
+  function syncBar(){bar.style.display=signedIn()?"none":"flex";} syncBar(); setInterval(syncBar,1000);
+  window.addEventListener("storage",syncBar);
+  document.getElementById("stickySignupClose").addEventListener("click",function(){
+    bar.classList.add("merged");try{sessionStorage.setItem("ssDismissed","1");}catch(e){}
+    setTimeout(function(){bar.remove();},500);
+  });
+  bar.querySelector("a").addEventListener("click",function(e){
+    e.preventDefault();sec.scrollIntoView({behavior:"smooth",block:"center"});
+    var inp=document.getElementById("accountEmail");
+    setTimeout(function(){if(inp)inp.focus({preventScroll:true});},650);
+  });
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(en){bar.classList.toggle("merged",en[0].isIntersecting);},{threshold:0.12}).observe(sec);
+  }
+})();
+</script>
 </body>
 </html>
