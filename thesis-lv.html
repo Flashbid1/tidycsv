@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noslēguma darba aptaujas datu tīrītājs — no Google Forms līdz analīzei | CsvSweep</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' rx='12' fill='%231E293B'/%3E%3Crect x='17' y='20' width='29' height='5' rx='2.5' fill='white'/%3E%3Crect x='17' y='28' width='23' height='5' rx='2.5' fill='white'/%3E%3Cpath d='M17 43 L47 37' stroke='%23FF6B4A' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://csvsweep.com/thesis-lv">
+<meta name="description" content="Notīri noslēguma darba aptaujas datus pārlūkprogrammā: dublikāti izņemti, Likerta skalas pārkodētas 1–5, tabulas un diagrammas katram jautājumam, metodoloģijas teksts gatavs ievietošanai. Bez augšupielādes. Bezmaksas līdz 100 atbildēm.">
+<meta property="og:title" content="Noslēguma darba aptaujas datu tīrītājs | CsvSweep">
+<meta property="og:description" content="Google Forms eksports iekšā, analīzei gatavi dati ārā. Dublikāti izņemti, Likerts pārkodēts, tabulas, diagrammas un metodoloģijas teksts. Bez augšupielādes.">
+<meta property="og:image" content="https://csvsweep.com/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://csvsweep.com/thesis-lv">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1E293B">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Noslēguma darba aptaujas datu tīrītājs | CsvSweep">
+<meta name="twitter:description" content="Google Forms eksports iekšā, analīzei gatavi dati ārā. Bez augšupielādes, bezmaksas līdz 100 atbildēm.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+:root{--ink:#1E293B;--muted:#475569;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden}
+a{color:var(--coral-dark)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:20px;color:var(--deep);text-decoration:none}
+.logo span{color:var(--coral-dark)}
+nav{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end}
+nav a{padding:10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav a:hover{background:#E8EEF4;color:var(--ink)}
+.hero{padding:38px 0 8px;text-align:center}
+.hero h1{font-size:clamp(30px,5.4vw,46px);line-height:1.14;margin:0 0 12px;color:var(--deep)}
+.hero h1 em{font-style:normal;color:var(--coral-dark)}
+.hero p{font-size:18px;color:var(--muted);max-width:640px;margin:0 auto 18px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--deep)}
+.counters{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:24px auto 0}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:140px;text-align:center}
+.counter b{display:block;font-size:28px;color:var(--deep);line-height:1.1}
+.counter span{font-size:13px;color:var(--muted);font-weight:600}
+section{padding:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 2px 10px rgba(15,23,42,.05);min-width:0}
+h2{color:var(--deep);margin:0 0 12px;font-size:26px;text-align:center}
+h3{color:var(--deep);margin:0 0 8px}
+.muted{color:var(--muted)}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:13px 24px;font-size:16px;font-weight:700;text-decoration:none;background:var(--brand);color:#fff;font-family:inherit;min-height:48px}
+.btn:hover{background:var(--brand-dark)}
+.btn.coral{background:var(--coral-dark)}
+.btn.coral:hover{background:#9A3412}
+.btn.secondary{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.btn.secondary:hover{background:#F1F5F9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed #CBD5E1;border-radius:14px;padding:30px 18px;text-align:center;background:#FBFCFE;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop.over{border-color:var(--coral);background:#FFF7F3;transform:translateY(-2px)}
+.drop b{color:var(--deep);font-size:17px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:2px solid var(--coral);outline-offset:1px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.notice{border-radius:12px;padding:13px 16px;margin:16px 0 0;font-size:15px;display:none}
+.notice.show{display:block;animation:pop .35s ease}
+.notice.warn{background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12}
+.notice.err{background:#FEF2F2;border:1px solid #FCA5A5;color:#7F1D1D}
+.notice.ok{background:#F0FDF4;border:1px solid #86EFAC;color:#14532D}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 4px}
+.stat{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--deep);line-height:1.1}
+.stat span{font-size:13px;color:var(--muted);font-weight:600}
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;background:#fff}
+.q h3{font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+.tag.likert{background:#FFF1E8;color:#9A3412}
+.tag.choice{background:#E8EEF4;color:#334155}
+.tag.open{background:#ECFDF5;color:#065F46}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bar{height:12px;background:#EEF2F7;border-radius:999px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--coral));border-radius:999px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px;background:#fff;text-align:left}
+details.acc summary{cursor:pointer;font-weight:700;color:var(--deep);padding:12px 0;list-style:none;min-height:44px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"+";float:right;color:var(--coral-dark);font-weight:800;transition:transform .25s ease}
+details.acc[open] summary::after{transform:rotate(45deg)}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--coral);box-shadow:0 12px 30px rgba(255,107,74,.16)}
+.plan .price{font-size:34px;font-weight:800;color:var(--deep);line-height:1.1}
+.plan ul{margin:12px 0 18px;padding-left:20px}
+.plan li{margin-bottom:7px}
+.plan .spacer{flex:1}
+footer{padding:28px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+footer a{margin:0 8px}
+.card,.btn,.badge,.counter,.plan{transition:transform .25s ease,box-shadow .25s ease,background-color .2s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}.btn:hover{transform:translateY(-2px)}.badge:hover,.counter:hover{transform:translateY(-2px)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.tablewrap{overflow-x:auto}
+@media(max-width:760px){
+  .pricing{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .card{padding:20px}
+  nav{justify-content:center;width:100%}
+  header{justify-content:center}
+  .btn{width:100%;text-align:center}
+  .row .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+
+<style id="remake-v2">
+:root{--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:radial-gradient(900px 480px at 85% -80px,rgba(255,107,74,.16),transparent 60%),radial-gradient(800px 500px at 5% 0,rgba(30,41,59,.10),transparent 55%),#F8FAFC!important;line-height:1.65;overflow-x:hidden}
+.wrap{max-width:1180px!important;margin:0 auto!important;padding:0 24px!important}
+header{position:sticky!important;top:14px;z-index:60;margin:14px 0 8px;padding:14px 20px!important;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.9);border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.08);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:23px!important;letter-spacing:-.02em}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav a{margin:0!important;padding:9px 13px;border-radius:999px;transition:.2s}
+nav a:hover{background:#FFF1E8;color:var(--coral-dark)!important;transform:translateY(-1px)}
+.hero{padding:72px 0 40px!important;text-align:center}
+.hero h1{font-size:clamp(40px,6.2vw,68px)!important;line-height:1.04!important;letter-spacing:-.035em;max-width:920px;margin:0 auto 20px!important}
+.hero p{font-size:clamp(17px,2vw,21px)!important;max-width:720px!important}
+section{padding:44px 0!important}
+section>h2,h2{font-size:clamp(28px,3.6vw,40px)!important;letter-spacing:-.025em;text-align:center;margin-bottom:18px!important}
+.card{background:rgba(255,255,255,.94)!important;border:1px solid var(--line)!important;border-radius:26px!important;padding:34px!important;box-shadow:0 18px 44px rgba(15,23,42,.07)!important;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 26px 54px rgba(15,23,42,.11)!important}
+.btn{border-radius:999px!important;padding:14px 28px!important;background:linear-gradient(135deg,#1E293B,#0F172A)!important;box-shadow:0 10px 24px rgba(15,23,42,.22);transition:transform .2s,box-shadow .2s!important}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(255,107,74,.28)}
+.btn.secondary{background:#EEF2F7!important;box-shadow:none;color:var(--deep)!important}
+.badge,.paymethod{border-radius:999px!important;padding:8px 15px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.drop{border:2.5px dashed #CBD5E1!important;border-radius:24px!important;padding:52px 24px!important;background:linear-gradient(180deg,#fff,#FFF7F3)!important}
+.drop.over{border-color:var(--coral)!important;background:#FFF1E8!important;transform:scale(1.01)}
+input,textarea,select{border-radius:14px!important}
+.opts label{border-radius:16px!important;padding:14px 16px!important;transition:.2s}
+.opts label:hover{border-color:#FFC9B3;background:#FFF7F3!important}
+.grid,.pricing,.toolgrid{gap:26px!important}
+.plan.featured{border:2.5px solid var(--coral)!important;position:relative}
+.price{font-size:48px!important;letter-spacing:-.03em}
+.acc,details{border-radius:18px!important}
+footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+.tablebox{border-radius:18px!important}
+.stat{border-radius:18px!important;background:#F8FAFC!important}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:760px){.wrap{padding:0 16px!important}header{top:8px;justify-content:center;text-align:center}.hero{padding:44px 0 24px!important}section{padding:30px 0!important}.card{padding:24px!important;border-radius:22px!important}nav a{padding:8px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
+</style>
+<script id="remake-v2-js">document.addEventListener('DOMContentLoaded',function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var els=document.querySelectorAll('section,.card');els.forEach(function(e){e.classList.add('reveal')});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},2500)});</script>
+<style id="footer-v1">
+.sitefoot{margin-top:64px;border-top:1px solid #E2E8F0;padding:48px 0 40px;text-align:left;color:#475569}
+.footgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+.footlogo{font-weight:800;font-size:22px;color:#0F172A}
+.footlogo span{color:#C2410C}
+.footbrand p{margin:10px 0 4px;font-size:14px;max-width:300px}
+.footcol{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.footcol h4{margin:2px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.sitefoot a{color:#1E293B;text-decoration:none;font-weight:600;font-size:15px;transition:color .15s,transform .15s}
+.sitefoot a:hover{color:#C2410C;transform:translateX(2px)}
+.footlang a.on{color:#C2410C;text-decoration:underline;text-underline-offset:4px}
+.sitefoot .legal{border-top:1px solid #E2E8F0;margin-top:36px;padding-top:20px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.sitefoot .legal a{font-size:14px;color:#475569}
+.sitefoot .legal a:hover{color:#C2410C;transform:none}
+@media(max-width:760px){.footgrid{grid-template-columns:1fr;text-align:center;gap:28px}.footcol{align-items:center}.footbrand p{margin-left:auto;margin-right:auto}.paybadges{justify-content:center}.sitefoot .legal{justify-content:center;text-align:center}.sitefoot a:hover{transform:none}}
+.paybadges{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.paybadge{display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:9px 16px;border-radius:12px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.06);font-weight:800;font-size:15px;transition:transform .2s,box-shadow .2s}
+.paybadge:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+.pb-visa{color:#1A1F71;font-style:italic;letter-spacing:.04em}
+.pb-mc{color:#EB001B}.pb-mc i{color:#F79E1B;font-style:normal}
+.pb-amex{background:#2E77BC;color:#fff;border-color:#2E77BC}
+.pb-apple{background:#000;color:#fff;border-color:#000}
+.pb-gpay{color:#4285F4}.pb-gpay i{color:#34A853;font-style:normal}
+.pb-paypal{color:#003087;font-style:italic}.pb-paypal i{color:#0079C1;font-style:italic}
+.paymethod{transition:transform .2s,box-shadow .2s!important}
+.paymethod:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
+@media(max-width:760px){.sitefoot .lang{margin-left:0}}
+</style><style id="paymarks-v1">
+.sitefoot .paybadges{gap:18px;align-items:center}
+.sitefoot .paybadge{background:none!important;border:0!important;box-shadow:none!important;min-width:0;padding:4px 2px;border-radius:0}
+.sitefoot .paybadge:hover{transform:translateY(-2px);box-shadow:none!important}
+.sitefoot .pb-amex{background:none!important;color:#2E77BC;letter-spacing:.02em}
+.sitefoot .pb-apple{background:none!important;color:#000}
+.sitefoot .pb-mc{color:#1E293B;display:inline-flex;align-items:center;gap:6px}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+<a class="logo" href="/lv"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="flex:none"><rect x="56" y="56" width="400" height="400" rx="96" fill="#1E293B"/><rect x="140" y="160" width="232" height="36" rx="18" fill="#fff"/><rect x="140" y="228" width="184" height="36" rx="18" fill="#fff"/><path d="M140 348 L372 300" stroke="#FF6B4A" stroke-width="36" stroke-linecap="round" fill="none"/></svg>Csv<span>Sweep</span></a>
+<nav><a href="/lv">CSV rīks</a><a href="#tool">Aptaujas rīks</a><a href="#pricing">Cenas</a><a href="/lv#faq">BUJ</a></nav>
+</header>
+
+<div class="hero">
+<h1>Aptaujas dati noslēguma darbam — <em>tīri pirms termiņa</em></h1>
+<p>Ievieto Google Forms eksportu. Dublikāti ārā, Likerta skalas pārkodētas 1–5, tabulas un diagrammas gatavas — plus metodoloģijas teksts, ko var ievietot uzreiz.</p>
+<div class="badges"><span class="badge">Darbojas tavā pārlūkprogrammā</span><span class="badge">Nekādas augšupielādes</span><span class="badge">Bezmaksas līdz 100 atbildēm</span><span class="badge">Angļu + latviešu skalas</span></div>
+<div class="counters">
+<div class="counter"><b data-count="100">100</b><span>bezmaksas atbildes</span></div>
+<div class="counter"><b data-count="5">5</b><span>Likerta punkti pārkodēti</span></div>
+<div class="counter"><b data-count="0">0</b><span>augšupielādes</span></div>
+<div class="counter"><b data-count="100" data-suffix="%">100%</b><span>tavā pārlūkprogrammā</span></div>
+</div>
+</div>
+
+<section id="tool"><div class="card">
+<h2>Notīrīt manu aptauju</h2>
+<div class="drop" id="drop" role="button" tabindex="0" aria-label="Augšupielādēt aptaujas CSV failu">
+<b>Nomet šeit savu Google Forms CSV</b>
+<p class="muted" style="margin:6px 0 0">vai noklikšķini, lai izvēlētos failu · .csv, .tsv vai .txt · nekas nepamet šo cilni</p>
+</div>
+<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+<details class="acc">
+<summary>Vai tā vietā ielīmē atbildes</summary>
+<p class="muted">Google Sheets: iezīmē visu, kopē, ielīmē šeit. Pirmajai rindai jābūt jautājumu nosaukumiem.</p>
+<textarea id="paste" rows="6" placeholder="Ielīmē šeit aptaujas rindas…" maxlength="10485760"></textarea>
+</details>
+<div class="row center" style="margin-top:18px">
+<button class="btn coral" id="cleanBtn" type="button">Notīrīt manu aptauju</button>
+<button class="btn secondary" id="sampleBtn" type="button">Izmēģināt parauga datus</button>
+</div>
+<div class="notice warn" id="limitNotice" role="status"></div>
+<div class="notice err" id="errorNotice" role="alert"></div>
+<div class="notice ok" id="okNotice" role="status"></div>
+
+<div id="results" hidden>
+<div class="stats">
+<div class="stat"><b id="stIn">0</b><span>saņemtās atbildes</span></div>
+<div class="stat"><b id="stOut">0</b><span>paturētās atbildes</span></div>
+<div class="stat"><b id="stDup">0</b><span>izņemti dublikāti</span></div>
+<div class="stat"><b id="stQ">0</b><span>jautājumi</span></div>
+</div>
+<div class="row center" style="margin-top:16px">
+<button class="btn" id="dlCsv" type="button">Lejupielādēt notīrīto CSV</button>
+<button class="btn secondary" id="dlSummary" type="button">Lejupielādēt kopsavilkumu</button>
+</div>
+
+<h2 style="margin-top:30px">Kopsavilkums pa jautājumiem</h2>
+<p class="muted" style="text-align:center;margin-top:-6px">Skaiti, procenti un joslas — gatavi lasīšanai, ekrānuzņēmumam vai pārveidošanai tavā darbā.</p>
+<div id="questions"></div>
+
+<h2 style="margin-top:30px">Metodoloģijas teksts</h2>
+<p class="muted" style="text-align:center;margin-top:-6px">Kas ar datiem izdarīts — vārdos, ko vadītājs pieņems. Labo skaitļus, ja tīrīji vēl arī ar roku.</p>
+<textarea id="methodEn" rows="5" readonly></textarea>
+<div class="row center" style="margin-top:12px"><button class="btn secondary" id="copyEn" type="button">Kopēt metodoloģijas tekstu</button></div>
+<details class="acc">
+<summary>English — methodology text</summary>
+<textarea id="methodLv" rows="5" readonly style="margin-top:10px"></textarea>
+<div class="row center" style="margin:12px 0"><button class="btn secondary" id="copyLv" type="button">Copy text</button></div>
+</details>
+</div>
+</div></section>
+
+<section><div class="card">
+<h2>Ko tas dara</h2>
+<details class="acc"><summary>Dublētas atbildes</summary><p class="muted">Viens un tas pats cilvēks, kas iesniedz divreiz, ir klasiska aptaujas nekārtība. Rindas, kas sakrīt visās atbildēs, tiek izņemtas — laikspiedols netiek ņemts vērā, tāpēc atkārtota iesniegšana pēc piecām minūtēm joprojām ir dublikāts. Tavs sākotnējais fails nekad netiek mainīts.</p></details>
+<details class="acc"><summary>Likerta skalas → skaitļi 1–5</summary><p class="muted">“Strongly agree” līdz “Strongly disagree” un “Pilnībā piekrītu” līdz “Pilnībā nepiekrītu” kļūst par 5 līdz 1 jaunā kolonnā blakus sākotnējām atbildēm, lai vidējie lielumi un korelācijas darbotos Excel, SPSS vai tur, kur analizē. Sākotnējie vārdi paliek neskarti.</p></details>
+<details class="acc"><summary>Atvērtās atbildes, sagrupētas</summary><p class="muted">Brīvā teksta atbildes tiek grupētas, neņemot vērā lielos burtus un liekās atstarpes, ar skaitu — tā “Too expensive”, “too expensive ” un “TOO EXPENSIVE” nonāk vienā grupā, nevis trijās.</p></details>
+<details class="acc"><summary>Vai respondentu dati ir privāti?</summary><p class="muted">Jā. Viss darbojas šajā pārlūkprogrammas cilnē. Bez augšupielādes, bez konta, bez faila izsekošanas. Tas ir svarīgi, ja ētikas sadaļā respondentiem solīts, ka viņu atbildes paliek pie tevis.</p></details>
+</div></section>
+
+<section id="pricing">
+<h2>Vienkāršas cenas</h2>
+<div class="pricing">
+<div class="plan">
+<h3>Bezmaksas</h3>
+<div class="price">€0</div>
+<ul>
+<li>Līdz <strong>100 atbildēm</strong> vienā failā</li>
+<li>Dublētās atbildes izņemtas</li>
+<li>Likerta pārkodēšana 1–5 (EN + LV)</li>
+<li>Tabulas un diagrammas katram jautājumam</li>
+<li>Metodoloģijas teksts abās valodās</li>
+</ul>
+<div class="spacer"></div>
+<a class="btn secondary" href="#tool">Notīrīt manu aptauju</a>
+</div>
+<div class="plan hot">
+<h3>Noslēguma darba pakete <span class="tag likert">Drīzumā</span></h3>
+<div class="price">€9.99 <span class="muted" style="font-size:16px;font-weight:600">vienreizējs maksājums</span></div>
+<ul>
+<li><strong>Neierobežotas atbildes</strong> — visa aptauja, nevis pirmās 100</li>
+<li>Viss no bezmaksas plāna</li>
+<li>Viens maksājums par darbu, bez abonementa, ko aizmirst atcelt</li>
+</ul>
+<p class="muted" style="margin:0 0 14px">Vienreizējā pakete vēl top. Vajag neierobežotas atbildes jau šovakar? CsvSweep Premium jau atslēdz visus rīkus:</p>
+<div class="spacer"></div>
+<a class="btn coral checkoutBtn" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Premium — $6 mēnesī</a>
+<a class="btn secondary checkoutBtn" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener" style="margin-top:10px">Premium — $49 gadā</a>
+</div>
+</div>
+<p class="muted" style="text-align:center;font-size:14px">Maksā ar karti, Apple Pay vai Google Pay drošā norēķinu lapā. Atcel jebkurā laikā.</p>
+<div class="card" style="margin-top:18px;text-align:center">
+<p class="muted" id="accountStatus" style="margin:0 0 12px">Premium vajag kontu: vispirms izveido to — piesakies ar e-pastu, bez paroles. Bezmaksas tīrīšanai konts nav vajadzīgs.</p>
+<div id="accountSignedOut">
+<div class="row center">
+<input type="email" id="accountEmail" maxlength="254" aria-label="E-pasta adrese" placeholder="you@example.com" autocomplete="email" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(260px,100%)">
+<button class="btn" id="sendCodeBtn" type="button">Nosūtīt man kodu</button>
+</div>
+<div class="row center" id="codeRow" style="margin-top:10px" hidden>
+<input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6 ciparu pieteikšanās kods" placeholder="123456" autocomplete="one-time-code" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(160px,100%)">
+<button class="btn" id="signInBtn" type="button">Pieteikties</button>
+</div>
+</div>
+<div id="accountSignedIn" hidden>
+<p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="tag" id="accountBadge">FREE</span></p>
+<button class="btn secondary" id="signOutBtn" type="button">Izrakstīties</button>
+<p class="muted" id="accountTotals" style="margin:14px 0 6px"></p>
+<div id="accountHistory" style="text-align:left"></div>
+<p class="muted" style="font-size:13px">Mēs saglabājam tikai kopsavilkumus — datumu, faila nosaukumu, rindu skaitu. Tavi faili nekad netiek augšupielādēti.</p>
+</div>
+<div class="notice err" id="licenseNotice" role="alert" style="text-align:left"></div>
+</div>
+</section>
+
+<footer class="sitefoot"><div class="footgrid"><div class="footbrand"><div class="footlogo">Csv<span>Sweep</span></div><p>Aptaujas un CSV dati — tīri, gatavi analīzei, tieši pārlūkprogrammā.</p><div class="paybadges" aria-label="Pieņemtie maksājumu veidi"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><nav class="footcol" aria-label="Atbalsts"><h4>Atbalsts</h4><a href="/help">Palīdzība</a><a href="/contact">Kontakti</a><a href="/fees">Maksas</a><a href="/security">Drošība</a></nav><nav class="footcol" aria-label="Uzņēmums"><h4>Uzņēmums</h4><a href="/about">Par mums</a><a href="/developers">Izstrādātājiem</a><a href="/partners">Partneriem</a></nav><div class="footcol footlang"><h4>Valoda</h4><a href="/thesis-lv" class="on">Latviešu</a><a href="/thesis">English</a><a href="/thesis-ru">Русский</a></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Sūdzības</a><a href="/privacy">Privātums</a><a href="/legal">Juridiskā informācija</a><a href="/policy-updates">Politikas atjauninājumi</a></div></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- pure logic (also exercised by node tests) ---------- */
+var FREE_LIMIT = 100;
+
+function normKey(s){
+  return String(s==null?"":s).trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\s+/g," ");
+}
+var LIKERT = {};
+[
+  ["strongly agree",5],["agree",4],["somewhat agree",4],["neutral",3],
+  ["neither agree nor disagree",3],["disagree",2],["somewhat disagree",2],
+  ["strongly disagree",1],
+  ["pilniba piekritu",5],["piekritu",4],["drizak piekritu",4],
+  ["ne piekritu, ne nepiekritu",3],["ne piekritu ne nepiekritu",3],
+  ["neitrali",3],["neitrals",3],["drizak nepiekritu",2],
+  ["nepiekritu",2],["pilniba nepiekritu",1]
+].forEach(function(p){ LIKERT[p[0]] = p[1]; });
+
+function likertValue(v){
+  var k = normKey(v).replace(/[.!]+$/,"");
+  return Object.prototype.hasOwnProperty.call(LIKERT,k) ? LIKERT[k] : null;
+}
+function isTimestampHeader(h){
+  var k = normKey(h);
+  return k==="timestamp" || k==="laikspiedols" || k==="submitted at" || k==="iesniegts";
+}
+function detectDelimiter(firstLine){
+  var counts = {",":0,";":0,"\t":0}, inQ=false;
+  for(var i=0;i<firstLine.length;i++){
+    var c=firstLine[i];
+    if(c==='"') inQ=!inQ;
+    else if(!inQ && counts.hasOwnProperty(c)) counts[c]++;
+  }
+  var best=",", bestN=-1;
+  [",",";","\t"].forEach(function(d){ if(counts[d]>bestN){bestN=counts[d];best=d;} });
+  return best;
+}
+function parseCSV(text){
+  text = String(text||"").replace(/^\uFEFF/,"");
+  if(!text.trim()) return [];
+  var firstLine = text.split(/\r\n|\r|\n/)[0];
+  var delim = detectDelimiter(firstLine);
+  var rows=[], row=[], cell="", inQ=false, i, c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text[i+1]==='"'){ cell+='"'; i++; }
+        else inQ=false;
+      } else cell+=c;
+    } else if(c==='"' && cell===""){
+      inQ=true;
+    } else if(c===delim){
+      row.push(cell); cell="";
+    } else if(c==="\n" || c==="\r"){
+      if(c==="\r" && text[i+1]==="\n") i++;
+      row.push(cell); cell=""; rows.push(row); row=[];
+    } else cell+=c;
+  }
+  if(cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+function cleanSurvey(rows, limit){
+  limit = limit==null ? FREE_LIMIT : limit;
+  if(!rows || rows.length<2) return {error:"empty"};
+  var headers = rows[0].map(function(h,i){
+    var t=String(h==null?"":h).trim();
+    return t || ("Jautājums "+(i+1));
+  });
+  var width = headers.length;
+  var data = rows.slice(1).map(function(r){
+    var out=[];
+    for(var i=0;i<width;i++) out.push(String(r[i]==null?"":r[i]).trim());
+    return out;
+  }).filter(function(r){ return r.some(function(v){return v!=="";}); });
+  var totalIn = data.length;
+  var truncated = totalIn > limit;
+  if(truncated) data = data.slice(0, limit);
+  var tsCols = headers.map(isTimestampHeader);
+  var seen = Object.create(null), kept=[], duplicates=0;
+  data.forEach(function(r){
+    var key = r.filter(function(_,i){return !tsCols[i];}).join("\u0001");
+    if(seen[key]){ duplicates++; }
+    else { seen[key]=true; kept.push(r); }
+  });
+  /* Likert detection: a column where at least half of non-empty answers
+     (and at least 2) are recognised scale labels. */
+  var likertCols = headers.map(function(_,ci){
+    if(tsCols[ci]) return false;
+    var filled=0, matched=0;
+    kept.forEach(function(r){
+      if(r[ci]!==""){ filled++; if(likertValue(r[ci])!==null) matched++; }
+    });
+    return filled>=2 && matched>=2 && matched/filled>=0.5;
+  });
+  var recodedCells=0;
+  var outHeaders = headers.slice();
+  likertCols.forEach(function(isL,ci){ if(isL) outHeaders.push(headers[ci]+" (1-5)"); });
+  var outRows = kept.map(function(r){
+    var out=r.slice();
+    likertCols.forEach(function(isL,ci){
+      if(!isL) return;
+      var v=likertValue(r[ci]);
+      if(v!==null) recodedCells++;
+      out.push(v===null?"":String(v));
+    });
+    return out;
+  });
+  var questions = headers.map(function(h,ci){
+    if(tsCols[ci]) return null;
+    var counts=Object.create(null), order=[], filled=0, totalLen=0;
+    kept.forEach(function(r){
+      var v=r[ci];
+      if(v==="") return;
+      filled++; totalLen+=v.length;
+      var gk = normKey(v);
+      if(!counts[gk]){ counts[gk]={label:v,count:0}; order.push(gk); }
+      counts[gk].count++;
+    });
+    var groups = order.map(function(k){return counts[k];})
+      .sort(function(a,b){return b.count-a.count;});
+    var avgLen = filled ? totalLen/filled : 0;
+    var type = likertCols[ci] ? "likert"
+      : (groups.length>12 || avgLen>40 ||
+         (filled>=4 && groups.length/filled>0.5 && avgLen>15)) ? "open" : "choice";
+    var q = {question:h, type:type, answered:filled, blank:kept.length-filled,
+             unique:groups.length, groups:groups};
+    if(type==="likert"){
+      var sum=0,n=0, dist={1:0,2:0,3:0,4:0,5:0};
+      kept.forEach(function(r){
+        var v=likertValue(r[ci]);
+        if(v!==null){ sum+=v; n++; dist[v]++; }
+      });
+      q.mean = n ? sum/n : null;
+      q.scored = n;
+      q.dist = dist;
+    }
+    return q;
+  }).filter(Boolean);
+  return {
+    headers:headers, outHeaders:outHeaders, rows:outRows, keptRows:kept,
+    totalIn:totalIn, kept:kept.length, duplicates:duplicates,
+    truncated:truncated, limit:limit,
+    likertQuestions:likertCols.filter(Boolean).length,
+    recodedCells:recodedCells, questions:questions
+  };
+}
+function csvEscape(v){
+  var s=String(v==null?"":v);
+  if(/^[=+\-@\t\r|%]/.test(s) && !/^-\d/.test(s)) s="'"+s;
+  if(/[",\n\r;]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function toCSV(headers, rows){
+  return [headers].concat(rows).map(function(r){
+    return r.map(csvEscape).join(",");
+  }).join("\r\n")+"\r\n";
+}
+function pct(n, d){ return d ? Math.round(n/d*1000)/10 : 0; }
+function summaryText(res){
+  var lines=[];
+  lines.push("CsvSweep aptaujas kopsavilkums noslēguma darbam");
+  lines.push("Saņemtās atbildes: "+res.totalIn+" | paturētas: "+res.kept+
+             " | izņemti dublikāti: "+res.duplicates+
+             (res.truncated?" | bezmaksas plāns: pirmās "+res.limit+" atbildes":""));
+  lines.push("");
+  res.questions.forEach(function(q,i){
+    lines.push((i+1)+". "+q.question+"  ["+({likert:"Likerts",choice:"izvēle",open:"atvērts"}[q.type]||q.type)+"]  atbildēts "+q.answered+
+               (q.blank?", tukšs "+q.blank:""));
+    if(q.type==="likert" && q.mean!==null)
+      lines.push("   Vidējais (1-5): "+q.mean.toFixed(2)+"  (n="+q.scored+")");
+    q.groups.slice(0, q.type==="open"?15:undefined).forEach(function(g){
+      lines.push("   "+g.label+" — "+g.count+" ("+pct(g.count,q.answered)+"%)");
+    });
+    if(q.type==="open" && q.groups.length>15)
+      lines.push("   … un vēl "+(q.groups.length-15)+" atšķirīgas atbildes");
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+function methodologyText(res, lang){
+  var lik = res.likertQuestions;
+  if(lang==="lv"){
+    return "Aptaujas dati tika eksportēti no Google Forms un apstrādāti pirms analīzes. "+
+      "Kopā tika saņemtas "+res.totalIn+" atbildes; pēc "+res.duplicates+
+      " dublētu atbilžu (identiskas atbildes uz visiem jautājumiem) izslēgšanas analīzē izmantotas "+
+      res.kept+" atbildes. "+
+      (lik ? "Likerta skalas jautājumi ("+lik+") tika pārkodēti skaitliskā skalā no 1 (pilnībā nepiekrītu) līdz 5 (pilnībā piekrītu). " : "")+
+      "Atvērtās atbildes tika grupētas pēc satura, neņemot vērā burtu reģistru un liekās atstarpes. "+
+      "Apstrāde veikta lokāli pārlūkprogrammā; respondentu dati netika augšupielādēti trešajām pusēm.";
+  }
+  return "Survey data were exported from Google Forms and cleaned before analysis. "+
+    "In total, "+res.totalIn+" responses were received; after removing "+res.duplicates+
+    " duplicate responses (identical answers to all questions), "+res.kept+
+    " responses were retained for analysis. "+
+    (lik ? "Likert-scale items ("+lik+") were recoded to numeric values from 1 (strongly disagree) to 5 (strongly agree). " : "")+
+    "Open-ended answers were grouped by content, ignoring letter case and extra whitespace. "+
+    "Cleaning was performed locally in the browser; respondent data were not uploaded to any third party.";
+}
+var SAMPLE = [
+"Timestamp,How satisfied are you with the library?,The lectures help me learn,What should we improve?,Your study year",
+"2026-12-01 09:12,Agree,Strongly agree,More group rooms,2",
+"2026-12-01 09:15,Strongly agree,Agree,too expensive coffee,2",
+"2026-12-01 09:20,Neutral,Agree,More group rooms ,3",
+"2026-12-01 09:31,Disagree,Neutral,Longer opening hours,1",
+"2026-12-01 09:44,Agree,Strongly agree,More group rooms,2",
+"2026-12-01 10:02,Pilnībā piekrītu,Piekrītu,TOO EXPENSIVE COFFEE,4",
+"2026-12-01 10:15,Agree,Agree,more group rooms,3",
+"2026-12-01 10:15,Agree,Agree,more group rooms,3",
+"2026-12-01 10:40,Strongly disagree,Disagree,Wi-Fi drops in the hall,1",
+"2026-12-01 11:03,Agree,Pilnībā piekrītu,,2"
+].join("\n");
+
+if(typeof module!=="undefined" && module.exports){
+  module.exports={parseCSV:parseCSV,cleanSurvey:cleanSurvey,toCSV:toCSV,
+    summaryText:summaryText,methodologyText:methodologyText,
+    likertValue:likertValue,SAMPLE:SAMPLE,FREE_LIMIT:FREE_LIMIT};
+}
+
+/* ---------- browser UI ---------- */
+if(typeof document!=="undefined"){
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  var current=null, fileText="", premium=false, currentFileName="survey.csv";
+
+  function notice(id,msg){
+    var el=$(id);
+    if(msg){ el.innerHTML=msg; el.classList.add("show"); }
+    else { el.innerHTML=""; el.classList.remove("show"); }
+  }
+  function download(name,text){
+    var blob=new Blob(["\uFEFF"+text],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  }
+  function render(res){
+    current=res;
+    saveHistory({file:(typeof currentFileName!=="undefined"&&currentFileName)||"survey.csv",rowsIn:res.totalIn,rowsOut:res.kept,duplicatesRemoved:res.duplicates});
+    $("results").hidden=false;
+    $("stIn").textContent=res.totalIn;
+    $("stOut").textContent=res.kept;
+    $("stDup").textContent=res.duplicates;
+    $("stQ").textContent=res.questions.length;
+    notice("limitNotice", res.truncated
+      ? "<strong>Bezmaksas plāns:</strong> notīrītas pirmās "+res.limit+" no "+res.totalIn+
+        " atbildēm. <a href=\"#pricing\">Noslēguma darba pakete / Premium</a> aptver visu aptauju."
+      : "");
+    notice("okNotice","Gatavs — paturētas "+res.kept+" atbildes, izņemti "+res.duplicates+
+      " dublikāti"+
+      (res.likertQuestions?", pārkodēti "+res.likertQuestions+" Likerta jautājumi 1–5":"")+".");
+    var html="";
+    res.questions.forEach(function(q){
+      var tag = q.type==="likert" ? '<span class="tag likert">Likert 1–5</span>'
+        : q.type==="open" ? '<span class="tag open">Atvērtās atbildes</span>'
+        : '<span class="tag choice">Izvēle</span>';
+      html+='<div class="q"><h3>'+esc(q.question)+tag+'</h3>';
+      html+='<p class="muted" style="margin:0">Atbildēts '+q.answered+
+        (q.blank?" · tukšs "+q.blank:"")+
+        (q.type==="open"?" · "+q.unique+" atšķirīgas atbildes":"")+
+        (q.type==="likert"&&q.mean!==null?" · vidējais <strong>"+q.mean.toFixed(2)+"</strong> / 5":"")+
+        "</p>";
+      var shown = q.type==="open" ? q.groups.slice(0,10) : q.groups;
+      if(shown.length){
+        html+='<div class="tablewrap"><table><thead><tr><th>Atbilde</th><th class="num">Skaits</th><th class="num">%</th><th style="width:34%"></th></tr></thead><tbody>';
+        shown.forEach(function(g){
+          var p=pct(g.count,q.answered);
+          html+="<tr><td>"+esc(g.label)+'</td><td class="num">'+g.count+
+            '</td><td class="num">'+p+'%</td><td><div class="bar"><i data-w="'+p+'"></i></div></td></tr>';
+        });
+        html+="</tbody></table></div>";
+        if(q.type==="open" && q.groups.length>10)
+          html+='<p class="muted" style="margin:8px 0 0">… un vēl '+(q.groups.length-10)+
+            " atšķirīgas atbildes kopsavilkuma lejupielādē.</p>";
+      } else {
+        html+='<p class="muted">Šim jautājumam atbilžu nav.</p>';
+      }
+      html+="</div>";
+    });
+    $("questions").innerHTML=html;
+    $("methodEn").value=methodologyText(res,"lv");
+    $("methodLv").value=methodologyText(res,"en");
+    requestAnimationFrame(function(){
+      document.querySelectorAll(".bar i").forEach(function(b){
+        b.style.width=b.getAttribute("data-w")+"%";
+      });
+    });
+    $("results").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function run(text){
+    notice("errorNotice",""); notice("okNotice",""); notice("limitNotice","");
+    if(!text || !text.trim()){
+      notice("errorNotice","Vispirms pievieno aptauju — nomet CSV failu, ielīmē rindas vai izmēģini parauga datus.");
+      return;
+    }
+    if(text.length>10*1024*1024){
+      notice("errorNotice","Fails ir lielāks par 10 MB — eksportē tikai atbilžu lapu un mēģini vēlreiz.");
+      return;
+    }
+    var rows=parseCSV(text);
+    if(rows.length<2){
+      notice("errorNotice","Tur nevarēju atrast atbildes. Pirmajai rindai jābūt jautājumu nosaukumiem, pēc tam viena rinda katram respondentam.");
+      return;
+    }
+    var res=cleanSurvey(rows, premium?Infinity:FREE_LIMIT);
+    if(res.error || !res.kept){
+      notice("errorNotice","Zem jautājumu rindas atbilžu nav. Pārbaudi eksportu un mēģini vēlreiz.");
+      return;
+    }
+    render(res);
+  }
+  var drop=$("drop"), file=$("file");
+  drop.addEventListener("click",function(){file.click();});
+  drop.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click();}
+  });
+  ["dragover","dragenter"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});
+  });
+  function readFile(f){
+    if(!f) return;
+    if(f.size>50*1024*1024){notice("errorNotice","Fails ir lielāks par 50 MB — aptaujas eksportam par lielu.");return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      fileText=String(reader.result||"");
+      currentFileName=f.name;drop.querySelector("b").textContent=f.name;
+      run(fileText);
+    };
+    reader.onerror=function(){notice("errorNotice","Nevarēja nolasīt failu. Izmēģini .csv eksportu no Google Sheets.");};
+    reader.readAsText(f);
+  }
+  drop.addEventListener("drop",function(e){readFile(e.dataTransfer.files[0]);});
+  file.addEventListener("change",function(){readFile(file.files[0]);file.value="";});
+  $("cleanBtn").addEventListener("click",function(){
+    var pasted=$("paste").value;
+    run(pasted.trim()?pasted:fileText);
+  });
+  $("sampleBtn").addEventListener("click",function(){
+    $("paste").value=SAMPLE; fileText="";
+    drop.querySelector("b").textContent="Nomet šeit savu Google Forms CSV";
+    run(SAMPLE);
+  });
+  $("dlCsv").addEventListener("click",function(){
+    if(current) download("thesis-survey-cleaned.csv",toCSV(current.outHeaders,current.rows));
+  });
+  $("dlSummary").addEventListener("click",function(){
+    if(current) download("thesis-survey-summary.txt",summaryText(current));
+  });
+  function copyText(id,btn){
+    var t=$(id).value;
+    function done(){var old=btn.textContent;btn.textContent="Nokopēts ✓";
+      setTimeout(function(){btn.textContent=old;},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(done,function(){$(id).select();});
+    else { $(id).select(); try{document.execCommand("copy");done();}catch(e){} }
+  }
+  $("copyEn").addEventListener("click",function(){copyText("methodEn",this);});
+  $("copyLv").addEventListener("click",function(){copyText("methodLv",this);});
+
+  /* Premium account: sign in with email code, same account as main tool. */
+  function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function storeRemove(k){try{localStorage.removeItem(k);}catch(e){}}
+  var WORKER="https://csvsweep-license.reinis-kuzmanis.workers.dev";
+  function account(){try{return JSON.parse(storeGet("cs_account")||"null");}catch(e){return null;}}
+  function setPremium(on){
+    premium=on;
+    var acc=account(), signedIn=!!storeGet("cs_session")&&!!acc;
+    $("accountSignedOut").hidden=signedIn;
+    $("accountSignedIn").hidden=!signedIn;
+    if(signedIn){
+      $("accountEmailShown").textContent=acc.email||"";
+      $("accountBadge").textContent=on?"PREMIUM":"FREE";
+      $("accountStatus").textContent=on
+        ?"Premium tavā kontā ir aktīvs — neierobežotas atbildes atslēgtas."
+        :"Tu esi pieteicies bezmaksas plānā. Premium šajā kontā atslēgsies pēc uzlabošanas — piesakies ar to pašu e-pastu, ar kuru maksā.";
+    }else{
+      $("accountStatus").textContent="Premium vajag kontu: vispirms izveido to — piesakies ar e-pastu, bez paroles. Bezmaksas tīrīšanai konts nav vajadzīgs.";
+    }
+  }
+  function setAccount(acc,token){
+    if(token)storeSet("cs_session",token);
+    if(acc)storeSet("cs_account",JSON.stringify(acc));
+    setPremium(!!(acc&&acc.premium));
+  }
+  function clearAccount(){
+    storeRemove("cs_session");storeRemove("cs_account");storeRemove("mcc_license");
+    setPremium(false);
+  }
+  var acc0=account();
+  setPremium(!!(storeGet("cs_session")&&acc0&&acc0.premium)); /* optimistic; offline grace */
+  loadAccountData();
+  if(storeGet("cs_session")){
+    fetch(WORKER+"/auth/me",{headers:{"Authorization":"Bearer "+storeGet("cs_session")}})
+      .then(function(r){ if(r.status===401){clearAccount();return null;} return r.ok?r.json():null; })
+      .then(function(d){ if(d&&d.email)setAccount({email:d.email,premium:!!d.premium,plan:d.plan}); })
+      .catch(function(){/* offline: keep cached state */});
+  }
+  /* checkoutGuard: Premium needs an account first */
+  document.querySelectorAll(".checkoutBtn").forEach(function(a){
+    a.addEventListener("click",function(e){
+      var acc=account();
+      if(!storeGet("cs_session")||!acc){
+        e.preventDefault();
+        notice("licenseNotice","<strong>Vispirms izveido kontu.</strong> Premium ir piesaistīts tavam kontam — piesakies ar e-pastu zemāk (bez paroles, nosūtīsim 6 ciparu kodu), pēc tam uzlabo plānu. Bezmaksas tīrīšana darbojas bez konta.");
+        $("accountEmail").scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){$("accountEmail").focus();},400);
+      }else if(acc.email){
+        try{var u=new URL(a.href);u.searchParams.set("prefilled_email",acc.email);a.href=u.toString();}catch(err){}
+      }
+    });
+  });
+
+  function renderAccountInfo(d){
+    if(!d)return;
+    var since=d.memberSince?new Date(d.memberSince).toLocaleDateString():"";
+    $("accountTotals").textContent=(d.plan==="free"?"Bezmaksas plāns":"Premium ("+d.plan+")")
+      +(since?" · dalībnieks kopš "+since:"")+" · notīrītas "+Number(d.totalRowsCleaned||0).toLocaleString()
+      +" rindas "+Number(d.totalSessions||0).toLocaleString()+" sesijās";
+    var h=d.history||[];
+    $("accountHistory").innerHTML=h.length
+      ?"<strong>Nesenā tīrīšana</strong><ul style='margin:6px 0;padding-left:18px'>"+h.slice(0,10).map(function(e){
+          return "<li>"+esc(new Date(e.ts).toLocaleDateString())+" — "+esc(e.file)+": "
+            +Number(e.rowsIn).toLocaleString()+" → "+Number(e.rowsOut).toLocaleString()+" rindas, "
+            +Number(e.duplicatesRemoved).toLocaleString()+" izņemti dublikāti</li>";}).join("")+"</ul>"
+      :"<p class='muted'>Vēl nav saglabātu tīrīšanas sesiju.</p>";
+  }
+  function loadAccountData(){
+    if(!storeGet("cs_session"))return;
+    fetch(WORKER+"/account/history",{headers:{"Authorization":"Bearer "+storeGet("cs_session")}})
+      .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
+  }
+  function saveHistory(entry){
+    if(!storeGet("cs_session"))return;
+    fetch(WORKER+"/account/history",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+storeGet("cs_session")},body:JSON.stringify(entry)})
+      .then(function(r){return r.ok?r.json():null;}).then(renderAccountInfo).catch(function(){});
+  }
+  $("sendCodeBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),btn=$("sendCodeBtn");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notice("licenseNotice","Ievadi derīgu e-pasta adresi.");return;}
+    btn.disabled=true;btn.textContent="Sūta…";
+    fetch(WORKER+"/auth/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){btn.disabled=false;btn.textContent="Nosūtīt man kodu";
+        if(x.ok){$("codeRow").hidden=false;$("accountCode").focus();notice("licenseNotice","");
+          notice("okNotice","<strong>Pārbaudi e-pastu.</strong> Nosūtījām 6 ciparu kodu — tas darbojas 10 minūtes.");}
+        else notice("licenseNotice",esc((x.d&&x.d.error)||"Nevarēja nosūtīt kodu — mēģini pēc brīža vēlreiz."));})
+      .catch(function(){btn.disabled=false;btn.textContent="Nosūtīt man kodu";
+        notice("licenseNotice","Pašlaik nevarēja nosūtīt kodu — pārbaudi savienojumu.");});
+  });
+  $("signInBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),code=$("accountCode").value.trim(),btn=$("signInBtn");
+    btn.disabled=true;btn.textContent="Piesakās…";
+    fetch(WORKER+"/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,code:code})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){btn.disabled=false;btn.textContent="Pieteikties";
+        if(x.ok&&x.d.token){setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);renderAccountInfo(x.d);loadAccountData();
+          notice("licenseNotice","");
+          notice("okNotice",premium?"<strong>Pieteicies — Premium ir aktīvs.</strong> Neierobežotas atbildes atslēgtas.":"<strong>Pieteicies.</strong> Tu esi bezmaksas plānā.");}
+        else notice("licenseNotice",esc((x.d&&x.d.error)||"Kods nav pareizs — pārbaudi e-pastu."));})
+      .catch(function(){btn.disabled=false;btn.textContent="Pieteikties";
+        notice("licenseNotice","Pašlaik nevarēja pieteikties — pārbaudi savienojumu.");});
+  });
+  $("signOutBtn").addEventListener("click",function(){
+    fetch(WORKER+"/auth/signout",{method:"POST",headers:{"Authorization":"Bearer "+(storeGet("cs_session")||"")}}).catch(function(){});
+    clearAccount();notice("okNotice","Izrakstījies.");
+  });
+
+  /* motion: reveal + counters */
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets=document.querySelectorAll("section,.hero,footer");
+  if(!reduced&&"IntersectionObserver" in window){
+    targets.forEach(function(el){el.classList.add("reveal");});
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+      });
+    },{threshold:.1});
+    targets.forEach(function(el){io.observe(el);});
+  } else {
+    targets.forEach(function(el){el.classList.add("in");});
+  }
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    var end=parseFloat(el.getAttribute("data-count")),
+        suffix=el.getAttribute("data-suffix")||"";
+    if(reduced||!end){el.textContent=end+suffix;return;}
+    var start=null;
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min((ts-start)/900,1);
+      el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suffix;
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+})();
+}
+</script>
+</body>
+</html>

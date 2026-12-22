@@ -396,6 +396,28 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 .paymethod{transition:transform .2s,box-shadow .2s!important}
 .paymethod:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.12)}
 @media(max-width:760px){.sitefoot .lang{margin-left:0}}
+</style><style id="footer-v2">
+.sitefoot{margin-top:64px;border-top:1px solid #E2E8F0;padding:48px 0 40px!important;text-align:left!important;color:#475569}
+.footgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+.footlogo{font-weight:800;font-size:22px;color:#0F172A;letter-spacing:-.02em}
+.footlogo span{color:#C2410C}
+.footbrand p{margin:10px 0 4px;font-size:14px;max-width:300px;line-height:1.55}
+.footcol{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.footcol h4{margin:2px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.sitefoot a{color:#1E293B;text-decoration:none;font-weight:600;font-size:15px;transition:color .15s,transform .15s}
+.sitefoot a:hover{color:#C2410C;transform:translateX(2px)}
+.footlang a.on{color:#C2410C;text-decoration:underline;text-underline-offset:4px}
+.sitefoot .legal{border-top:1px solid #E2E8F0;margin-top:36px;padding-top:20px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.sitefoot .legal a{font-size:14px;color:#475569}
+.sitefoot .legal a:hover{color:#C2410C;transform:none}
+@media(max-width:760px){.footgrid{grid-template-columns:1fr;text-align:center;gap:28px}.footcol{align-items:center}.footbrand p{margin-left:auto;margin-right:auto}.sitefoot .paybadges{justify-content:center}.sitefoot .legal{justify-content:center;text-align:center}.sitefoot a:hover{transform:none}}
+</style><style id="paymarks-v1">
+.sitefoot .paybadges{gap:18px;align-items:center}
+.sitefoot .paybadge{background:none!important;border:0!important;box-shadow:none!important;min-width:0;padding:4px 2px;border-radius:0}
+.sitefoot .paybadge:hover{transform:translateY(-2px);box-shadow:none!important}
+.sitefoot .pb-amex{background:none!important;color:#2E77BC;letter-spacing:.02em}
+.sitefoot .pb-apple{background:none!important;color:#000}
+.sitefoot .pb-mc{color:#1E293B;display:inline-flex;align-items:center;gap:6px}
 </style></head>
 <body>
 <div class="wrap">
@@ -609,6 +631,13 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
   <div class="card"><h3>3. Download and carry on</h3><p class="muted">Clean file plus a plain summary of every change, so you can trust the result.</p></div>
   <div class="card"><h3>Built for real files</h3><p class="muted">Quoted fields, commas inside text, semicolons from European Excel — handled.</p></div>
 </div>
+<details class="acc" style="margin-top:22px"><summary>What exactly can it fix?</summary><ul>
+<li><strong>Duplicate rows</strong> — exact copies, near-copies with a small typo, or duplicates by one column (one row per email, for example).</li>
+<li><strong>Messy text</strong> — stray spaces at the edges, emails in ALL CAPS, an old product name that needs replacing everywhere.</li>
+<li><strong>Dates in mixed formats</strong> — 03/04/2026, 3.4.2026 and 2026/04/03 all become one clear format: 2026-04-03.</li>
+<li><strong>Structure</strong> — empty rows and columns removed, a column split into two, columns renamed, moved or removed, rows sorted.</li>
+<li><strong>Several files at once</strong> — merge exports into one file; columns are matched by name even if the order differs.</li>
+</ul><p class="muted">Every change is counted in the summary, so you can see exactly what happened before you trust the file.</p></details>
 </section>
 
 
@@ -652,6 +681,12 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
       <div class="deadline-note">Fix the file first, import once, get on with selling.</div></details>
     </article>
   </div>
+  <details class="acc" style="margin-top:22px"><summary>More deadline examples</summary><ul>
+<li><strong>Survey results due tomorrow:</strong> duplicate answers removed, dates unified, summary kept for your notes. There is also a dedicated <a href="/thesis">thesis survey cleaner</a>.</li>
+<li><strong>Mail-out in an hour:</strong> one row per email address, wrong-looking addresses flagged, names trimmed.</li>
+<li><strong>Import failing:</strong> duplicates and empty columns are the usual suspects — clean first, import once.</li>
+<li><strong>Report for the boss:</strong> merge this week with last week, sort by date, download Excel.</li>
+</ul></details>
   <div class="deadlines-cta"><a class="btn" href="#tool">Clean your file now</a></div>
 </section>
 
@@ -693,9 +728,6 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
       <a class="btn" data-checkout="monthly" href="https://buy.stripe.com/28E5kEduz6UbdRz9Di3cc00" target="_blank" rel="noopener">Go Premium — $6/month</a>
       <a class="btn secondary" data-checkout="yearly" href="https://buy.stripe.com/dRmcN6627emD6p77va3cc02" target="_blank" rel="noopener">$49/year</a>
     </div>
-    <div class="paymethods" aria-label="Payment methods">
-      <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod">PayPal</span>
-    </div>
     <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Create your account first (sign in above with email, no password), then upgrade — Premium is bound to that account email and unlocks wherever you sign in. Cancel anytime.</p>
 </div>
 </div>
@@ -716,6 +748,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <tr><td>Downloads</td><td>CSV + summary</td><td class="yes">CSV, Excel, JSON + summary</td></tr>
   </tbody>
 </table></details>
+<details class="acc"><summary>Billing, cancelling and refunds</summary><p class="muted">Premium is $6/month or $49/year. You pay by card, Apple Pay or Google Pay in a secure checkout — we never see your card number. Create your account first, then upgrade, and Premium is bound to that account email. Cancel any time; Premium stays active until the end of the period you paid for. If something goes wrong with a payment, email <a href="mailto:hello@csvsweep.com">hello@csvsweep.com</a> and we will sort it out.</p></details>
 </section>
 
 <section id="privacy">
@@ -723,6 +756,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
   <h2>Your data stays yours</h2>
   <p>Everything happens in your browser. Your file is never uploaded or stored. Close the tab and it's gone.</p>
   <details class="acc"><summary>How can I be sure?</summary><p class="muted">Load the page, disconnect from the internet, and clean a file — it still works. There is simply nowhere for your data to go.</p></details>
+  <details class="acc"><summary>What do we store, then?</summary><p class="muted">Only what an account needs: your email address, whether Premium is active, your saved settings, and cleaning summaries (date, file name, row counts). Never your file contents. Reviews you send and the email you give for updates are stored so we can publish the review and send the update — nothing is sold or shared for advertising.</p></details>
 </div>
 </section>
 
@@ -734,6 +768,9 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 <details><summary>How do I unlock Premium after paying?</summary><p>You need an account to use Premium. Create it first — sign in with email, we send a 6-digit code, no password — then upgrade. Premium is bound to that account and unlocks on any browser where you sign in. The free tool works without an account.</p></details>
 <details><summary>Can it merge several files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
 <details><summary>What if a date could be read two ways?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
+<details><summary>Can I open an Excel file directly?</summary><p>Save it as CSV first (File → Save As → CSV in Excel or Google Sheets), clean it here, then download the result as CSV — or as a real Excel file with Premium.</p></details>
+<details><summary>How big a file can I clean?</summary><p>Free cleans the first 1,000 rows. Premium has no row limit, though very large files (over about 50 MB) are too much for cleaning in a browser — split those into smaller parts first.</p></details>
+<details><summary>How do I cancel Premium?</summary><p>Cancel any time from your payment receipt or by emailing us. Premium stays active until the end of the period you already paid for, and the free tool keeps working either way.</p></details>
 </section>
 
 <section id="reviews">
@@ -764,6 +801,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <p style="margin-top:16px"><button class="btn" type="submit" id="reviewBtn">Send review</button></p>
     <div class="formmsg" id="reviewMsg" role="status" aria-live="polite"></div>
   </form>
+  <details class="acc" style="margin-top:16px"><summary>How reviews work</summary><p class="muted">Reviews are checked before they appear, so spam never shows up here. We publish honest reviews as they are — good or bad. Your email is not asked for and never shown.</p></details>
 </div>
 </div>
 </section>
@@ -780,13 +818,12 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="emailHp" name="company" tabindex="-1" autocomplete="off"></label></div>
     <div class="formmsg" id="emailMsg" role="status" aria-live="polite"></div>
   </form>
+  <details class="acc" style="margin-top:16px"><summary>What your account saves</summary><p class="muted">Your plan (Free or Premium), member-since date, total rows cleaned, a short history of past sessions (date, file name, rows in and out, duplicates removed) and your saved settings — so they are there on any browser where you sign in. File contents are never saved, because files are never uploaded.</p></details>
   <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> the free tool needs no account. Premium needs one: create your account first by signing in with email (we send a 6-digit code, no password), then upgrade. Premium is bound to that account — no key to lose or share. If you sign in, we save cleaning summaries only (date, file name, row counts) and your saved settings — never your file contents.</p>
 </div>
 </section>
 
-<footer class="sitefoot"><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc">Master<i>card</i></span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">Apple&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div>
-<div class="frow"><a href="/help">Help</a><a href="/contact">Contact</a><a href="/sitemap.xml">Sitemap</a><a href="/fees">Fees</a><a href="/security">Security</a><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a><span class="lang"><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></span></div>
-<div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer>
+<footer class="sitefoot"><div class="footgrid"><div class="footbrand"><div class="footlogo">Csv<span>Sweep</span></div><p>Clean messy CSV files in seconds — right in your browser, no uploads.</p><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><circle cx="13" cy="10" r="9" fill="#EB001B"/><circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity=".85"/></svg>Mastercard</span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">&#63743;&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div></div><nav class="footcol" aria-label="Support"><h4>Support</h4><a href="/help">Help</a><a href="/contact">Contact</a><a href="/fees">Fees</a><a href="/security">Security</a></nav><nav class="footcol" aria-label="Company"><h4>Company</h4><a href="/about">About</a><a href="/developers">Developers</a><a href="/partners">Partners</a></nav><div class="footcol footlang"><h4>Language</h4><a href="/lv">Latviešu</a><a href="/" class="on">English</a><a href="/ru">Русский</a></div></div><div class="legal"><span>Copyright © 2026 CsvSweep</span><a href="/complaints">Complaints</a><a href="/privacy">Privacy</a><a href="/legal">Legal</a><a href="/policy-updates">Policy updates</a></div></footer>
 </div>
 
 <script>
