@@ -312,7 +312,7 @@ details.acc[open ] summary::after{transform:rotate(45deg)}
    "name": "How do I unlock Premium after paying?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "You'll get a license key by email (it looks like MCC-XXXX-XXXX). Paste it into the license field in the tool and Premium unlocks on that browser."
+    "text": "Premium is bound to your email account. Sign in with the same email you paid with — we email you a 6-digit code, no password — and Premium unlocks on any browser where you sign in."
    }
   },
   {
@@ -473,11 +473,21 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
           <button class="btn secondary" id="loadPreset" type="button">Load</button>
           <button class="btn secondary" id="deletePreset" type="button">Delete</button>
         </div>
-        <h3 style="margin-top:22px">License key</h3>
-        <p class="muted" id="licenseStatus">Free plan. Enter your Premium key to unlock everything.</p>
-        <div class="row">
-          <input type="text" id="licenseInput" maxlength="20" aria-label="Premium license key" placeholder="MCC-XXXX-XXXX" autocomplete="off" spellcheck="false">
-          <button class="btn secondary" id="activateBtn" type="button">Activate</button>
+        <h3 style="margin-top:22px">Your account</h3>
+        <p class="muted" id="accountStatus">Free plan. Sign in with email, no password — Premium unlocks on your account.</p>
+        <div id="accountSignedOut">
+          <div class="row">
+            <input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="text-transform:none;min-width:200px">
+            <button class="btn secondary" id="sendCodeBtn" type="button">Email me a code</button>
+          </div>
+          <div class="row" id="codeRow" style="margin-top:10px" hidden>
+            <input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="min-width:120px">
+            <button class="btn secondary" id="signInBtn" type="button">Sign in</button>
+          </div>
+        </div>
+        <div id="accountSignedIn" hidden>
+          <p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="lock" id="accountBadge">FREE</span></p>
+          <button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
         </div>
       </div>
     </div>
@@ -683,7 +693,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <div class="paymethods" aria-label="Payment methods">
       <span class="paymethod">Visa</span><span class="paymethod">Mastercard</span><span class="paymethod">Amex</span><span class="paymethod">Apple&nbsp;Pay</span><span class="paymethod">Google&nbsp;Pay</span><span class="paymethod">PayPal</span>
     </div>
-    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). Your license key is emailed after payment — paste it into the tool above to unlock Premium. Cancel anytime.</p>
+    <p class="muted" style="font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout (wallet options show when your device and browser support them). After payment, sign in above with the same email you paid with (we email you a 6-digit code, no password) and Premium unlocks on your account. Cancel anytime.</p>
 </div>
 </div>
 <details class="acc"><summary>Compare Free and Premium in detail</summary><table class="compare" aria-label="Free and Premium compared">
@@ -718,7 +728,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 <details><summary>What file types work?</summary><p>CSV and plain text tables. Comma, semicolon and tab separators are detected automatically, including European Excel exports that use semicolons.</p></details>
 <details><summary>Is my data uploaded anywhere?</summary><p>No. The cleaning runs 100% in your browser. You can even disconnect from the internet after the page loads and it still works.</p></details>
 <details><summary>What happens with files over 1,000 rows on the free plan?</summary><p>The first 1,000 rows are cleaned and you get a clear note about the limit. Premium removes the limit completely.</p></details>
-<details><summary>How do I unlock Premium after paying?</summary><p>You'll get a license key by email (it looks like MCC-XXXX-XXXX). Paste it into the license field in the tool and Premium unlocks on that browser.</p></details>
+<details><summary>How do I unlock Premium after paying?</summary><p>Premium is bound to your email account. Sign in with the same email you paid with — we email you a 6-digit code, no password — and Premium unlocks on any browser where you sign in.</p></details>
 <details><summary>Can it merge several files?</summary><p>Yes. Free merges up to 2 files, Premium merges as many as you like. Columns are matched by name, and duplicates across files are removed too.</p></details>
 <details><summary>What if a date could be read two ways?</summary><p>Dates like 03/04/2026 are read as day/month/year unless the numbers make that impossible (for example 04/13/2026 can only be month/day). Already-standard dates like 2026-04-03 are left alone.</p></details>
 </section>
@@ -767,7 +777,7 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
     <div class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" id="emailHp" name="company" tabindex="-1" autocomplete="off"></label></div>
     <div class="formmsg" id="emailMsg" role="status" aria-live="polite"></div>
   </form>
-  <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> there is no separate sign-in. If you go Premium, your license key is your sign-in — paste it into the tool and Premium unlocks on that browser. Keep the key somewhere safe, like your email.</p>
+  <p class="muted" style="margin-top:16px"><strong>About accounts:</strong> sign in with email, no password — we send a 6-digit code. Premium is bound to your account, so there is no key to lose or share; it unlocks wherever you sign in with the email you paid with.</p>
 </div>
 </section>
 
@@ -1221,7 +1231,7 @@ function toXLSX(rows){
 }
 /* ---------- app ---------- */
 var FREE_LIMIT=1000;
-/* License verification endpoint (Cloudflare Worker, see worker/README.md).
+/* Account endpoint (Cloudflare Worker, see worker/README.md).
    Set this to the deployed Worker URL, e.g. "https://csvsweep-license.<account>.workers.dev".
    While empty, activation falls back to checking the key format only. */
 var WORKER_URL="https://csvsweep-license.reinis-kuzmanis.workers.dev";
@@ -1272,23 +1282,47 @@ function currentRows(){
   return mergeDatasets(state.datasets);
 }
 
-function verifyLicense(key){
-  /* Resolves true/false. With WORKER_URL set, the Worker checks the key's
-     signature server-side; without it, only the format is checked. */
-  if(!validLicenseKey(key))return Promise.resolve(false);
-  if(!WORKER_URL)return Promise.resolve(true);
-  return fetch(WORKER_URL.replace(/\/$/,"")+"/verify",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({key:key})
-  }).then(function(r){return r.json();})
-    .then(function(d){return !!(d&&d.valid);})
-    .catch(function(){return null;}); /* null = could not check (offline) */
-}
+function account(){try{return JSON.parse(storeGet("cs_account")||"null");}catch(e){return null;}}
 function refreshPremiumUI(){
-  $("licenseStatus").textContent=state.premium
-    ?"Premium is active on this browser. Unlimited rows and files, the extra tools, Excel and JSON downloads, and unlimited saved settings are unlocked."
-    :"Free plan. Enter your Premium key to unlock everything.";
-  if(state.premium)$("licenseInput").value=storeGet("mcc_license")||"";
+  var acc=account(), signedIn=!!storeGet("cs_session")&&!!acc;
+  $("accountSignedOut").hidden=signedIn;
+  $("accountSignedIn").hidden=!signedIn;
+  if(signedIn){
+    $("accountEmailShown").textContent=acc.email||"";
+    $("accountBadge").textContent=state.premium?"PREMIUM":"FREE";
+    $("accountStatus").textContent=state.premium
+      ?"Premium is active on your account. Unlimited rows and files, the extra tools, Excel and JSON downloads, and unlimited saved settings are unlocked."
+      :"You are signed in on the Free plan. Go Premium and it unlocks on this account — sign in with the same email you pay with.";
+  }else{
+    $("accountStatus").textContent="Free plan. Sign in with email, no password — Premium unlocks on your account.";
+  }
+}
+function setAccount(acc,token){
+  if(token)storeSet("cs_session",token);
+  if(acc)storeSet("cs_account",JSON.stringify(acc));
+  state.premium=!!(acc&&acc.premium);
+  refreshPremiumUI();
+}
+function clearAccount(){
+  storeRemove("cs_session");storeRemove("cs_account");storeRemove("mcc_license");
+  state.premium=false;refreshPremiumUI();
+}
+function authFetch(path,opts){
+  opts=opts||{};opts.headers=opts.headers||{};
+  var token=storeGet("cs_session");
+  if(token)opts.headers["Authorization"]="Bearer "+token;
+  return fetch(WORKER_URL.replace(/\/$/,"")+path,opts);
+}
+function refreshAccount(){
+  /* Offline grace: keep the last known Premium state if the check
+     cannot run; only a clear 401 from the server signs you out. */
+  if(!storeGet("cs_session"))return;
+  authFetch("/auth/me").then(function(r){
+    if(r.status===401){clearAccount();return null;}
+    return r.ok?r.json():null;
+  }).then(function(d){
+    if(d&&d.email)setAccount({email:d.email,premium:!!d.premium,plan:d.plan});
+  }).catch(function(){/* offline: keep cached state */});
 }
 function loadDatasets(datasets,names){
   state.datasets=datasets;state.fileNames=names;state.cleaned=null;
@@ -1422,15 +1456,9 @@ function refreshPresetList(){
   });
 }
 function init(){
-  state.premium=validLicenseKey(storeGet("mcc_license")||"");
-  refreshPremiumUI();refreshPresetList();
-  if(WORKER_URL&&state.premium){
-    verifyLicense(storeGet("mcc_license")||"").then(function(ok){
-      /* Only clear a stored key when the server actually says it is
-         invalid — not when the check could not run at all. */
-      if(ok===false){state.premium=false;storeRemove("mcc_license");refreshPremiumUI();}
-    });
-  }
+  var acc=account();
+  state.premium=!!(storeGet("cs_session")&&acc&&acc.premium);
+  refreshPremiumUI();refreshPresetList();refreshAccount();
   var drop=$("drop");
   ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
@@ -1502,22 +1530,40 @@ function init(){
   premiumGate($("optRegex"),"Advanced find & replace (patterns)");
   premiumGate($("optValidateEmails"),"Checking email addresses");
   premiumGate($("keyCol"),"Removing duplicates by one column");
-  $("activateBtn").addEventListener("click",function(){
-    var key=$("licenseInput").value.trim().toUpperCase();
-    var btn=$("activateBtn");btn.disabled=true;btn.textContent="Checking…";
-    verifyLicense(key).then(function(ok){
-    btn.disabled=false;btn.textContent="Activate";
-    if(ok){
-      storeSet("mcc_license",key);
-      state.premium=true;refreshPremiumUI();hideNotice("limitNotice");
-      showNotice("okNotice","<strong>Premium unlocked.</strong> Thanks for supporting the tool — everything is now available.");
-      if(state.datasets.length)loadDatasets(state.datasets,state.fileNames);
-    }else if(ok===null){
-      showNotice("errorNotice","Could not check the key right now — please check your connection and try again.");
-    }else{
-      showNotice("errorNotice","That key does not look right. It should look like <strong>MCC-XXXX-XXXX</strong> — please check the email you received after payment.");
-    }
-    });
+  $("sendCodeBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),btn=$("sendCodeBtn");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showNotice("errorNotice","Please enter a valid email address.");return;}
+    btn.disabled=true;btn.textContent="Sending…";
+    fetch(WORKER_URL.replace(/\/$/,"")+"/auth/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){
+        btn.disabled=false;btn.textContent="Email me a code";
+        if(x.ok){$("codeRow").hidden=false;$("accountCode").focus();
+          showNotice("okNotice","<strong>Check your email.</strong> We sent a 6-digit code to "+escHtml(email)+". It works for 10 minutes.");}
+        else showNotice("errorNotice",escHtml((x.d&&x.d.error)||"Could not send the code — try again in a bit."));
+      }).catch(function(){btn.disabled=false;btn.textContent="Email me a code";
+        showNotice("errorNotice","Could not send the code right now — please check your connection and try again.");});
+  });
+  $("signInBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),code=$("accountCode").value.trim(),btn=$("signInBtn");
+    btn.disabled=true;btn.textContent="Signing in…";
+    fetch(WORKER_URL.replace(/\/$/,"")+"/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,code:code})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){
+        btn.disabled=false;btn.textContent="Sign in";
+        if(x.ok&&x.d.token){
+          setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);
+          hideNotice("limitNotice");
+          showNotice("okNotice",state.premium?"<strong>Signed in — Premium is active.</strong> Everything is unlocked on your account.":"<strong>Signed in.</strong> You are on the Free plan — Premium unlocks on this account when you upgrade.");
+          if(state.datasets.length)loadDatasets(state.datasets,state.fileNames);
+        }else showNotice("errorNotice",escHtml((x.d&&x.d.error)||"That code is not right — check your email and try again."));
+      }).catch(function(){btn.disabled=false;btn.textContent="Sign in";
+        showNotice("errorNotice","Could not sign in right now — please check your connection and try again.");});
+  });
+  $("signOutBtn").addEventListener("click",function(){
+    authFetch("/auth/signout",{method:"POST"}).catch(function(){});
+    clearAccount();
+    showNotice("okNotice","Signed out. Your files were never uploaded, so nothing to clean up here.");
   });
   $("cleanBtn").addEventListener("click",function(){
     state.undo={datasets:JSON.parse(JSON.stringify(state.datasets)),names:state.fileNames.slice()};

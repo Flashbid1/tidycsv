@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Thesis Survey Data Cleaner | CsvSweep">
 <meta name="twitter:description" content="Google Forms export in, analysis-ready data out. No uploads, free up to 100 answers.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://csvsweep-license.reinis-kuzmanis.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 :root{--ink:#1E293B;--muted:#475569;--line:#E2E8F0;--bg:#F8FAFC;--card:#fff;--brand:#1E293B;--brand-dark:#0F172A;--deep:#0F172A;--coral:#FF6B4A;--coral-dark:#C2410C}
@@ -286,6 +286,24 @@ footer{margin-top:56px;padding:38px 0!important;text-align:center;color:var(--mu
 </div>
 </div>
 <p class="muted" style="text-align:center;font-size:14px">Pay by card, Apple Pay or Google Pay in the secure checkout. Cancel anytime.</p>
+<div class="card" style="margin-top:18px;text-align:center">
+<p class="muted" id="accountStatus" style="margin:0 0 12px">Already Premium? Sign in with email, no password — unlimited answers unlock on your account.</p>
+<div id="accountSignedOut">
+<div class="row center">
+<input type="email" id="accountEmail" maxlength="254" aria-label="Email address" placeholder="you@example.com" autocomplete="email" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(260px,100%)">
+<button class="btn" id="sendCodeBtn" type="button">Email me a code</button>
+</div>
+<div class="row center" id="codeRow" style="margin-top:10px" hidden>
+<input type="text" id="accountCode" maxlength="6" inputmode="numeric" aria-label="6-digit sign-in code" placeholder="123456" autocomplete="one-time-code" style="padding:12px 14px;border:1px solid var(--line);font:inherit;min-width:min(160px,100%)">
+<button class="btn" id="signInBtn" type="button">Sign in</button>
+</div>
+</div>
+<div id="accountSignedIn" hidden>
+<p style="margin:0 0 10px"><strong id="accountEmailShown"></strong> <span class="tag" id="accountBadge">FREE</span></p>
+<button class="btn secondary" id="signOutBtn" type="button">Sign out</button>
+</div>
+<div class="notice err" id="licenseNotice" role="alert" style="text-align:left"></div>
+</div>
 </section>
 
 <footer class="sitefoot"><div class="paybadges" aria-label="Accepted payment methods"><span class="paybadge pb-visa">VISA</span><span class="paybadge pb-mc">Master<i>card</i></span><span class="paybadge pb-amex">AMEX</span><span class="paybadge pb-apple">Apple&nbsp;Pay</span><span class="paybadge pb-gpay">Google&nbsp;<i>Pay</i></span><span class="paybadge pb-paypal">Pay<i>Pal</i></span></div>
@@ -521,7 +539,7 @@ if(typeof document!=="undefined"){
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-  var current=null, fileText="";
+  var current=null, fileText="", premium=false;
 
   function notice(id,msg){
     var el=$(id);
@@ -603,7 +621,7 @@ if(typeof document!=="undefined"){
       notice("errorNotice","I could not find answers in that. The first row should be question names, then one row per respondent.");
       return;
     }
-    var res=cleanSurvey(rows);
+    var res=cleanSurvey(rows, premium?Infinity:FREE_LIMIT);
     if(res.error || !res.kept){
       notice("errorNotice","No answers found under the question row. Check the export and try again.");
       return;
@@ -660,6 +678,75 @@ if(typeof document!=="undefined"){
   }
   $("copyEn").addEventListener("click",function(){copyText("methodEn",this);});
   $("copyLv").addEventListener("click",function(){copyText("methodLv",this);});
+
+  /* Premium account: sign in with email code, same account as main tool. */
+  function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function storeRemove(k){try{localStorage.removeItem(k);}catch(e){}}
+  var WORKER="https://csvsweep-license.reinis-kuzmanis.workers.dev";
+  function account(){try{return JSON.parse(storeGet("cs_account")||"null");}catch(e){return null;}}
+  function setPremium(on){
+    premium=on;
+    var acc=account(), signedIn=!!storeGet("cs_session")&&!!acc;
+    $("accountSignedOut").hidden=signedIn;
+    $("accountSignedIn").hidden=!signedIn;
+    if(signedIn){
+      $("accountEmailShown").textContent=acc.email||"";
+      $("accountBadge").textContent=on?"PREMIUM":"FREE";
+      $("accountStatus").textContent=on
+        ?"Premium is active on your account — unlimited answers unlocked."
+        :"You are signed in on the Free plan. Premium unlocks on this account when you upgrade — sign in with the same email you pay with.";
+    }else{
+      $("accountStatus").textContent="Already Premium? Sign in with email, no password — unlimited answers unlock on your account.";
+    }
+  }
+  function setAccount(acc,token){
+    if(token)storeSet("cs_session",token);
+    if(acc)storeSet("cs_account",JSON.stringify(acc));
+    setPremium(!!(acc&&acc.premium));
+  }
+  function clearAccount(){
+    storeRemove("cs_session");storeRemove("cs_account");storeRemove("mcc_license");
+    setPremium(false);
+  }
+  var acc0=account();
+  setPremium(!!(storeGet("cs_session")&&acc0&&acc0.premium)); /* optimistic; offline grace */
+  if(storeGet("cs_session")){
+    fetch(WORKER+"/auth/me",{headers:{"Authorization":"Bearer "+storeGet("cs_session")}})
+      .then(function(r){ if(r.status===401){clearAccount();return null;} return r.ok?r.json():null; })
+      .then(function(d){ if(d&&d.email)setAccount({email:d.email,premium:!!d.premium,plan:d.plan}); })
+      .catch(function(){/* offline: keep cached state */});
+  }
+  $("sendCodeBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),btn=$("sendCodeBtn");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notice("licenseNotice","Please enter a valid email address.");return;}
+    btn.disabled=true;btn.textContent="Sending…";
+    fetch(WORKER+"/auth/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){btn.disabled=false;btn.textContent="Email me a code";
+        if(x.ok){$("codeRow").hidden=false;$("accountCode").focus();notice("licenseNotice","");
+          notice("okNotice","<strong>Check your email.</strong> We sent a 6-digit code — it works for 10 minutes.");}
+        else notice("licenseNotice",esc((x.d&&x.d.error)||"Could not send the code — try again in a bit."));})
+      .catch(function(){btn.disabled=false;btn.textContent="Email me a code";
+        notice("licenseNotice","Could not send the code right now — please check your connection.");});
+  });
+  $("signInBtn").addEventListener("click",function(){
+    var email=$("accountEmail").value.trim().toLowerCase(),code=$("accountCode").value.trim(),btn=$("signInBtn");
+    btn.disabled=true;btn.textContent="Signing in…";
+    fetch(WORKER+"/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,code:code})})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(x){btn.disabled=false;btn.textContent="Sign in";
+        if(x.ok&&x.d.token){setAccount({email:x.d.email,premium:!!x.d.premium,plan:x.d.plan},x.d.token);
+          notice("licenseNotice","");
+          notice("okNotice",premium?"<strong>Signed in — Premium is active.</strong> Unlimited answers unlocked.":"<strong>Signed in.</strong> You are on the Free plan.");}
+        else notice("licenseNotice",esc((x.d&&x.d.error)||"That code is not right — check your email."));})
+      .catch(function(){btn.disabled=false;btn.textContent="Sign in";
+        notice("licenseNotice","Could not sign in right now — please check your connection.");});
+  });
+  $("signOutBtn").addEventListener("click",function(){
+    fetch(WORKER+"/auth/signout",{method:"POST",headers:{"Authorization":"Bearer "+(storeGet("cs_session")||"")}}).catch(function(){});
+    clearAccount();notice("okNotice","Signed out.");
+  });
 
   /* motion: reveal + counters */
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;

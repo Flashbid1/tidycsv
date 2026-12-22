@@ -1,4 +1,7 @@
-// CsvSweep license Worker.
+// CsvSweep account + license Worker.
+// Premium is bound to an email account (sign in with a 6-digit code,
+// no password, nothing shareable to post online). Legacy key verify
+// stays for old clients; new buyers never see a key.
 //
 // Issues and verifies Premium license keys in the MCC-XXXX-XXXX format.
 // A key is 4 payload characters + 4 check characters, where the check part
@@ -11,7 +14,13 @@
 //   GET  /success?session_id=cs_...  -> verifies the Stripe Checkout
 //        session is paid, returns { key } as JSON (or a small HTML page
 //        when opened in a browser).
-//   POST /verify  { "key": "MCC-XXXX-XXXX" } -> { "valid": true|false }
+//   POST /verify  { "key": "MCC-XXXX-XXXX", "deviceId": "..." }
+//        -> { "valid": true|false, "reason"?, "devices", "maxDevices" }
+//        A key activates on at most MAX_DEVICES devices (KV activation
+//        record, keyed by a SHA-256 hash of the license key). Clients
+//        that send no deviceId share one "legacy" slot. Revoke a leaked
+//        key by adding a KV entry  revoked:MCC-XXXX-XXXX  (any value);
+//        reset a customer's devices by deleting their activation entry.
 //   POST /reviews { "name", "rating" 1-5, "review" } -> stored as pending
 //        in KV (binding DATA); approve by renaming the KV key prefix from
 //        review:pending: to review:approved: in the dashboard.
@@ -25,12 +34,13 @@
 //   LICENSE_SECRET      long random string used to sign keys
 //   RESEND_API_KEY      optional; enables the welcome email
 //
-// Note: verification is stateless, so a key stays valid even if the
-// subscription is later cancelled. To support revocation, store issued
-// keys in Workers KV and check/delete them here, or re-check the Stripe
-// subscription status in /verify (needs the subscription id in the key or
-// a KV lookup). The payload space is 32^4 ≈ 1M, fine at current scale;
-// widen the format before selling at large scale.
+// Note: a key stays valid even if the subscription is later cancelled,
+// unless it is added to the revoked list above. Device slots inactive
+// for over 180 days are pruned on the next verify, so replacing a
+// browser eventually frees a slot. KV is eventually consistent, so two
+// activations racing in the same second could both pass; at this scale
+// that only ever grants one extra slot. The payload space is 32^4 ≈ 1M,
+// fine at current scale; widen the format before selling at large scale.
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 const ALLOWED_ORIGINS = ["https://csvsweep.com", "https://www.csvsweep.com"];
@@ -41,7 +51,7 @@ function corsHeaders(request) {
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
   };
 }
 
@@ -92,6 +102,73 @@ async function keyIsValid(env, key) {
   return diff === 0;
 }
 
+const MAX_DEVICES = 3;
+const DEVICE_TTL_MS = 180 * 24 * 3600 * 1000;
+
+function normalizeKey(key) {
+  return String(key || "").trim().toUpperCase();
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Full verify: signature, revocation list, then device activation.
+// Returns { valid, reason?, devices, maxDevices }.
+async function verifyKey(env, rawKey, rawDeviceId) {
+  const key = normalizeKey(rawKey);
+  if (!(await keyIsValid(env, key)))
+    return { valid: false, reason: "invalid", devices: 0, maxDevices: MAX_DEVICES };
+  // Without KV we can only check the signature (production has DATA).
+  if (!env.DATA) return { valid: true, devices: 0, maxDevices: MAX_DEVICES };
+  if (await env.DATA.get("revoked:" + key))
+    return { valid: false, reason: "revoked", devices: 0, maxDevices: MAX_DEVICES };
+
+  const deviceId =
+    typeof rawDeviceId === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(rawDeviceId)
+      ? rawDeviceId
+      : "legacy"; // old clients without a deviceId share one slot
+  const recordKey = "activation:" + (await sha256Hex(key));
+  let record = { devices: {} };
+  try {
+    const stored = JSON.parse((await env.DATA.get(recordKey)) || "null");
+    if (stored && stored.devices && typeof stored.devices === "object")
+      record = stored;
+  } catch { /* malformed record: start fresh */ }
+
+  const now = Date.now();
+  let changed = false;
+  for (const [id, seen] of Object.entries(record.devices)) {
+    if (!seen || now - Number(seen.last || 0) > DEVICE_TTL_MS) {
+      delete record.devices[id];
+      changed = true;
+    }
+  }
+  const known = record.devices[deviceId];
+  if (!known && Object.keys(record.devices).length >= MAX_DEVICES) {
+    if (changed) await env.DATA.put(recordKey, JSON.stringify(record));
+    return {
+      valid: false, reason: "device_limit",
+      devices: Object.keys(record.devices).length, maxDevices: MAX_DEVICES,
+    };
+  }
+  if (!known) {
+    record.devices[deviceId] = { first: now, last: now };
+    changed = true;
+  } else if (now - Number(known.last || 0) > 24 * 3600 * 1000) {
+    known.last = now; // refresh at most daily to save KV writes
+    changed = true;
+  }
+  if (changed) await env.DATA.put(recordKey, JSON.stringify(record));
+  return {
+    valid: true,
+    devices: Object.keys(record.devices).length, maxDevices: MAX_DEVICES,
+  };
+}
+
 async function stripeGet(env, path) {
   const res = await fetch("https://api.stripe.com/v1/" + path, {
     headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY },
@@ -133,20 +210,35 @@ async function handleSuccess(request, env, url) {
     }
     subject = session.subscription;
   }
-  const key = await issueKey(env, subject);
+  const key = await issueKey(env, subject); // legacy, kept for old clients
+  const email = normalizeEmail(
+    (session.customer_details && session.customer_details.email) ||
+    session.customer_email || "");
+  const priceId = (items.find((i)=>i.price && PREMIUM_PRICES.includes(i.price.id))||{}).price.id;
+  const plan = priceId === PREMIUM_PRICES[1] ? "yearly" : "monthly";
+  let subStatus = "active";
+  if (session.subscription) {
+    const sub2 = await stripeGet(env, "subscriptions/" + encodeURIComponent(session.subscription));
+    if (sub2 && sub2.status) subStatus = sub2.status;
+  }
+  if (email && validEmail(email) && env.DATA) {
+    await env.DATA.put("premium:" + email, JSON.stringify({
+      premium: true, plan, status: subStatus,
+      subscription: session.subscription || null, ts: Date.now(),
+    }));
+  }
 
   const wantsHtml = (request.headers.get("Accept") || "").includes("text/html");
   if (wantsHtml) {
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your CsvSweep Premium key</title></head>
+<title>Premium is yours — CsvSweep</title></head>
 <body style="font-family:sans-serif;max-width:560px;margin:60px auto;padding:0 20px;color:#17202b">
 <h1>Thanks — Premium is yours</h1>
-<p>Your license key:</p>
-<p style="font-size:26px;font-weight:800;letter-spacing:1px">${key}</p>
-<p>Copy it, then paste it into the license field at
-<a href="https://csvsweep.com/#tool">csvsweep.com</a> to unlock Premium.
-Keep this key somewhere safe — it works on your browsers.</p>
+<p>Premium is now on your account${email ? " (" + email.replace(/[<>&"]/g,"") + ")" : ""}.</p>
+<p>Go to <a href="https://csvsweep.com/#tool">csvsweep.com</a>, sign in with
+the same email you paid with — we email you a 6-digit code, no password —
+and Premium unlocks. It works on any browser where you sign in.</p>
 </body></html>`;
     return new Response(html, {
       headers: {
@@ -159,7 +251,7 @@ Keep this key somewhere safe — it works on your browsers.</p>
       },
     });
   }
-  return json(request, { key });
+  return json(request, { ok: true, premium: true, email, plan, key });
 }
 
 // ---- Reviews + email capture (Workers KV binding: DATA) ----
@@ -323,6 +415,123 @@ async function handleSubscribe(request, env, ctx) {
 }
 
 
+// ---- Email account sign-in (no password, no license key to share) ----
+// POST /auth/request {email} -> emails a 6-digit code (hashed in KV,
+// 10 minutes, max 5 tries). POST /auth/verify {email,code} -> session
+// token (hashed in KV, 90 days). GET /auth/me (Bearer token) ->
+// {email, premium, plan}. Premium lives on the account:
+// premium:<email> is written by /success from the Stripe checkout email.
+const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\-/=?^_`{|}~]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+function normalizeEmail(v){ return clean(v,254).toLowerCase(); }
+function validEmail(email){ return email.length<=254 && EMAIL_RE.test(email); }
+function randomDigits(n){
+  const buf=new Uint32Array(n); crypto.getRandomValues(buf);
+  return [...buf].map(x=>String(x%10)).join("");
+}
+function randomToken(){
+  const buf=new Uint8Array(32); crypto.getRandomValues(buf);
+  return [...buf].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function codeHash(env,email,code){
+  return sha256Hex("auth:"+(env.LICENSE_SECRET||"csvsweep")+":"+email+":"+code);
+}
+async function premiumFor(env,email){
+  try{
+    const rec=JSON.parse((await env.DATA.get("premium:"+email))||"null");
+    if(rec && rec.premium && ["active","trialing",undefined].includes(rec.status))
+      return {premium:true, plan:rec.plan||"premium"};
+  }catch{}
+  return {premium:false, plan:"free"};
+}
+async function sendCodeEmail(env,email,code){
+  if(!env.RESEND_API_KEY) return {sent:false,reason:"no-key"};
+  try{
+    const res=await fetch("https://api.resend.com/emails",{
+      method:"POST",
+      headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        from:"CsvSweep <hello@csvsweep.com>", to:[email],
+        reply_to:"hello@csvsweep.com",
+        subject:"Your CsvSweep sign-in code: "+code,
+        text:"Hi,\n\nYour CsvSweep sign-in code is: "+code+"\n\nIt works for 10 minutes. If you did not ask for it, ignore this email — nobody can sign in without the code.\n\n— The CsvSweep team\n",
+        html:"<html lang=\"en\"><body><p>Hi,</p><p>Your CsvSweep sign-in code is:</p><p style=\"font-size:28px;font-weight:800;letter-spacing:4px\">"+code+"</p><p>It works for 10 minutes. If you did not ask for it, ignore this email — nobody can sign in without the code.</p><p>— The CsvSweep team</p></body></html>",
+      }),
+    });
+    return {sent:res.ok,status:res.status};
+  }catch{ return {sent:false,reason:"fetch-failed"}; }
+}
+async function handleAuthRequest(request,env,ctx){
+  const body=await readJson(request);
+  if(!body) return json(request,{error:"Invalid request"},400);
+  if(isHoneypot(body)) return json(request,{ok:true});
+  const email=normalizeEmail(body.email);
+  if(!validEmail(email)) return json(request,{error:"Please enter a valid email address"},400);
+  if(await rateLimited(env,request,"auth-request",5))
+    return json(request,{error:"Too many codes requested — try again later"},429);
+  const code=randomDigits(6);
+  await env.DATA.put("authcode:"+email,JSON.stringify({
+    hash:await codeHash(env,email,code), exp:Date.now()+10*60*1000, attempts:0,
+  }),{expirationTtl:600});
+  const sending=sendCodeEmail(env,email,code);
+  if(ctx && typeof ctx.waitUntil==="function") ctx.waitUntil(sending); else await sending;
+  return json(request,{ok:true,message:"If that email can receive mail, a 6-digit code is on its way."});
+}
+async function handleAuthVerify(request,env){
+  const body=await readJson(request);
+  if(!body) return json(request,{error:"Invalid request"},400);
+  const email=normalizeEmail(body.email);
+  const code=clean(body.code,10);
+  if(!validEmail(email)||!/^\d{6}$/.test(code))
+    return json(request,{error:"Enter the 6-digit code from your email"},400);
+  if(await rateLimited(env,request,"auth-verify",20))
+    return json(request,{error:"Too many attempts — try again later"},429);
+  let rec=null;
+  try{ rec=JSON.parse((await env.DATA.get("authcode:"+email))||"null"); }catch{}
+  if(!rec||!rec.hash||Date.now()>Number(rec.exp||0))
+    return json(request,{error:"That code has expired — request a new one"},400);
+  if(Number(rec.attempts||0)>=5){
+    await env.DATA.delete("authcode:"+email);
+    return json(request,{error:"Too many wrong tries — request a new code"},400);
+  }
+  const expected=await codeHash(env,email,code);
+  let diff=0;
+  for(let i=0;i<expected.length;i++) diff|=expected.charCodeAt(i)^(rec.hash.charCodeAt(i)||0);
+  if(diff!==0){
+    rec.attempts=Number(rec.attempts||0)+1;
+    await env.DATA.put("authcode:"+email,JSON.stringify(rec),{expirationTtl:600});
+    return json(request,{error:"That code is not right — check your email and try again"},400);
+  }
+  await env.DATA.delete("authcode:"+email);
+  const token=randomToken();
+  await env.DATA.put("session:"+(await sha256Hex(token)),JSON.stringify({
+    email, exp:Date.now()+90*24*3600*1000,
+  }),{expirationTtl:90*24*3600});
+  const p=await premiumFor(env,email);
+  return json(request,{ok:true,token,email,premium:p.premium,plan:p.plan});
+}
+async function sessionEmail(request,env){
+  const auth=request.headers.get("Authorization")||"";
+  const m=/^Bearer\s+([A-Za-z0-9_-]{16,128})$/.exec(auth);
+  if(!m) return null;
+  let rec=null;
+  try{ rec=JSON.parse((await env.DATA.get("session:"+(await sha256Hex(m[1]))))||"null"); }catch{}
+  if(!rec||!rec.email||Date.now()>Number(rec.exp||0)) return null;
+  return rec.email;
+}
+async function handleAuthMe(request,env){
+  const email=await sessionEmail(request,env);
+  if(!email) return json(request,{error:"Not signed in"},401);
+  const p=await premiumFor(env,email);
+  return json(request,{email,premium:p.premium,plan:p.plan});
+}
+async function handleAuthSignout(request,env){
+  const auth=request.headers.get("Authorization")||"";
+  const m=/^Bearer\s+([A-Za-z0-9_-]{16,128})$/.exec(auth);
+  if(m) await env.DATA.delete("session:"+(await sha256Hex(m[1])));
+  return json(request,{ok:true});
+}
+
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -334,6 +543,14 @@ export default {
       if (url.pathname === "/reviews" && request.method === "POST") return handlePostReview(request, env);
       if (url.pathname === "/reviews" && request.method === "GET") return handleGetReviews(request, env);
       if (url.pathname === "/subscribe" && request.method === "POST") return handleSubscribe(request, env, ctx);
+      return json(request, { error: "Method not allowed" }, 405);
+    }
+    if (url.pathname.startsWith("/auth/")) {
+      if (!env.DATA) return json(request, { error: "Storage is not configured" }, 500);
+      if (url.pathname === "/auth/request" && request.method === "POST") return handleAuthRequest(request, env, ctx);
+      if (url.pathname === "/auth/verify" && request.method === "POST") return handleAuthVerify(request, env);
+      if (url.pathname === "/auth/me" && request.method === "GET") return handleAuthMe(request, env);
+      if (url.pathname === "/auth/signout" && request.method === "POST") return handleAuthSignout(request, env);
       return json(request, { error: "Method not allowed" }, 405);
     }
     if (!env.LICENSE_SECRET) {
@@ -350,15 +567,15 @@ export default {
       // would let an attacker brute-force one. 60/hour/IP makes that
       // take centuries from one address.
       if (env.DATA && (await rateLimited(env, request, "verify", 60))) {
-        return json(request, { valid: false, error: "Too many attempts" }, 429);
+        return json(request, { valid: false, reason: "rate_limited", error: "Too many attempts" }, 429);
       }
       const body = await readJson(request);
-      if (!body) return json(request, { valid: false }, 400);
-      return json(request, { valid: await keyIsValid(env, body.key) });
+      if (!body) return json(request, { valid: false, reason: "invalid" }, 400);
+      return json(request, await verifyKey(env, body.key, body.deviceId));
     }
     return json(request, { error: "Not found" }, 404);
   },
 };
 
 // Exported for tests.
-export { issueKey, keyIsValid, sendWelcomeEmail };
+export { issueKey, keyIsValid, verifyKey, sendWelcomeEmail, MAX_DEVICES, handleAuthRequest, handleAuthVerify, handleAuthMe, premiumFor };
